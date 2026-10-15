@@ -1,0 +1,42 @@
+# 1. Runtime image
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+
+WORKDIR /app
+
+EXPOSE 8080
+
+ENV ASPNETCORE_URLS=http://+:8080
+
+
+# 2. Build image
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+WORKDIR /src
+
+COPY Core.Domain/Core.Domain.csproj Core.Domain/
+COPY Core.Application/Core.Application.csproj Core.Application/
+COPY Infrastructure/Infrastructure.csproj Infrastructure/
+COPY API/API.csproj API/
+
+RUN dotnet restore API/API.csproj
+
+COPY Core.Domain/ Core.Domain/
+COPY Core.Application/ Core.Application/
+COPY Infrastructure/ Infrastructure/
+COPY API/ API/
+
+RUN dotnet publish API/API.csproj \
+    -c Release \
+    -o /app/publish \
+    --no-restore \
+    /p:UseAppHost=false
+
+
+# 3. Final image
+FROM base AS final
+
+WORKDIR /app
+
+COPY --from=build /app/publish .
+
+ENTRYPOINT ["dotnet", "API.dll"]
