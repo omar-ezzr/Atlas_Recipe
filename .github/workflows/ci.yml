@@ -4,13 +4,19 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -21,10 +27,10 @@ jobs:
         run: dotnet restore
 
       - name: Build backend
-        run: dotnet build Recep.sln --no-restore
+        run: dotnet build Recep.sln -c Release --no-restore
 
       - name: Test backend
-        run: dotnet test Recep.sln --no-build
+        run: dotnet test Recep.sln -c Release --no-build --logger trx --results-directory TestResults
 
       - name: Check backend package vulnerabilities
         shell: bash
@@ -74,14 +80,59 @@ jobs:
 
       - name: Build frontend
         working-directory: app
-        run: npm run build
+        run: npm run build -- --configuration production
+
+      - name: Locate CI Chrome
+        shell: bash
+        run: |
+          chrome_bin="$(command -v google-chrome)"
+          "$chrome_bin" --version
+          echo "CHROME_BIN=$chrome_bin" >> "$GITHUB_ENV"
 
       - name: Test frontend
         working-directory: app
-        env:
-          CHROME_BIN: google-chrome
         run: npm test -- --watch=false --browsers=ChromeHeadless
 
       - name: Check frontend production dependency vulnerabilities
         working-directory: app
-        run: npm audit --omit=dev
+        run: npm audit --omit=dev --json > npm-vulnerabilities.json
+
+      - name: Upload test and vulnerability reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-vulnerability-reports
+          path: |
+            TestResults/*.trx
+            nuget-vulnerabilities.json
+            app/npm-vulnerabilities.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  docker-images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: api
+            dockerfile: Dockerfile.api
+          - image: frontend
+            dockerfile: Dockerfile.frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build ${{ matrix.image }} image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          tags: recepie-${{ matrix.image }}:ci
