@@ -1,0 +1,22 @@
+services:
+  sqlserver:
+    container_name: recepie-prod-sqlserver
+    env_file: !override
+      - sqlserver.production.env
+    ports: !reset []
+
+  api:
+    container_name: recepie-prod-api
+    env_file: !override
+      - API/.env.production
+    ports: !reset []
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__AutoMigrate: "false"
+
+  frontend:
+    container_name: recepie-prod-frontend
+
+networks:
+  recepie-net:
+    name: recepie-prod-net

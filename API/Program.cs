@@ -36,6 +36,7 @@ using API.Middleware;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.FileProviders;
 using Infrastructure.Services;
 using System.Net;
@@ -53,6 +54,13 @@ if (builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddControllers();
+var dataProtectionPath = builder.Configuration["DataProtection:KeyPath"];
+if (!string.IsNullOrWhiteSpace(dataProtectionPath))
+{
+    builder.Services.AddDataProtection()
+        .SetApplicationName("Recepie")
+        .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionPath));
+}
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>("database", tags: ["ready"]);
 builder.Services.Configure<ForwardedHeadersOptions>(options =>

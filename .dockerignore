@@ -19,3 +19,10 @@ sqlserver.env
 
 TestResults
 coverage
+**/coverage
+**/dist
+**/.angular
+**/TestResults
+*.log
+**/appsettings.Production.json
+sqlserver.production.env

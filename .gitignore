@@ -63,3 +63,4 @@ images/
 # Runtime recipe cover uploads
 API/wwwroot/images/recipes/*
 sqlserver.env
+sqlserver.production.env

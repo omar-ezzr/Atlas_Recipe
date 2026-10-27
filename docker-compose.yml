@@ -1,6 +1,6 @@
 services:
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    image: mcr.microsoft.com/mssql/server:2022-latest@sha256:2dca9ee5cd5316952d9b6ef4a0c088ac95b55e3502accdda0fc12ad6ede7b905
     container_name: recepie-sqlserver
 
     env_file:
@@ -10,7 +10,7 @@ services:
       - "1434:1433"
 
     volumes:
-      - recepie-sql-data-v2:/var/opt/mssql
+      - recepie-sql-data-v3:/var/opt/mssql
 
     healthcheck:
       # An existing application database must finish recovery before API migrations run.
@@ -37,9 +37,11 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       Database__AutoMigrate: "true"
       RecipeMedia__StoragePath: /var/lib/recepie/media/recipes
+      DataProtection__KeyPath: /var/lib/recepie/dataprotection
 
     volumes:
       - recepie-recipe-media:/var/lib/recepie/media/recipes
+      - recepie-data-protection:/var/lib/recepie/dataprotection
 
     ports:
       - "8080:8080"
@@ -75,5 +77,6 @@ networks:
 
 
 volumes:
-  recepie-sql-data-v2:
+  recepie-sql-data-v3:
   recepie-recipe-media:
+  recepie-data-protection:

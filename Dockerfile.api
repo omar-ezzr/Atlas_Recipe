@@ -37,6 +37,11 @@ FROM base AS final
 
 WORKDIR /app
 
+RUN mkdir -p /var/lib/recepie/media/recipes /var/lib/recepie/dataprotection \
+    && chown -R "$APP_UID":"$APP_UID" /var/lib/recepie
+
 COPY --from=build /app/publish .
+
+USER $APP_UID
 
 ENTRYPOINT ["dotnet", "API.dll"]
