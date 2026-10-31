@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -21,14 +21,82 @@ import { resolveAssetUrl } from '../../core/utils/asset-url.util';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card.component';
 import { RecipeCardSkeletonComponent } from '../../shared/components/recipe-card-skeleton/recipe-card-skeleton.component';
+interface HeroSlide {
+  cuisine: string;
+  headline: string;
+  description: string;
+  badge: string;
+  detail: string;
+  flag: string;
+  image: string;
+  position?: string;
+}
+
 @Component({
     selector: 'app-recipes',
     imports: [FormsModule, RouterModule, EmptyStateComponent, RecipeCardComponent, RecipeCardSkeletonComponent],
     templateUrl: './recipes.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./recipes.component.css']
+    styleUrls: ['./recipes.component.css', './recipes-hero.css']
 })
-export class RecipesComponent implements OnInit {
+export class RecipesComponent implements OnInit, OnDestroy {
+  readonly heroSlides: readonly HeroSlide[] = [
+    { cuisine: 'French', headline: 'Discover the art of French cuisine.', description: 'Explore timeless dishes and traditions from French kitchens.', badge: 'A Taste of France', detail: 'A little artistry in every dish.', flag: 'fr', image: '/assets/hero-french.jpg', position: 'center 20%' },
+    { cuisine: 'Indian', headline: 'Discover the spices of India.', description: 'Explore vibrant spices and dishes shared across India.', badge: 'A Taste of India', detail: 'A world of spices and flavor.', flag: 'in', image: '/assets/hero-indian.jpg' },
+    { cuisine: 'International', headline: 'Discover flavors without borders.', description: 'Find inspiration in dishes and traditions from around the world.', badge: 'Flavors of the World', detail: 'A world of food to explore.', flag: '', image: '/assets/hero-international.jpg' },
+    { cuisine: 'Italian', headline: 'Recipes carry places with them.', description: 'Discover dishes, traditions, and cooking methods shared by kitchens around the world.', badge: 'A Taste of Italy', detail: 'Simple ingredients, unforgettable flavors.', flag: 'it', image: '/assets/hero-italian.jpg' },
+    { cuisine: 'Japanese', headline: 'Discover the harmony of Japanese cuisine.', description: 'Discover thoughtful flavors and traditions from Japan.', badge: 'A Taste of Japan', detail: 'Balance and beauty in every bite.', flag: 'jp', image: '/assets/hero-japanese.jpg' },
+    { cuisine: 'Lebanese', headline: 'Discover the warmth of Lebanese cuisine.', description: 'Share the bright flavors and generous traditions of Lebanon.', badge: 'A Taste of Lebanon', detail: 'Made for sharing around the table.', flag: 'lb', image: '/assets/hero-lebanese.jpg' },
+    { cuisine: 'Mexican', headline: 'Discover the bold flavors of Mexico.', description: 'Explore vibrant ingredients and beloved Mexican traditions.', badge: 'A Taste of Mexico', detail: 'Colorful dishes, bold flavors.', flag: 'mx', image: '/assets/hero-mexican.jpg', position: 'center 65%' },
+    { cuisine: 'Moroccan', headline: 'Discover the traditions of Moroccan cuisine.', description: 'Discover fragrant spices and dishes from Moroccan kitchens.', badge: 'A Taste of Morocco', detail: 'Warm spices and rich traditions.', flag: 'ma', image: '/assets/hero-moroccan.jpg' },
+    { cuisine: 'Turkish', headline: 'Discover the richness of Turkish cuisine.', description: 'Explore the welcoming flavors and traditions of Turkey.', badge: 'A Taste of Turkey', detail: 'A table full of flavor and warmth.', flag: 'tr', image: '/assets/hero-turkish.jpg' }
+  ];
+  heroSlideIndex = 3;
+  loadedHeroSlides = new Set<number>([3]);
+  private heroTimer?: ReturnType<typeof setTimeout>;
+  private heroHovered = false;
+  private heroSearchFocused = false;
+  private reducedMotion?: MediaQueryList;
+  private readonly onVisibilityChange = () => this.scheduleHeroSlide();
+  private readonly onMotionChange = () => {
+    if (this.reducedMotion?.matches) {
+      this.heroSlideIndex = 3;
+    }
+    this.scheduleHeroSlide();
+  };
+
+  get heroSlide(): HeroSlide { return this.heroSlides[this.heroSlideIndex]; }
+
+  private scheduleHeroSlide(): void {
+    clearTimeout(this.heroTimer);
+    this.heroTimer = undefined;
+    if (this.heroHovered || this.heroSearchFocused || document.hidden || this.reducedMotion?.matches) return;
+    const nextImage = new Image();
+    const image = this.heroSlides[(this.heroSlideIndex + 1) % this.heroSlides.length].image;
+    nextImage.src = window.innerWidth > 900 ? image.replace('.jpg', '-large.jpg') : image;
+    this.heroTimer = setTimeout(() => {
+      this.heroSlideIndex = (this.heroSlideIndex + 1) % this.heroSlides.length;
+      this.loadedHeroSlides.add(this.heroSlideIndex);
+      this.scheduleHeroSlide();
+    }, 3000);
+  }
+
+  setHeroHovered(hovered: boolean): void {
+    this.heroHovered = hovered;
+    this.scheduleHeroSlide();
+  }
+
+  setHeroSearchFocused(focused: boolean): void {
+    this.heroSearchFocused = focused;
+    this.scheduleHeroSlide();
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.heroTimer);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.reducedMotion?.removeEventListener('change', this.onMotionChange);
+  }
+
 
   // ========================
   //  DATA
@@ -85,6 +153,10 @@ constructor(
   // INIT
   // ========================
 ngOnInit() {
+  this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  this.reducedMotion?.addEventListener('change', this.onMotionChange);
+  document.addEventListener('visibilitychange', this.onVisibilityChange);
+  this.scheduleHeroSlide();
 
   this.loadCategories();
   this.loadCuisines();

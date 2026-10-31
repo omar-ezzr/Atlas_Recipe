@@ -74,4 +74,39 @@ describe('NavbarComponent', () => {
     expect(text).toContain('Notifications');
     expect(text).toContain('2');
   });
+
+  it('opens the mobile menu and closes it when a link is selected', () => {
+    auth.isLoggedIn.and.returnValue(true);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const toggle = element.querySelector<HTMLButtonElement>('.menu-button')!;
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelector('.nav-panel')!.classList.contains('is-open')).toBeTrue();
+
+    element.querySelector<HTMLAnchorElement>('a[routerLink="/feed"]')!.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('shows login and register controls to guests', () => {
+    auth.isLoggedIn.and.returnValue(false);
+    auth.isAdmin.and.returnValue(false);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('a[routerLink="/login"]')).not.toBeNull();
+    expect(element.querySelector('a[routerLink="/register"]')).not.toBeNull();
+    expect(element.querySelector('a[routerLink="/feed"]')).toBeNull();
+  });
+
+  it('links search to the existing recipe search interface', () => {
+    fixture.detectChanges();
+    const search = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.search-button')!;
+
+    expect(search.getAttribute('href')).toBe('/recipes#recipeSearch');
+    expect(search.getAttribute('aria-label')).toBe('Search recipes');
+  });
 });

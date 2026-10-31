@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { activatedRouteStub } from '../../testing/route.stub';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { ToastrService } from '@openng/ngx-toastr';
@@ -89,6 +89,76 @@ describe('RecipesComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
+  it('rotates every three seconds through all cuisines without changing filters', fakeAsync(() => {
+    expect(component.heroSlide.cuisine).toBe('Italian');
+    component.selectedCuisine = 'cuisine-1';
+    const recipeRequests = recipeService.getPaged.calls.count();
+    component.setHeroHovered(true);
+    component.setHeroHovered(false);
+    const order = ['Japanese', 'Lebanese', 'Mexican', 'Moroccan', 'Turkish', 'French', 'Indian', 'International', 'Italian'];
+    tick(2999);
+    expect(component.heroSlide.cuisine).toBe('Italian');
+    for (const cuisine of order) {
+      tick(cuisine === 'Japanese' ? 1 : 3000);
+      expect(component.heroSlide.cuisine).toBe(cuisine);
+    }
+    expect(component.selectedCuisine).toBe('cuisine-1');
+    expect(recipeService.getPaged.calls.count()).toBe(recipeRequests);
+    fixture.destroy();
+  }));
+
+  it('does not render manual controls and displays the Turkish badge and flag', fakeAsync(() => {
+    component.setHeroHovered(true);
+    component.setHeroHovered(false);
+    tick(5 * 3000);
+    fixture.detectChanges();
+    const hero = fixture.nativeElement.querySelector('.recipes-hero') as HTMLElement;
+    expect(hero.querySelector('.hero-pagination, .hero-arrow, .hero-dot')).toBeNull();
+    expect(hero.textContent).toContain('A Taste of Turkey');
+    expect(hero.textContent).toContain('A table full of flavor and warmth.');
+    expect(hero.querySelector('.hero-flag')?.getAttribute('src')).toBe('/assets/flag-tr.svg');
+    fixture.destroy();
+  }));
+
+  it('pauses for hover and search focus until both end', fakeAsync(() => {
+    component.setHeroHovered(true);
+    component.setHeroSearchFocused(true);
+    tick(6000);
+    component.setHeroHovered(false);
+    tick(3000);
+    expect(component.heroSlide.cuisine).toBe('Italian');
+    component.setHeroSearchFocused(false);
+    tick(3000);
+    expect(component.heroSlide.cuisine).toBe('Japanese');
+    fixture.destroy();
+  }));
+
+  it('pauses while hidden and stops its timer on destruction', fakeAsync(() => {
+    const hidden = spyOnProperty(document, 'hidden', 'get').and.returnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    tick(6000);
+    expect(component.heroSlide.cuisine).toBe('Italian');
+    hidden.and.returnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    tick(3000);
+    expect(component.heroSlide.cuisine).toBe('Japanese');
+    fixture.destroy();
+    tick(6000);
+    expect(component.heroSlide.cuisine).toBe('Japanese');
+  }));
+
+  it('keeps the initial slide static when reduced motion is requested', fakeAsync(() => {
+    fixture.destroy();
+    const media = { matches: true, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
+    spyOn(window, 'matchMedia').and.returnValue(media);
+    fixture = TestBed.createComponent(RecipesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    tick(12000);
+    expect(component.heroSlide.cuisine).toBe('Italian');
+    fixture.destroy();
+  }));
 
   it('sends difficulty filter as a string', () => {
     component.selectedDifficulty = 'Hard';

@@ -1,0 +1,12 @@
+Hero photographs: downloaded at widths of 1200 and 2000 pixels from Pexels. The -large files are the 2000-pixel versions of the corresponding images.
+Pexels license: https://www.pexels.com/license/ (free use in websites and apps; attribution appreciated but not required).
+
+hero-french.jpg — Karography: https://www.pexels.com/photo/meal-served-on-a-restaurant-table-20169774/
+hero-indian.jpg — Jack Baghel: https://www.pexels.com/photo/indian-naan-bread-with-additions-20446413/
+hero-international.jpg — Alberta Studios: https://www.pexels.com/photo/variety-of-foods-served-on-the-table-10480246/
+hero-italian.jpg — Dextar Studio: https://www.pexels.com/photo/delicious-pasta-on-plate-on-table-15813476/
+hero-japanese.jpg — Matheus Bertelli: https://www.pexels.com/photo/exquisite-sushi-platter-with-assorted-sashimi-and-rolls-31393446/
+hero-lebanese.jpg — Anthony Rahayel: https://www.pexels.com/photo/lebanese-mezze-table-with-various-dishes-39018407/
+hero-mexican.jpg — Fernando Capetillo: https://www.pexels.com/photo/traditional-mexican-tacos-on-rustic-plate-32667562/
+hero-moroccan.jpg — Mohamed Olwy: https://www.pexels.com/photo/delicious-moroccan-tagine-with-vegetables-36829354/
+hero-turkish.jpg — Ümit Tektaş: https://www.pexels.com/photo/traditional-turkish-mezze-platter-with-ayran-37010328/

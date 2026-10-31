@@ -1,8 +1,11 @@
 <nav class="app-navbar" aria-label="Primary navigation">
   <div class="nav-shell">
     <a class="brand-link" routerLink="/recipes" (click)="closeMenu()">
-      <span class="brand-word">RECIPIE</span>
-      <span class="brand-subtitle">Stories from every kitchen</span>
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20c2-6 5-10 13-14M9 14C4 14 4 9 5 7c4 0 7 2 7 5m-1-1c0-5 4-8 8-8 1 5-1 9-6 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-copy">
+        <span class="brand-word">RECIPIE</span>
+        <span class="brand-subtitle">Stories from every kitchen</span>
+      </span>
     </a>
 
     <button
@@ -93,8 +96,11 @@
       </div>
 
       <div class="nav-actions">
+        <a class="search-button" routerLink="/recipes" fragment="recipeSearch" aria-label="Search recipes" (click)="closeMenu()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 15.5 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </a>
         @if (isLoggedIn()) {
-          <a class="user-pill" [routerLink]="profileLink()" (click)="closeMenu()">{{ displayName() }}</a>
+          <a class="user-pill" [routerLink]="profileLink()" [attr.aria-label]="'Your Kitchen, ' + displayName()" (click)="closeMenu()"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 14a4 4 0 0 1-.4-7.5 5.5 5.5 0 0 1 10.8 0A4 4 0 0 1 17 14v5H7v-5Zm0 2h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Your Kitchen</a>
         }
 
         @if (!isLoggedIn()) {
@@ -109,7 +115,7 @@
 
         @if (!isLoggedIn()) {
           <a
-            class="btn btn-primary-app btn-sm"
+            class="action-button"
             routerLink="/register"
             (click)="closeMenu()">
             Register
@@ -117,7 +123,7 @@
         }
 
         @if (isLoggedIn()) {
-          <button type="button" class="btn btn-secondary-app btn-sm" (click)="logout()">
+          <button type="button" class="action-button" (click)="logout()">
             Logout
           </button>
         }
