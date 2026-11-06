@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { adminGuard } from './admin.guard';
+import { routes } from '../app.routes';
+import { authGuard } from './auth.guard';
 import { AuthService } from '../services/auth.service';
 
 describe('adminGuard', () => {
@@ -22,6 +24,13 @@ describe('adminGuard', () => {
       ]
     });
   });
+
+  for (const path of ['create-recipe', 'my-recipes']) {
+    it(`protects the ${path} route with authentication and admin guards`, () => {
+      const route = routes.find(candidate => candidate.path === path);
+      expect(route?.canActivate).toEqual([authGuard, adminGuard]);
+    });
+  }
 
   it('allows valid admins', () => {
     auth.getAccessToken.and.returnValue('token');

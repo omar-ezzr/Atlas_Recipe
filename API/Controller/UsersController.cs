@@ -12,12 +12,10 @@ namespace API.Controller;
 public sealed class UsersController : ControllerBase
 {
     private readonly IUserProfileService _profileService;
-    private readonly IUserFollowService _followService;
 
-    public UsersController(IUserProfileService profileService, IUserFollowService followService)
+    public UsersController(IUserProfileService profileService)
     {
         _profileService = profileService;
-        _followService = followService;
     }
 
     [HttpGet("{id:guid}")]
@@ -57,61 +55,6 @@ public sealed class UsersController : ControllerBase
         }
 
         var result = await _profileService.UpdateCurrentProfileAsync(currentUserId, dto, cancellationToken);
-        return result.IsSuccess ? Ok(result.Value) : this.ToActionResult(result);
-    }
-
-    [Authorize]
-    [HttpPost("{userId:guid}/follow")]
-    public async Task<IActionResult> Follow(Guid userId, CancellationToken cancellationToken)
-    {
-        if (!User.TryGetCurrentUserId(out var currentUserId))
-        {
-            return this.UnauthorizedIdentityProblem();
-        }
-
-        var result = await _followService.FollowAsync(currentUserId, userId, cancellationToken);
-        return result.IsSuccess ? Ok() : this.ToActionResult(result);
-    }
-
-    [Authorize]
-    [HttpDelete("{userId:guid}/follow")]
-    public async Task<IActionResult> Unfollow(Guid userId, CancellationToken cancellationToken)
-    {
-        if (!User.TryGetCurrentUserId(out var currentUserId))
-        {
-            return this.UnauthorizedIdentityProblem();
-        }
-
-        var result = await _followService.UnfollowAsync(currentUserId, userId, cancellationToken);
-        return result.IsSuccess ? NoContent() : this.ToActionResult(result);
-    }
-
-    [HttpGet("{userId:guid}/followers")]
-    public async Task<IActionResult> Followers(Guid userId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
-    {
-        var currentUserId = User.TryGetCurrentUserId(out var parsed) ? parsed : (Guid?)null;
-        var result = await _followService.GetFollowersAsync(userId, currentUserId, page, pageSize, cancellationToken);
-        return result.IsSuccess ? Ok(result.Value) : this.ToActionResult(result);
-    }
-
-    [HttpGet("{userId:guid}/following")]
-    public async Task<IActionResult> Following(Guid userId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
-    {
-        var currentUserId = User.TryGetCurrentUserId(out var parsed) ? parsed : (Guid?)null;
-        var result = await _followService.GetFollowingAsync(userId, currentUserId, page, pageSize, cancellationToken);
-        return result.IsSuccess ? Ok(result.Value) : this.ToActionResult(result);
-    }
-
-    [Authorize]
-    [HttpGet("{userId:guid}/follow-status")]
-    public async Task<IActionResult> FollowStatus(Guid userId, CancellationToken cancellationToken)
-    {
-        if (!User.TryGetCurrentUserId(out var currentUserId))
-        {
-            return this.UnauthorizedIdentityProblem();
-        }
-
-        var result = await _followService.GetStatusAsync(currentUserId, userId, cancellationToken);
         return result.IsSuccess ? Ok(result.Value) : this.ToActionResult(result);
     }
 

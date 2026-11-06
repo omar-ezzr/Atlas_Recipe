@@ -41,7 +41,7 @@
           Explore
         </a>
 
-        @if (isLoggedIn()) {
+        @if (canManageRecipes()) {
           <a
             class="nav-link"
             routerLink="/create-recipe"
@@ -61,7 +61,7 @@
           </a>
         }
 
-        @if (isLoggedIn()) {
+        @if (canManageRecipes()) {
           <a
             class="nav-link"
             routerLink="/my-recipes"

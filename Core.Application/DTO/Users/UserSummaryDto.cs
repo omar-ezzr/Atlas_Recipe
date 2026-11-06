@@ -6,5 +6,4 @@ public sealed class UserSummaryDto
     public string DisplayName { get; init; } = string.Empty;
     public string? AvatarUrl { get; init; }
     public string? CountryCode { get; init; }
-    public bool IsFollowing { get; init; }
 }

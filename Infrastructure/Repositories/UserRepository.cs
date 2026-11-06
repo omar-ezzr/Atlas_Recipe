@@ -108,9 +108,9 @@ public sealed class UserRepository : IUserRepository
             return true;
         }
 
-        var hasSocialData = await _context.UserFollows
+        var hasSocialData = await _context.UserCuisineFollows
             .AsNoTracking()
-            .AnyAsync(follow => follow.FollowerUserId == userId || follow.FollowedUserId == userId, cancellationToken);
+            .AnyAsync(follow => follow.UserId == userId, cancellationToken);
 
         if (hasSocialData)
         {

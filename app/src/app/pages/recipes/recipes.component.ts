@@ -87,6 +87,10 @@ export class RecipesComponent implements OnInit, OnDestroy {
   filteredRecipes: Recipe[] = [];
   categories: Category[] = [];
   cuisines: Cuisine[] = [];
+  followedCuisineIds = new Set<string>();
+  busyCuisineIds = new Set<string>();
+  isLoadingFollowing = false;
+  followingLoadFailed = false;
   cuisineCanScrollLeft = false;
   cuisineCanScrollRight = false;
   regions: Region[] = [];
@@ -142,6 +146,7 @@ ngOnInit() {
 
   this.loadCategories();
   this.loadCuisines();
+  this.loadFollowedCuisines();
 
   this.route.queryParams.subscribe(params => {
 
@@ -295,6 +300,41 @@ generateVisiblePages() {
 error: () => {
   this.toastr.error('Failed to load categories');
 }    });
+  }
+
+  loadFollowedCuisines(): void {
+    if (!this.auth.isLoggedIn()) return;
+    this.isLoadingFollowing = true;
+    this.followingLoadFailed = false;
+    this.cuisineService.getFollowing().subscribe({
+      next: cuisines => {
+        this.followedCuisineIds = new Set(cuisines.map(cuisine => cuisine.id));
+        this.isLoadingFollowing = false;
+      },
+      error: () => {
+        this.isLoadingFollowing = false;
+        this.followingLoadFailed = true;
+        this.toastr.error('Failed to load followed cuisines');
+      }
+    });
+  }
+
+  toggleCuisineFollow(id: string): void {
+    if (this.isLoadingFollowing || this.followingLoadFailed || this.busyCuisineIds.has(id)) return;
+    const following = this.followedCuisineIds.has(id);
+    this.busyCuisineIds.add(id);
+    const request = following ? this.cuisineService.unfollow(id) : this.cuisineService.follow(id);
+    request.subscribe({
+      next: () => {
+        if (following) this.followedCuisineIds.delete(id);
+        else this.followedCuisineIds.add(id);
+        this.busyCuisineIds.delete(id);
+      },
+      error: () => {
+        this.busyCuisineIds.delete(id);
+        this.toastr.error('Failed to update cuisine follow');
+      }
+    });
   }
 
   loadCuisines() {
@@ -514,9 +554,7 @@ isFavorite(recipeId: string): boolean {
 }
 
 canManageRecipe(recipe: Recipe): boolean {
-  const currentUserId = this.auth.getCurrentUserId();
-
-  return this.auth.isAdmin() || (!!currentUserId && recipe.author?.id === currentUserId);
+  return this.auth.canManageRecipes();
 }
 
 difficultyLabel(value: DifficultyLevel): Difficulty {

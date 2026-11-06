@@ -83,9 +83,7 @@ public sealed class RecipeLikeRepository : IRecipeLikeRepository
                 Id = user.Id,
                 DisplayName = user.DisplayName,
                 AvatarUrl = user.AvatarUrl,
-                CountryCode = user.CountryCode,
-                IsFollowing = currentUserId.HasValue && _context.UserFollows.Any(follow =>
-                    follow.FollowerUserId == currentUserId.Value && follow.FollowedUserId == user.Id)
+                CountryCode = user.CountryCode
             })
             .ToListAsync(cancellationToken);
 

@@ -475,35 +475,22 @@ namespace Infrastructure.Migrations
                     b.ToTable("Regions", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.UserFollow", b =>
+            modelBuilder.Entity("Core.Domain.Entities.UserCuisineFollow", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CuisineId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("FollowedUserId")
-                        .HasColumnType("uniqueidentifier");
+                    b.HasKey("UserId", "CuisineId");
 
-                    b.Property<Guid>("FollowerUserId")
-                        .HasColumnType("uniqueidentifier");
+                    b.HasIndex("CuisineId");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("FollowedUserId");
-
-                    b.HasIndex("FollowerUserId");
-
-                    b.HasIndex("FollowedUserId", "CreatedAt");
-
-                    b.HasIndex("FollowerUserId", "CreatedAt");
-
-                    b.HasIndex("FollowerUserId", "FollowedUserId")
-                        .IsUnique();
-
-                    b.ToTable("UserFollows", (string)null);
+                    b.ToTable("UserCuisineFollows", (string)null);
                 });
 
             modelBuilder.Entity("Core.Domain.Entities.Users", b =>
@@ -734,23 +721,23 @@ namespace Infrastructure.Migrations
                     b.Navigation("Cuisine");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.UserFollow", b =>
+            modelBuilder.Entity("Core.Domain.Entities.UserCuisineFollow", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Users", "FollowedUser")
-                        .WithMany("Followers")
-                        .HasForeignKey("FollowedUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                    b.HasOne("Core.Domain.Entities.Cuisine", "Cuisine")
+                        .WithMany()
+                        .HasForeignKey("CuisineId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Users", "FollowerUser")
-                        .WithMany("Following")
-                        .HasForeignKey("FollowerUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                    b.HasOne("Core.Domain.Entities.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("FollowedUser");
+                    b.Navigation("Cuisine");
 
-                    b.Navigation("FollowerUser");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Core.Domain.Entities.Category", b =>
@@ -781,10 +768,6 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Domain.Entities.Users", b =>
                 {
-                    b.Navigation("Followers");
-
-                    b.Navigation("Following");
-
                     b.Navigation("Recipes");
                 });
 #pragma warning restore 612, 618

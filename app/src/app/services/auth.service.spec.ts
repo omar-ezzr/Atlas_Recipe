@@ -27,6 +27,16 @@ describe('AuthService', () => {
     clearAuthStorage();
   });
 
+  it('allows recipe management only to authenticated admins', () => {
+    spyOn(service, 'isLoggedIn').and.returnValue(true);
+    spyOn(service, 'isAdmin').and.returnValue(false);
+    expect(service.canManageRecipes()).toBeFalse();
+    (service.isAdmin as jasmine.Spy).and.returnValue(true);
+    expect(service.canManageRecipes()).toBeTrue();
+    (service.isLoggedIn as jasmine.Spy).and.returnValue(false);
+    expect(service.canManageRecipes()).toBeFalse();
+  });
+
   it('shares one refresh request for concurrent callers', () => {
     localStorage.setItem('refreshToken', 'refresh');
     const results: string[] = [];
@@ -117,7 +127,7 @@ describe('AuthService', () => {
     expect(localStorage.getItem('refreshToken')).toBeNull();
   });
 
-  it('reads user id and role claims and allows recipe management for authenticated users', () => {
+  it('reads user id and role claims and allows recipe management only for admins', () => {
     localStorage.setItem('accessToken', createToken({
       'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'user-1',
       'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': 'User',
@@ -126,7 +136,19 @@ describe('AuthService', () => {
 
     expect(service.getCurrentUserId()).toBe('user-1');
     expect(service.getCurrentRole()).toBe('User');
-    expect(service.canManageRecipes()).toBeTrue();
+    expect(service.canManageRecipes()).toBeFalse();
+
+    for (const role of ['Operator', 'Admin']) {
+      localStorage.setItem('accessToken', createToken({
+        'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': role,
+        exp: Math.floor(Date.now() / 1000) + 300
+      }));
+      expect(service.getCurrentRole()).toBe(role);
+      expect(service.canManageRecipes()).toBe(role === 'Admin');
+    }
+
+    localStorage.removeItem('accessToken');
+    expect(service.canManageRecipes()).toBeFalse();
   });
 });
 

@@ -15,10 +15,10 @@
 
     <nav class="footer-links" aria-label="Footer navigation">
       <a routerLink="/recipes">Explore Recipes</a>
-      @if (auth.isLoggedIn()) {
+      @if (auth.canManageRecipes()) {
         <a routerLink="/create-recipe">Create Recipe</a>
       }
-      @if (auth.isLoggedIn()) {
+      @if (auth.canManageRecipes()) {
         <a routerLink="/my-recipes">My Recipes</a>
       }
     </nav>

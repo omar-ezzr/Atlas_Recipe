@@ -58,6 +58,27 @@ describe('FeedComponent', () => {
     expect(fixture.componentInstance.recipes[0].isLikedByCurrentUser).toBeFalse();
   });
 
+  it('renders an empty cuisine feed with a discovery link', () => {
+    spyOn(TestBed.inject(FeedService), 'getFeed').and.returnValue(of({ items: [], total: 0, page: 1, pageSize: 10, totalPages: 0 }));
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('Follow cuisines');
+    expect(element.querySelector('a[href="/recipes"]')).not.toBeNull();
+  });
+
+  it('keeps saving and pagination available', () => {
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.toggleFavorite(component.recipes[0]);
+    expect(component.recipes[0].isFavoriteByCurrentUser).toBeTrue();
+    const getFeed = spyOn(TestBed.inject(FeedService), 'getFeed').and.returnValue(of({ items: [feedRecipe], total: 2, page: 2, pageSize: 1, totalPages: 2 }));
+    component.totalPages = 2;
+    component.goToPage(2);
+    expect(getFeed).toHaveBeenCalledWith(2, 10);
+    expect(component.currentPage).toBe(2);
+    expect(component.recipes[0].cuisineName).toBe('Moroccan');
+  });
+
   it('increments count when liking an unliked recipe', () => {
     fixture.detectChanges();
     const recipe = fixture.componentInstance.recipes[0];

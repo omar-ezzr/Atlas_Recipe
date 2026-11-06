@@ -53,7 +53,7 @@ public class RecipeServiceTests
         var repository = new FakeRecipeRepository { ExistingRecipe = recipe };
         var service = new RecipeService(repository);
 
-        var result = await service.UpdateAsync(recipe.Id, NewRecipe(DifficultyLevel.Hard), recipe.UserId, isAdmin: false);
+        var result = await service.UpdateAsync(recipe.Id, NewRecipe(DifficultyLevel.Hard), recipe.UserId, isAdmin: true);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(DifficultyLevel.Hard, recipe.Difficulty);
@@ -66,7 +66,7 @@ public class RecipeServiceTests
         var repository = new FakeRecipeRepository { ExistingRecipe = recipe };
         var service = new RecipeService(repository);
 
-        var result = await service.UpdateAsync(recipe.Id, NewRecipe(DifficultyLevel.Easy), recipe.UserId, isAdmin: false);
+        var result = await service.UpdateAsync(recipe.Id, NewRecipe(DifficultyLevel.Easy), recipe.UserId, isAdmin: true);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(DifficultyLevel.Easy, recipe.Difficulty);
@@ -83,6 +83,19 @@ public class RecipeServiceTests
 
         Assert.False(result.IsSuccess);
         Assert.Equal(ServiceErrorType.Forbidden, result.ErrorType);
+    }
+
+    [Fact]
+    public async Task Owner_without_admin_role_cannot_update_delete_or_manage_media()
+    {
+        var recipe = ExistingRecipe(DifficultyLevel.Easy);
+        var service = new RecipeService(new FakeRecipeRepository { ExistingRecipe = recipe });
+        Assert.Equal(ServiceErrorType.Forbidden, (await service.UpdateAsync(recipe.Id, NewRecipe(DifficultyLevel.Easy), recipe.UserId, false)).ErrorType);
+        Assert.Equal(ServiceErrorType.Forbidden, (await service.DeleteAsync(recipe.Id, recipe.UserId, false)).ErrorType);
+        Assert.Equal(ServiceErrorType.Forbidden, (await service.AddMediaAsync(recipe.Id, new MemoryStream([1]), "photo.jpg", "image/jpeg", 1, recipe.UserId, false)).ErrorType);
+        Assert.Equal(ServiceErrorType.Forbidden, (await service.RemoveMediaAsync(recipe.Id, Guid.NewGuid(), recipe.UserId, false)).ErrorType);
+        Assert.Equal(ServiceErrorType.Forbidden, (await service.SetMainMediaAsync(recipe.Id, Guid.NewGuid(), recipe.UserId, false)).ErrorType);
+        Assert.Equal(ServiceErrorType.Forbidden, (await service.ReorderMediaAsync(recipe.Id, [], recipe.UserId, false)).ErrorType);
     }
 
     [Fact]
@@ -113,13 +126,13 @@ public class RecipeServiceTests
     }
 
     [Fact]
-    public async Task DeleteAsync_allows_owner()
+    public async Task DeleteAsync_allows_admin()
     {
         var recipe = ExistingRecipe(DifficultyLevel.Hard);
         var repository = new FakeRecipeRepository { ExistingRecipe = recipe };
         var service = new RecipeService(repository);
 
-        var result = await service.DeleteAsync(recipe.Id, recipe.UserId, isAdmin: false);
+        var result = await service.DeleteAsync(recipe.Id, recipe.UserId, isAdmin: true);
 
         Assert.True(result.IsSuccess);
         Assert.Null(repository.ExistingRecipe);
@@ -148,8 +161,8 @@ public class RecipeServiceTests
         var storage = new FakeRecipeMediaStorage("/images/recipes/one.jpg", "/images/recipes/two.png");
         var service = new RecipeService(new FakeRecipeRepository { ExistingRecipe = recipe }, storage, new RecipeMediaOptions());
 
-        var first = await service.AddMediaAsync(recipe.Id, new MemoryStream([1]), "one.jpg", "image/jpeg", 1, UserId, false);
-        var second = await service.AddMediaAsync(recipe.Id, new MemoryStream([2]), "two.png", "image/png", 1, UserId, false);
+        var first = await service.AddMediaAsync(recipe.Id, new MemoryStream([1]), "one.jpg", "image/jpeg", 1, UserId, true);
+        var second = await service.AddMediaAsync(recipe.Id, new MemoryStream([2]), "two.png", "image/png", 1, UserId, true);
 
         Assert.True(first.IsSuccess);
         Assert.True(second.IsSuccess);
@@ -173,8 +186,8 @@ public class RecipeServiceTests
 
         var forbidden = await service.SetMainMediaAsync(recipe.Id, secondPhoto.Id, OtherUserId, false);
         var admin = await service.SetMainMediaAsync(recipe.Id, secondPhoto.Id, OtherUserId, true);
-        var removeMain = await service.RemoveMediaAsync(recipe.Id, secondPhoto.Id, UserId, false);
-        var finalPhoto = await service.RemoveMediaAsync(recipe.Id, firstPhoto.Id, UserId, false);
+        var removeMain = await service.RemoveMediaAsync(recipe.Id, secondPhoto.Id, UserId, true);
+        var finalPhoto = await service.RemoveMediaAsync(recipe.Id, firstPhoto.Id, UserId, true);
 
         Assert.Equal(ServiceErrorType.Forbidden, forbidden.ErrorType);
         Assert.True(admin.IsSuccess);
@@ -195,9 +208,9 @@ public class RecipeServiceTests
         recipe.Media = [firstPhoto, secondPhoto, thirdPhoto];
         var service = new RecipeService(new FakeRecipeRepository { ExistingRecipe = recipe }, new FakeRecipeMediaStorage());
 
-        var duplicate = await service.ReorderMediaAsync(recipe.Id, [firstPhoto.Id, firstPhoto.Id, thirdPhoto.Id], UserId, false);
-        var missing = await service.ReorderMediaAsync(recipe.Id, [firstPhoto.Id, secondPhoto.Id, Guid.NewGuid()], UserId, false);
-        var reordered = await service.ReorderMediaAsync(recipe.Id, [thirdPhoto.Id, secondPhoto.Id, firstPhoto.Id], UserId, false);
+        var duplicate = await service.ReorderMediaAsync(recipe.Id, [firstPhoto.Id, firstPhoto.Id, thirdPhoto.Id], UserId, true);
+        var missing = await service.ReorderMediaAsync(recipe.Id, [firstPhoto.Id, secondPhoto.Id, Guid.NewGuid()], UserId, true);
+        var reordered = await service.ReorderMediaAsync(recipe.Id, [thirdPhoto.Id, secondPhoto.Id, firstPhoto.Id], UserId, true);
 
         Assert.Equal(ServiceErrorType.Validation, duplicate.ErrorType);
         Assert.Equal(ServiceErrorType.Validation, missing.ErrorType);
@@ -214,7 +227,7 @@ public class RecipeServiceTests
         var storage = new FakeRecipeMediaStorage("/images/recipes/ten.jpg");
         var service = new RecipeService(new FakeRecipeRepository { ExistingRecipe = recipe }, storage, new RecipeMediaOptions());
 
-        var result = await service.AddMediaAsync(recipe.Id, new MemoryStream([1]), "ten.jpg", "image/jpeg", 1, UserId, false);
+        var result = await service.AddMediaAsync(recipe.Id, new MemoryStream([1]), "ten.jpg", "image/jpeg", 1, UserId, true);
 
         Assert.Equal(ServiceErrorType.Validation, result.ErrorType);
         Assert.Empty(storage.SavedUploads);

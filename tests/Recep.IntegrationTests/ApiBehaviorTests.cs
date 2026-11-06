@@ -171,7 +171,7 @@ public sealed class RecipeOwnershipBehaviorTests : IClassFixture<RecepApiFactory
         (await anonymous.PostAsJsonAsync("/api/Recipes", _factory.CreateRecipeRequest(DifficultyLevel.Easy))).StatusCode
             .Should().Be(HttpStatusCode.Unauthorized);
 
-        var create = await owner.PostAsJsonAsync("/api/Recipes", new
+        var create = await admin.PostAsJsonAsync("/api/Recipes", new
         {
             title = "Owned soup",
             description = "Warm",
@@ -185,21 +185,21 @@ public sealed class RecipeOwnershipBehaviorTests : IClassFixture<RecepApiFactory
         });
         create.EnsureSuccessStatusCode();
         var recipe = await _factory.GetNewestRecipeAsync();
-        recipe!.UserId.Should().Be(ownerId);
+        recipe!.UserId.Should().Be(_factory.AdminId);
 
-        (await owner.PutAsJsonAsync($"/api/Recipes/{recipe.Id}", _factory.CreateRecipeRequest(DifficultyLevel.Medium))).EnsureSuccessStatusCode();
+        (await owner.PutAsJsonAsync($"/api/Recipes/{recipe.Id}", _factory.CreateRecipeRequest(DifficultyLevel.Medium))).StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await other.PutAsJsonAsync($"/api/Recipes/{recipe.Id}", _factory.CreateRecipeRequest(DifficultyLevel.Hard))).StatusCode
             .Should().Be(HttpStatusCode.Forbidden);
         (await admin.PutAsJsonAsync($"/api/Recipes/{recipe.Id}", _factory.CreateRecipeRequest(DifficultyLevel.Hard))).EnsureSuccessStatusCode();
 
         var missing = Guid.NewGuid();
-        (await other.PutAsJsonAsync($"/api/Recipes/{missing}", _factory.CreateRecipeRequest(DifficultyLevel.Easy))).StatusCode
+        (await admin.PutAsJsonAsync($"/api/Recipes/{missing}", _factory.CreateRecipeRequest(DifficultyLevel.Easy))).StatusCode
             .Should().Be(HttpStatusCode.NotFound);
 
         var details = await owner.GetFromJsonAsync<RecipieDto>($"/api/Recipes/{recipe.Id}");
         var listRaw = await owner.GetStringAsync("/api/Recipes/paged");
         details.Should().NotBeNull();
-        details!.Author.Id.Should().Be(ownerId);
+        details!.Author.Id.Should().Be(_factory.AdminId);
         details.Author.DisplayName.Should().NotContain("@");
         listRaw.Should().Contain("author");
         listRaw.Should().NotContain("passwordHash");
@@ -210,7 +210,7 @@ public sealed class RecipeOwnershipBehaviorTests : IClassFixture<RecepApiFactory
         (await admin.DeleteAsync($"/api/Recipes/{recipe.Id}")).EnsureSuccessStatusCode();
 
         var ownerDeletedId = await _factory.CreateRecipeAsync(ownerId, DifficultyLevel.Easy);
-        (await owner.DeleteAsync($"/api/Recipes/{ownerDeletedId}")).EnsureSuccessStatusCode();
+        (await owner.DeleteAsync($"/api/Recipes/{ownerDeletedId}")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
     [Theory]
@@ -219,7 +219,7 @@ public sealed class RecipeOwnershipBehaviorTests : IClassFixture<RecepApiFactory
     [InlineData(DifficultyLevel.Hard)]
     public async Task Supported_difficulty_creation_succeeds(DifficultyLevel difficulty)
     {
-        var owner = _factory.CreateClientForUser(_factory.UserId, AppRoles.User);
+        var owner = _factory.CreateClientForUser(_factory.AdminId, AppRoles.Admin);
 
         var response = await owner.PostAsJsonAsync("/api/Recipes", _factory.CreateRecipeRequest(difficulty));
 
@@ -229,7 +229,7 @@ public sealed class RecipeOwnershipBehaviorTests : IClassFixture<RecepApiFactory
     [Fact]
     public async Task Undefined_difficulty_is_rejected_and_filtering_returns_expected_results()
     {
-        var owner = _factory.CreateClientForUser(_factory.UserId, AppRoles.User);
+        var owner = _factory.CreateClientForUser(_factory.AdminId, AppRoles.Admin);
         await _factory.CreateRecipeAsync(_factory.UserId, DifficultyLevel.Easy);
         await _factory.CreateRecipeAsync(_factory.UserId, DifficultyLevel.Hard);
 
@@ -243,7 +243,7 @@ public sealed class RecipeOwnershipBehaviorTests : IClassFixture<RecepApiFactory
     [Fact]
     public async Task Recipe_creation_persists_ingredients_steps_and_rejects_invalid_aggregate_inputs()
     {
-        var owner = _factory.CreateClientForUser(_factory.UserId, AppRoles.User);
+        var owner = _factory.CreateClientForUser(_factory.AdminId, AppRoles.Admin);
 
         var valid = await owner.PostAsJsonAsync("/api/Recipes", _factory.CreateRecipeRequest(DifficultyLevel.Easy));
         valid.EnsureSuccessStatusCode();
@@ -267,7 +267,7 @@ public sealed class RecipeOwnershipBehaviorTests : IClassFixture<RecepApiFactory
     [Fact]
     public async Task Recipe_validation_groups_repeated_ingredient_name_errors()
     {
-        var owner = _factory.CreateClientForUser(_factory.UserId, AppRoles.User);
+        var owner = _factory.CreateClientForUser(_factory.AdminId, AppRoles.Admin);
         var invalidRecipe = _factory.CreateRecipeRequest(DifficultyLevel.Easy);
         invalidRecipe.Ingredients =
         [
@@ -415,13 +415,13 @@ public sealed class CulturalDiscoveryBehaviorTests : IClassFixture<RecepApiFacto
         validRecipe.RegionId = region.Id;
         validRecipe.IsTraditional = true;
 
-        var valid = await user.PostAsJsonAsync("/api/Recipes", validRecipe);
+        var valid = await admin.PostAsJsonAsync("/api/Recipes", validRecipe);
 
         var invalidRecipe = _factory.CreateRecipeRequest(DifficultyLevel.Easy);
         invalidRecipe.CuisineId = cuisine.Id;
         invalidRecipe.RegionId = otherRegion.Id;
 
-        var invalid = await user.PostAsJsonAsync("/api/Recipes", invalidRecipe);
+        var invalid = await admin.PostAsJsonAsync("/api/Recipes", invalidRecipe);
 
         valid.StatusCode.Should().Be(HttpStatusCode.Created);
         invalid.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -438,7 +438,7 @@ public sealed class CulturalDiscoveryBehaviorTests : IClassFixture<RecepApiFacto
         recipeRequest.CuisineId = cuisine.Id;
         recipeRequest.RegionId = region.Id;
 
-        (await user.PostAsJsonAsync("/api/Recipes", recipeRequest)).EnsureSuccessStatusCode();
+        (await admin.PostAsJsonAsync("/api/Recipes", recipeRequest)).EnsureSuccessStatusCode();
 
         var deleteRegion = await admin.DeleteAsync($"/api/Regions/{region.Id}");
         var deleteCuisine = await admin.DeleteAsync($"/api/Cuisines/{cuisine.Id}");
@@ -459,7 +459,7 @@ public sealed class CulturalDiscoveryBehaviorTests : IClassFixture<RecepApiFacto
         request.RegionId = region.Id;
         request.IsTraditional = true;
 
-        (await user.PostAsJsonAsync("/api/Recipes", request)).EnsureSuccessStatusCode();
+        (await admin.PostAsJsonAsync("/api/Recipes", request)).EnsureSuccessStatusCode();
 
         var byCuisine = await user.GetFromJsonAsync<PagedRecipeResponse>($"/api/Recipes/paged?cuisineId={cuisine.Id}");
         var byRegion = await user.GetFromJsonAsync<PagedRecipeResponse>($"/api/Recipes/paged?regionId={region.Id}");
@@ -520,19 +520,14 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
         var other = _factory.CreateClientForUser(otherId, AppRoles.User);
         var anonymous = _factory.CreateClient();
 
-        (await anonymous.PostAsync($"/api/users/{cookId}/follow", null)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await follower.PostAsync($"/api/users/{followerId}/follow", null)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await follower.PostAsync($"/api/users/{Guid.NewGuid()}/follow", null)).StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await follower.PostAsync($"/api/users/{cookId}/follow", null)).EnsureSuccessStatusCode();
-        (await follower.PostAsync($"/api/users/{cookId}/follow", null)).StatusCode.Should().Be(HttpStatusCode.Conflict);
-
-        var status = await follower.GetStringAsync($"/api/users/{cookId}/follow-status");
-        status.Should().Contain("isFollowing");
-        status.Should().Contain("true");
-
-        var followers = await follower.GetStringAsync($"/api/users/{cookId}/followers");
-        followers.Should().Contain("displayName");
-        followers.ToLowerInvariant().Should().NotContain("email");
+        (await anonymous.PostAsync($"/api/cuisines/{_factory.CuisineId}/follow", null)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await follower.PostAsync($"/api/cuisines/{Guid.NewGuid()}/follow", null)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await follower.PostAsync($"/api/cuisines/{_factory.CuisineId}/follow", null)).EnsureSuccessStatusCode();
+        (await follower.PostAsync($"/api/cuisines/{_factory.CuisineId}/follow", null)).EnsureSuccessStatusCode();
+        var status = await follower.GetStringAsync($"/api/cuisines/{_factory.CuisineId}/follow-status");
+        status.Should().Contain("\"isFollowing\":true");
+        (await follower.GetStringAsync("/api/cuisines/following")).Should().Contain(_factory.CuisineId.ToString());
+        (await other.GetStringAsync("/api/cuisines/following")).Should().NotContain(_factory.CuisineId.ToString());
 
         var recipeId = await _factory.CreateRecipeAsync(cookId, DifficultyLevel.Easy);
         await _factory.CreateRecipeAsync(otherId, DifficultyLevel.Hard);
@@ -540,7 +535,6 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
         var feed = await follower.GetStringAsync("/api/feed?page=1&pageSize=10");
         feed.Should().Contain(recipeId.ToString());
         feed.Should().Contain("likeCount");
-        feed.Should().NotContain(otherId.ToString());
         feed.Should().NotContain("passwordHash");
 
         (await anonymous.PostAsync($"/api/recipes/{recipeId}/likes", null)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -575,7 +569,6 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
         (await other.DeleteAsync($"/api/comments/{commentId}")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
         var notifications = await cook.GetStringAsync("/api/notifications");
-        notifications.Should().Contain("Follow");
         notifications.Should().Contain("RecipeLike");
         notifications.Should().Contain("RecipeComment");
         notifications.Should().Contain(followerId.ToString());
@@ -586,9 +579,61 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
         unread.Should().Contain("count");
         (await cook.PutAsync("/api/notifications/read-all", null)).EnsureSuccessStatusCode();
 
-        (await follower.DeleteAsync($"/api/users/{cookId}/follow")).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await follower.DeleteAsync($"/api/cuisines/{_factory.CuisineId}/follow")).StatusCode.Should().Be(HttpStatusCode.NoContent);
         var emptyFeed = await follower.GetStringAsync("/api/feed?page=1&pageSize=10");
         emptyFeed.Should().NotContain(recipeId.ToString());
+    }
+
+    [Fact]
+    public async Task Cuisine_follows_are_private_idempotent_and_drive_a_paged_ordered_feed()
+    {
+        var userId = await _factory.CreateUserAsync($"cuisine-user-{Guid.NewGuid():N}@example.com", AppRoles.User);
+        var otherId = await _factory.CreateUserAsync($"cuisine-other-{Guid.NewGuid():N}@example.com", AppRoles.User);
+        var client = _factory.CreateClientForUser(userId, AppRoles.User);
+        var other = _factory.CreateClientForUser(otherId, AppRoles.User);
+        var anonymous = _factory.CreateClient();
+        var followed = Guid.NewGuid();
+        var excluded = Guid.NewGuid();
+        var inactive = Guid.NewGuid();
+        var older = Guid.NewGuid();
+        var newer = Guid.NewGuid();
+        var excludedRecipe = Guid.NewGuid();
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Cuisines.AddRange(
+                new Cuisine { Id = followed, Name = "Followed", Slug = $"followed-{followed:N}", CountryCode = "MA", IsActive = true },
+                new Cuisine { Id = excluded, Name = "Excluded", Slug = $"excluded-{excluded:N}", CountryCode = "FR", IsActive = true },
+                new Cuisine { Id = inactive, Name = "Inactive", Slug = $"inactive-{inactive:N}", CountryCode = "JP", IsActive = false });
+            db.Recipies.AddRange(
+                new Recipie { Id = older, Title = "Older", Description = "A", CategoryId = _factory.CategoryId, CuisineId = followed, UserId = otherId, CreatedAt = new DateTime(2024, 1, 1) },
+                new Recipie { Id = newer, Title = "Newer", Description = "B", CategoryId = _factory.CategoryId, CuisineId = followed, UserId = _factory.AdminId, CreatedAt = new DateTime(2025, 1, 1) },
+                new Recipie { Id = excludedRecipe, Title = "Excluded", Description = "C", CategoryId = _factory.CategoryId, CuisineId = excluded, UserId = otherId, CreatedAt = new DateTime(2026, 1, 1) });
+            await db.SaveChangesAsync();
+        }
+        (await anonymous.GetAsync("/api/cuisines/following")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await anonymous.GetAsync($"/api/cuisines/{followed}/follow-status")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await anonymous.DeleteAsync($"/api/cuisines/{followed}/follow")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await client.PostAsync($"/api/cuisines/{inactive}/follow", null)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await client.PostAsync($"/api/cuisines/{Guid.NewGuid()}/follow", null)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await client.GetStringAsync("/api/feed")).Should().Contain("\"total\":0");
+        (await client.PostAsync($"/api/cuisines/{followed}/follow", null)).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/api/cuisines/{followed}/follow", null)).EnsureSuccessStatusCode();
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await db.UserCuisineFollows.CountAsync(f => f.UserId == userId && f.CuisineId == followed)).Should().Be(1);
+        }
+        var firstPage = await client.GetStringAsync("/api/feed?page=1&pageSize=1");
+        var secondPage = await client.GetStringAsync("/api/feed?page=2&pageSize=1");
+        firstPage.Should().Contain(newer.ToString()).And.NotContain(excludedRecipe.ToString());
+        secondPage.Should().Contain(older.ToString()).And.NotContain(excludedRecipe.ToString());
+        (await other.GetStringAsync($"/api/cuisines/{followed}/follow-status")).Should().Contain("\"isFollowing\":false");
+        (await other.DeleteAsync($"/api/cuisines/{followed}/follow")).EnsureSuccessStatusCode();
+        (await client.GetStringAsync($"/api/cuisines/{followed}/follow-status")).Should().Contain("\"isFollowing\":true");
+        (await client.DeleteAsync($"/api/cuisines/{followed}/follow")).EnsureSuccessStatusCode();
+        (await client.DeleteAsync($"/api/cuisines/{followed}/follow")).EnsureSuccessStatusCode();
+        (await client.GetStringAsync("/api/feed")).Should().Contain("\"total\":0");
     }
 
     [Fact]

@@ -5,7 +5,6 @@ import { of } from 'rxjs';
 import { ToastrService } from '@openng/ngx-toastr';
 import { ProfileComponent } from './profile.component';
 import { AuthService } from '../../services/auth.service';
-import { FollowService } from '../../services/follow.service';
 import { UserProfileService } from '../../services/user-profile.service';
 
 describe('ProfileComponent', () => {
@@ -21,11 +20,10 @@ describe('ProfileComponent', () => {
         {
           provide: UserProfileService,
           useValue: {
-            getProfile: () => of({ id: 'user-1', displayName: 'Cook', followerCount: 0, followingCount: 0, recipeCount: 0 }),
+            getProfile: () => of({ id: 'user-1', displayName: 'Cook', recipeCount: 0 }),
             getRecipes: () => of({ items: [], total: 0, page: 1, pageSize: 10, totalPages: 0 })
           }
         },
-        { provide: FollowService, useValue: { status: () => of({ isFollowing: false }), followers: () => of({ items: [], total: 0, page: 1, pageSize: 20, totalPages: 0 }) } },
         { provide: AuthService, useValue: { isLoggedIn: () => true, getCurrentUserId: () => 'user-1', isAdmin: () => false } }
       ]
     }).compileComponents();

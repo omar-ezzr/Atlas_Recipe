@@ -30,8 +30,6 @@ public sealed class UserProfileRepository : IUserProfileRepository
                 Bio = user.Bio,
                 AvatarUrl = user.AvatarUrl,
                 CountryCode = user.CountryCode,
-                FollowerCount = _context.UserFollows.Count(follow => follow.FollowedUserId == user.Id),
-                FollowingCount = _context.UserFollows.Count(follow => follow.FollowerUserId == user.Id),
                 RecipeCount = _context.Recipies.Count(recipe => recipe.UserId == user.Id)
             })
             .FirstOrDefaultAsync(cancellationToken);

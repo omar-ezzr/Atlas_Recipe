@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { FollowService } from './follow.service';
+import { CuisineService } from './cuisine.service';
 import { LikeService } from './like.service';
 import { CommentService } from './comment.service';
 import { FeedService } from './feed.service';
@@ -16,7 +16,7 @@ describe('Phase 3 social services', () => {
       providers: [
         provideHttpClient(withXhr()),
         provideHttpClientTesting(),
-        FollowService,
+        CuisineService,
         LikeService,
         CommentService,
         FeedService,
@@ -29,16 +29,16 @@ describe('Phase 3 social services', () => {
 
   afterEach(() => http.verify());
 
-  it('uses user follow endpoints', () => {
-    const service = TestBed.inject(FollowService);
+  it('uses cuisine follow endpoints', () => {
+    const service = TestBed.inject(CuisineService);
 
-    service.follow('user-2').subscribe();
-    const follow = http.expectOne('/api/users/user-2/follow');
+    service.follow('cuisine-2').subscribe();
+    const follow = http.expectOne('/api/cuisines/cuisine-2/follow');
     expect(follow.request.method).toBe('POST');
     follow.flush(null);
 
-    service.unfollow('user-2').subscribe();
-    const unfollow = http.expectOne('/api/users/user-2/follow');
+    service.unfollow('cuisine-2').subscribe();
+    const unfollow = http.expectOne('/api/cuisines/cuisine-2/follow');
     expect(unfollow.request.method).toBe('DELETE');
     unfollow.flush(null);
   });
@@ -88,6 +88,6 @@ describe('Phase 3 social services', () => {
     const req = http.expectOne('/api/users/me/profile');
     expect(req.request.method).toBe('PUT');
     expect(req.request.body.email).toBeUndefined();
-    req.flush({ id: 'user-1', displayName: 'Cook', followerCount: 0, followingCount: 0, recipeCount: 0 });
+    req.flush({ id: 'user-1', displayName: 'Cook', recipeCount: 0 });
   });
 });

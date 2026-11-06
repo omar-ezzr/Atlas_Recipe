@@ -229,7 +229,7 @@ builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 builder.Services.AddScoped<ICuisineService, CuisineService>();
 builder.Services.AddScoped<IRegionService, RegionService>();
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
-builder.Services.AddScoped<IUserFollowService, UserFollowService>();
+builder.Services.AddScoped<ICuisineFollowService, CuisineFollowService>();
 builder.Services.AddScoped<IRecipeLikeService, RecipeLikeService>();
 builder.Services.AddScoped<IRecipeCommentService, RecipeCommentService>();
 builder.Services.AddScoped<IFeedService, FeedService>();

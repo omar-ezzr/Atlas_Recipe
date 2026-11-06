@@ -64,7 +64,7 @@ describe('RecipesComponent', () => {
     favoriteService.getMine.and.returnValue(of([]));
     auth.isAdmin.and.returnValue(false);
     auth.isLoggedIn.and.returnValue(true);
-    auth.canManageRecipes.and.returnValue(true);
+    auth.canManageRecipes.and.returnValue(false);
     auth.getCurrentUserId.and.returnValue('user-1');
 
     await TestBed.configureTestingModule({
@@ -73,7 +73,7 @@ describe('RecipesComponent', () => {
         provideRouter([]),
         { provide: RecipeService, useValue: recipeService },
         { provide: CategoryService, useValue: { getAll: () => of([]) } },
-        { provide: CuisineService, useValue: { getAll: () => of([{ id: 'cuisine-1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true }]), getRegions: () => of([{ id: 'region-1', name: 'Souss-Massa', slug: 'souss-massa', cuisineId: 'cuisine-1', cuisineName: 'Moroccan', isActive: true }]) } },
+        { provide: CuisineService, useValue: { getFollowing: () => of([]), follow: () => of(void 0), unfollow: () => of(void 0), getAll: () => of([{ id: 'cuisine-1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true }]), getRegions: () => of([{ id: 'region-1', name: 'Souss-Massa', slug: 'souss-massa', cuisineId: 'cuisine-1', cuisineName: 'Moroccan', isActive: true }]) } },
         { provide: AuthService, useValue: auth },
         { provide: FavoriteService, useValue: favoriteService },
         { provide: LikeService, useValue: { like: () => of(void 0), unlike: () => of(void 0) } },
@@ -96,6 +96,39 @@ describe('RecipesComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  it('loads cuisine follows and toggles them without navigating', () => {
+    const service = TestBed.inject(CuisineService);
+    const cuisine = { id: 'cuisine-1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true };
+    spyOn(service, 'getFollowing').and.returnValue(of([cuisine]));
+    const unfollow = spyOn(service, 'unfollow').and.returnValue(of(void 0));
+    const follow = spyOn(service, 'follow').and.returnValue(of(void 0));
+    component.loadFollowedCuisines();
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.cuisine-follow') as HTMLButtonElement;
+    expect(button.textContent).toContain('Following');
+    button.click();
+    fixture.detectChanges();
+    expect(unfollow).toHaveBeenCalledWith('cuisine-1');
+    expect(button.textContent).toContain('Follow');
+    button.click();
+    fixture.detectChanges();
+    expect(follow).toHaveBeenCalledWith('cuisine-1');
+    expect(button.textContent).toContain('Following');
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('ignores duplicate follow requests and keeps state on errors', () => {
+    const service = TestBed.inject(CuisineService);
+    const follow = spyOn(service, 'follow').and.returnValue(throwError(() => new Error('failed')));
+    component.busyCuisineIds.add('cuisine-1');
+    component.toggleCuisineFollow('cuisine-1');
+    expect(follow).not.toHaveBeenCalled();
+    component.busyCuisineIds.clear();
+    component.toggleCuisineFollow('cuisine-1');
+    expect(component.followedCuisineIds.has('cuisine-1')).toBeFalse();
+    expect(component.busyCuisineIds.has('cuisine-1')).toBeFalse();
+  });
 
   it('renders cuisine names and actual counts, and keeps selection and clearing connected to filters', () => {
     component.cuisines = [
@@ -171,6 +204,8 @@ describe('RecipesComponent', () => {
 
   it('continues while hovered and the search input is focused', fakeAsync(() => {
     restartHero();
+    tick();
+    fixture.detectChanges();
     const hero = fixture.nativeElement.querySelector('.recipes-hero') as HTMLElement;
     const input = hero.querySelector('input') as HTMLInputElement;
     hero.dispatchEvent(new Event('mouseenter'));
@@ -180,7 +215,7 @@ describe('RecipesComponent', () => {
     tick(3000);
     expect(component.heroSlide.cuisine).toBe('Japanese');
     expect(component.searchTerm).toBe('tomato');
-    expect(router.navigate).toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: jasmine.objectContaining({ search: 'tomato' }) }));
     fixture.destroy();
   }));
 
@@ -294,7 +329,8 @@ describe('RecipesComponent', () => {
     expect(compiled.textContent).not.toContain('Edit recipe story');
   });
 
-  it('navigates owner card edit to recipe details edit mode', () => {
+  it('navigates admin card edit to recipe details edit mode', () => {
+    auth.canManageRecipes.and.returnValue(true);
     component.editRecipe(recipe);
 
     expect(router.navigate).toHaveBeenCalledWith(
@@ -312,23 +348,23 @@ describe('RecipesComponent', () => {
     expect(component.selectedRegion).toBe('');
   });
 
-  it('shows recipe creation controls for authenticated normal users', () => {
+  it('hides recipe creation controls for authenticated normal users', () => {
     auth.isLoggedIn.and.returnValue(true);
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.textContent).toContain('Create Recipe');
+    expect(compiled.textContent).not.toContain('Create Recipe');
   });
 
-  it('allows owners to manage their recipes', () => {
+  it('prevents owners from managing their recipes', () => {
     auth.getCurrentUserId.and.returnValue('user-1');
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.textContent).toContain('Edit');
-    expect(component.canManageRecipe(recipe)).toBeTrue();
+    expect(compiled.textContent).not.toContain('Edit');
+    expect(component.canManageRecipe(recipe)).toBeFalse();
   });
 
   it('hides edit and delete controls from other normal users', () => {
@@ -344,7 +380,7 @@ describe('RecipesComponent', () => {
 
   it('allows admins to manage any recipe', () => {
     auth.getCurrentUserId.and.returnValue('other-user');
-    auth.isAdmin.and.returnValue(true);
+    auth.canManageRecipes.and.returnValue(true);
 
     expect(component.canManageRecipe(recipe)).toBeTrue();
   });

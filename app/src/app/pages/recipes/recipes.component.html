@@ -31,7 +31,7 @@
 
       <div class="hero-links">
         <a class="btn btn-primary-app" routerLink="/recipes"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Explore recipes</a>
-        @if (auth.isLoggedIn()) {
+        @if (auth.canManageRecipes()) {
           <a class="btn btn-secondary-app" routerLink="/create-recipe"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Share a recipe</a>
         }
       </div>
@@ -71,9 +71,13 @@
           </button>
         }
       </div>
+      @if (followingLoadFailed) {
+        <p>Could not load followed cuisines. <button type="button" class="btn btn-text-app btn-sm" (click)="loadFollowedCuisines()">Retry</button></p>
+      }
       <div class="culture-carousel" (window:resize)="updateCuisineArrows(cuisineRail)">
       <div #cuisineRail id="cuisineRail" class="culture-rail" aria-label="Cuisine filters" (scroll)="updateCuisineArrows(cuisineRail)">
         @for (cuisine of cuisines; track trackCuisine($index, cuisine)) {
+          <div class="culture-card">
           <button
             type="button"
             class="culture-tile"
@@ -86,6 +90,14 @@
               <span>{{ cuisine.recipeCount }} {{ cuisine.recipeCount === 1 ? 'recipe' : 'recipes' }}</span>
             }
           </button>
+          @if (auth.isLoggedIn()) {
+            <button type="button" class="btn btn-secondary-app btn-sm cuisine-follow"
+              [disabled]="isLoadingFollowing || followingLoadFailed || busyCuisineIds.has(cuisine.id)"
+              [attr.aria-label]="(followedCuisineIds.has(cuisine.id) ? 'Unfollow ' : 'Follow ') + cuisine.name"
+              [attr.aria-pressed]="followedCuisineIds.has(cuisine.id)"
+              (click)="toggleCuisineFollow(cuisine.id)">{{ followedCuisineIds.has(cuisine.id) ? 'Following' : 'Follow' }}</button>
+          }
+          </div>
         }
       </div>
       @if (cuisineCanScrollLeft) {
@@ -205,7 +217,7 @@
             <option value="preparationTime">Preparation time</option>
             <option value="difficulty">Difficulty</option>
           </select>
-          @if (auth.isLoggedIn()) {
+          @if (auth.canManageRecipes()) {
             <a class="btn btn-primary-app create-recipe" routerLink="/create-recipe"><span aria-hidden="true">+</span> Create Recipe</a>
           }
         </div>

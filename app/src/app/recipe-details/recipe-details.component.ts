@@ -193,9 +193,7 @@ export class RecipeDetailsComponent implements OnInit {
   }
 
   canManageRecipe(): boolean {
-    const currentUserId = this.auth.getCurrentUserId();
-
-    return !!this.recipe && (this.auth.isAdmin() || (!!currentUserId && this.recipe.author?.id === currentUserId));
+    return !!this.recipe && this.auth.canManageRecipes();
   }
 
   editRecipe(): void {

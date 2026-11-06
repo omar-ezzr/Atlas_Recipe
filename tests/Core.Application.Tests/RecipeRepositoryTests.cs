@@ -85,7 +85,7 @@ public sealed class RecipeRepositoryTests
             "image/jpeg",
             3,
             recipe.UserId,
-            isAdmin: false);
+            isAdmin: true);
 
         Assert.True(result.IsSuccess, result.Error);
         Assert.Contains(commands, IsInsertRecipeMedia);
@@ -119,7 +119,7 @@ public sealed class RecipeRepositoryTests
             "image/jpeg",
             3,
             recipe.UserId,
-            isAdmin: false);
+            isAdmin: true);
         Assert.True(first.IsSuccess, first.Error);
         commands.Clear();
 
@@ -130,7 +130,7 @@ public sealed class RecipeRepositoryTests
             "image/png",
             3,
             recipe.UserId,
-            isAdmin: false);
+            isAdmin: true);
 
         Assert.True(second.IsSuccess, second.Error);
         Assert.Contains(commands, IsInsertRecipeMedia);
@@ -166,7 +166,7 @@ public sealed class RecipeRepositoryTests
             "image/jpeg",
             3,
             recipe.UserId,
-            isAdmin: false);
+            isAdmin: true);
         Assert.True(first.IsSuccess, first.Error);
 
         var second = await service.AddMediaAsync(
@@ -176,11 +176,11 @@ public sealed class RecipeRepositoryTests
             "image/jpeg",
             3,
             recipe.UserId,
-            isAdmin: false);
+            isAdmin: true);
         Assert.True(second.IsSuccess, second.Error);
 
         commands.Clear();
-        var setMain = await service.SetMainMediaAsync(recipe.Id, second.Value!.Id, recipe.UserId, isAdmin: false);
+        var setMain = await service.SetMainMediaAsync(recipe.Id, second.Value!.Id, recipe.UserId, isAdmin: true);
 
         Assert.True(setMain.IsSuccess, setMain.Error);
         Assert.Contains(commands, IsUpdateRecipeMedia);
@@ -191,14 +191,14 @@ public sealed class RecipeRepositoryTests
             recipe.Id,
             [second.Value.Id, first.Value!.Id],
             recipe.UserId,
-            isAdmin: false);
+            isAdmin: true);
 
         Assert.True(reorder.IsSuccess, reorder.Error);
         Assert.Contains(commands, IsUpdateRecipeMedia);
         Assert.DoesNotContain(commands, IsInsertRecipeMedia);
 
         commands.Clear();
-        var remove = await service.RemoveMediaAsync(recipe.Id, first.Value.Id, recipe.UserId, isAdmin: false);
+        var remove = await service.RemoveMediaAsync(recipe.Id, first.Value.Id, recipe.UserId, isAdmin: true);
 
         Assert.True(remove.IsSuccess, remove.Error);
         Assert.Contains(commands, IsDeleteRecipeMedia);

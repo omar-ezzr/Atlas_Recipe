@@ -1,6 +1,6 @@
 import { RecipeAuthor } from './recipe.model';
 
-export type NotificationType = 'Follow' | 'RecipeLike' | 'RecipeComment';
+export type NotificationType = 'RecipeLike' | 'RecipeComment';
 
 export interface SocialNotification {
   id: string;

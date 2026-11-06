@@ -2,7 +2,7 @@
   <header class="feed-header">
     <div>
       <p class="ui-label">Following feed</p>
-      <h1 class="display-title">Latest from cooks you follow</h1>
+      <h1 class="display-title">Latest from cuisines you follow</h1>
     </div>
     <a class="btn btn-secondary-app" routerLink="/recipes">Explore recipes</a>
   </header>
@@ -18,8 +18,8 @@
   @if (!isLoading && recipes.length === 0) {
     <app-empty-state
       title="Your feed is empty"
-      message="Follow cooks to see their latest recipes."
-      actionLabel="Explore recipes"
+      message="Follow cuisines to personalize your feed and discover their latest recipes."
+      actionLabel="Explore cuisines"
       actionLink="/recipes">
     </app-empty-state>
   }

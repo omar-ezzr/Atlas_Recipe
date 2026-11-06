@@ -29,7 +29,7 @@ public static class DependencyInjection
         services.AddScoped<ICuisineRepository, CuisineRepository>();
         services.AddScoped<IRegionRepository, RegionRepository>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
-        services.AddScoped<IUserFollowRepository, UserFollowRepository>();
+        services.AddScoped<ICuisineFollowRepository, CuisineFollowRepository>();
         services.AddScoped<IRecipeLikeRepository, RecipeLikeRepository>();
         services.AddScoped<IRecipeCommentRepository, RecipeCommentRepository>();
         services.AddScoped<IFeedRepository, FeedRepository>();

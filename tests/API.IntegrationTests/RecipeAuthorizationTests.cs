@@ -45,32 +45,41 @@ public sealed class RecipeAuthorizationTests : IClassFixture<RecipeApiFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, create.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, update.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, delete.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/Recipes")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync($"/api/Recipes/{recipeId}/media", new MultipartFormDataContent())).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.DeleteAsync($"/api/Recipes/{recipeId}/media/{Guid.NewGuid()}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsync($"/api/Recipes/{recipeId}/media/{Guid.NewGuid()}/main", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsJsonAsync($"/api/Recipes/{recipeId}/media/order", new { mediaIds = Array.Empty<Guid>() })).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(AppRoles.User)]
+    [InlineData(AppRoles.Operator)]
+    public async Task Non_admin_cannot_write_recipes_or_manage_media(string role)
+    {
+        var client = _factory.CreateClientForRole(role);
+        var ownerId = role == AppRoles.User ? _factory.UserId : _factory.OperatorId;
+        var id = await _factory.CreateRecipeAsync(ownerId);
+        var mediaId = Guid.NewGuid();
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/Recipes", _factory.CreateRecipeRequest())).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync($"/api/Recipes/{id}", _factory.CreateRecipeRequest())).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync($"/api/Recipes/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync($"/api/Recipes/{id}/media", new MultipartFormDataContent())).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync($"/api/Recipes/{id}/media/{mediaId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsync($"/api/Recipes/{id}/media/{mediaId}/main", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync($"/api/Recipes/{id}/media/order", new { mediaIds = new[] { mediaId } })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/Recipes/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/Recipes/paged")).StatusCode);
     }
 
     [Fact]
-    public async Task Authenticated_user_can_create_recipe_assigned_to_self()
+    public async Task Admin_can_create_recipe_assigned_to_self()
     {
-        var client = _factory.CreateClientForRole(AppRoles.User);
-
-        var create = await client.PostAsJsonAsync("/api/Recipes", _factory.CreateRecipeRequest());
-
-        Assert.True(create.IsSuccessStatusCode);
-        var created = await _factory.GetNewestRecipeAsync();
-        Assert.NotNull(created);
-        Assert.Equal(_factory.UserId, created!.UserId);
-    }
-
-    [Fact]
-    public async Task Owner_can_update_and_delete_recipe()
-    {
-        var client = _factory.CreateClientForRole(AppRoles.User);
-        var recipeId = await _factory.CreateRecipeAsync(_factory.UserId);
-
-        var update = await client.PutAsJsonAsync($"/api/Recipes/{recipeId}", _factory.CreateRecipeRequest(DifficultyLevel.Hard));
-        var delete = await client.DeleteAsync($"/api/Recipes/{recipeId}");
-
-        Assert.True(update.IsSuccessStatusCode);
-        Assert.True(delete.IsSuccessStatusCode);
+        var client = _factory.CreateClientForRole(AppRoles.Admin);
+        var response = await client.PostAsJsonAsync("/api/Recipes", _factory.CreateRecipeRequest());
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await response.Content.ReadFromJsonAsync<RecipieDto>();
+        Assert.Equal(_factory.AdminId, created!.Author.Id);
     }
 
     [Fact]
@@ -101,9 +110,9 @@ public sealed class RecipeAuthorizationTests : IClassFixture<RecipeApiFactory>
     }
 
     [Fact]
-    public async Task Missing_recipe_returns_404_for_authenticated_user()
+    public async Task Missing_recipe_returns_404_for_admin()
     {
-        var client = _factory.CreateClientForRole(AppRoles.User);
+        var client = _factory.CreateClientForRole(AppRoles.Admin);
         var missingId = Guid.NewGuid();
 
         var update = await client.PutAsJsonAsync($"/api/Recipes/{missingId}", _factory.CreateRecipeRequest());

@@ -4,8 +4,6 @@ export interface PublicUserProfile {
   bio?: string | null;
   avatarUrl?: string | null;
   countryCode?: string | null;
-  followerCount: number;
-  followingCount: number;
   recipeCount: number;
 }
 
@@ -21,5 +19,4 @@ export interface UserSummary {
   displayName: string;
   avatarUrl?: string | null;
   countryCode?: string | null;
-  isFollowing: boolean;
 }

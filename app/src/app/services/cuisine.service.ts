@@ -17,6 +17,22 @@ export class CuisineService {
     return this.http.get<Cuisine[]>(this.apiUrl);
   }
 
+  getFollowing(): Observable<Cuisine[]> {
+    return this.http.get<Cuisine[]>(`${this.apiUrl}/following`);
+  }
+
+  follow(id: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${id}/follow`, {});
+  }
+
+  unfollow(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/follow`);
+  }
+
+  getFollowStatus(id: string): Observable<{ isFollowing: boolean }> {
+    return this.http.get<{ isFollowing: boolean }>(`${this.apiUrl}/${id}/follow-status`);
+  }
+
   getById(id: string): Observable<Cuisine> {
     return this.http.get<Cuisine>(`${this.apiUrl}/${id}`);
   }

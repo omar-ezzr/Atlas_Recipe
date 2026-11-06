@@ -56,7 +56,7 @@ public sealed class NotificationRepository : INotificationRepository
 
         var query = _context.Notifications
             .AsNoTracking()
-            .Where(notification => notification.RecipientUserId == userId)
+            .Where(notification => notification.RecipientUserId == userId && notification.Type != NotificationType.Follow)
             .OrderByDescending(notification => notification.CreatedAt)
             .ThenByDescending(notification => notification.Id);
 
@@ -103,7 +103,7 @@ public sealed class NotificationRepository : INotificationRepository
     {
         return await _context.Notifications
             .AsNoTracking()
-            .CountAsync(notification => notification.RecipientUserId == userId && !notification.IsRead, cancellationToken);
+            .CountAsync(notification => notification.RecipientUserId == userId && notification.Type != NotificationType.Follow && !notification.IsRead, cancellationToken);
     }
 
     public async Task<Notification?> GetOwnedAsync(Guid notificationId, Guid userId, bool track = false, CancellationToken cancellationToken = default)

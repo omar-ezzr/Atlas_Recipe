@@ -165,8 +165,8 @@ namespace Core.Application.UseCases.Recipes
             if (recipe == null)
                 return ServiceResult<RecipieDto>.Failure("Recipe not found", ServiceErrorType.NotFound);
 
-            if (!isAdmin && recipe.UserId != currentUserId)
-                return ServiceResult<RecipieDto>.Failure("You can only update your own recipe.", ServiceErrorType.Forbidden);
+            if (!isAdmin)
+                return ServiceResult<RecipieDto>.Failure("Only admins can manage recipes.", ServiceErrorType.Forbidden);
 
             if (!await _repository.CategoryExistsAsync(dto.CategoryId, cancellationToken))
             {
@@ -231,8 +231,8 @@ namespace Core.Application.UseCases.Recipes
             if (recipe == null)
                 return ServiceResult.Failure("Recipe not found", ServiceErrorType.NotFound);
 
-            if (!isAdmin && recipe.UserId != currentUserId)
-                return ServiceResult.Failure("You can only delete your own recipe.", ServiceErrorType.Forbidden);
+            if (!isAdmin)
+                return ServiceResult.Failure("Only admins can manage recipes.", ServiceErrorType.Forbidden);
 
             var urls = recipe.Media.Select(m => m.Url).Append(recipe.ImageUrl).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct().ToList();
             await _repository.DeleteAsync(recipe, cancellationToken);
@@ -244,7 +244,7 @@ namespace Core.Application.UseCases.Recipes
         {
             var recipe = await _repository.GetByIdAsync(id, cancellationToken);
             if (recipe is null) return ServiceResult<RecipeMediaDto>.Failure("Recipe not found", ServiceErrorType.NotFound);
-            if (!isAdmin && recipe.UserId != currentUserId) return ServiceResult<RecipeMediaDto>.Failure("You can only update your own recipe.", ServiceErrorType.Forbidden);
+            if (!isAdmin) return ServiceResult<RecipeMediaDto>.Failure("Only admins can manage recipes.", ServiceErrorType.Forbidden);
 
             var photos = OrderedImages(recipe);
             if (photos.Count >= _mediaOptions.MaxItems) return ServiceResult<RecipeMediaDto>.Failure("A recipe can have at most 9 photos.", ServiceErrorType.Validation);
@@ -282,7 +282,7 @@ namespace Core.Application.UseCases.Recipes
         {
             var recipe = await _repository.GetByIdAsync(id, ct);
             if (recipe is null) return ServiceResult.Failure("Recipe not found", ServiceErrorType.NotFound);
-            if (!isAdmin && recipe.UserId != currentUserId) return ServiceResult.Failure("You can only update your own recipe.", ServiceErrorType.Forbidden);
+            if (!isAdmin) return ServiceResult.Failure("Only admins can manage recipes.", ServiceErrorType.Forbidden);
             var photos = OrderedImages(recipe);
             var media = photos.SingleOrDefault(photo => photo.Id == mediaId);
             if (media is null) return ServiceResult.Failure("Photo not found", ServiceErrorType.NotFound);
@@ -299,7 +299,7 @@ namespace Core.Application.UseCases.Recipes
         {
             var recipe = await _repository.GetByIdAsync(id, ct);
             if (recipe is null) return ServiceResult.Failure("Recipe not found", ServiceErrorType.NotFound);
-            if (!isAdmin && recipe.UserId != currentUserId) return ServiceResult.Failure("You can only update your own recipe.", ServiceErrorType.Forbidden);
+            if (!isAdmin) return ServiceResult.Failure("Only admins can manage recipes.", ServiceErrorType.Forbidden);
             var media = OrderedImages(recipe).SingleOrDefault(photo => photo.Id == mediaId);
             if (media is null) return ServiceResult.Failure("Photo not found", ServiceErrorType.NotFound);
             foreach (var photo in OrderedImages(recipe)) photo.IsMain = photo.Id == mediaId;
@@ -312,7 +312,7 @@ namespace Core.Application.UseCases.Recipes
         {
             var recipe = await _repository.GetByIdAsync(id, ct);
             if (recipe is null) return ServiceResult.Failure("Recipe not found", ServiceErrorType.NotFound);
-            if (!isAdmin && recipe.UserId != currentUserId) return ServiceResult.Failure("You can only update your own recipe.", ServiceErrorType.Forbidden);
+            if (!isAdmin) return ServiceResult.Failure("Only admins can manage recipes.", ServiceErrorType.Forbidden);
             var photos = OrderedImages(recipe);
             if (ids.Count != photos.Count || ids.Distinct().Count() != ids.Count || ids.Except(photos.Select(photo => photo.Id)).Any())
                 return ServiceResult.Failure("Photo order must contain each recipe photo ID exactly once.", ServiceErrorType.Validation);

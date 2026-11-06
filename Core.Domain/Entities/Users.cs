@@ -22,7 +22,5 @@ namespace Core.Domain.Entities
         public string? RefreshTokenHash { get; set; }
         public DateTime? RefreshTokenExpiryTime { get; set; }
         public ICollection<Recipie> Recipes { get; set; } = [];
-        public ICollection<UserFollow> Following { get; set; } = [];
-        public ICollection<UserFollow> Followers { get; set; } = [];
     }
 }

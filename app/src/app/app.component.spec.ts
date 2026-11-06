@@ -17,6 +17,7 @@ describe('AppComponent', () => {
           useValue: {
             isLoggedIn: () => false,
             isAdmin: () => false,
+            canManageRecipes: () => false,
             logout: () => undefined
           }
         }

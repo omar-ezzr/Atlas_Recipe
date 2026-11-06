@@ -177,7 +177,7 @@ export class AuthService {
   }
 
   canManageRecipes(): boolean {
-    return this.isLoggedIn();
+    return this.isLoggedIn() && this.isAdmin();
   }
 
   hasRole(role: string): boolean {

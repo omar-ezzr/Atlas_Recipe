@@ -35,6 +35,10 @@ export class NavbarComponent implements OnInit {
     return this.auth.isLoggedIn();
   }
 
+  canManageRecipes(): boolean {
+    return this.auth.canManageRecipes();
+  }
+
   isAdmin(): boolean {
     return this.auth.isAdmin();
   }

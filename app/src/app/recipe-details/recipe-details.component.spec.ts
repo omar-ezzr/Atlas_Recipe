@@ -57,7 +57,7 @@ describe('RecipeDetailsComponent', () => {
   beforeEach(async () => {
     recipeService = jasmine.createSpyObj<RecipeService>('RecipeService', ['getById', 'update', 'delete', 'addMedia', 'removeMedia', 'setMainMedia', 'reorderMedia']);
     reviewService = jasmine.createSpyObj<ReviewService>('ReviewService', ['getByRecipe', 'create']);
-    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'isAdmin', 'getCurrentUserId']);
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'isAdmin', 'getCurrentUserId', 'canManageRecipes']);
 
     reviewService.getByRecipe.and.returnValue(of([]));
     recipeService.getById.and.returnValue(of({ ...recipe, ingredients: [...recipe.ingredients], steps: [...recipe.steps] }));
@@ -68,6 +68,7 @@ describe('RecipeDetailsComponent', () => {
     recipeService.reorderMedia.and.returnValue(of(void 0));
     auth.isLoggedIn.and.returnValue(true);
     auth.isAdmin.and.returnValue(false);
+    auth.canManageRecipes.and.returnValue(true);
     auth.getCurrentUserId.and.returnValue('user-1');
 
     await TestBed.configureTestingModule({
@@ -106,6 +107,17 @@ describe('RecipeDetailsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  it('shows management actions only to admins, including for the recipe owner', () => {
+    auth.canManageRecipes.and.returnValue(false);
+    createComponent();
+    expect(component.canManageRecipe()).toBeFalse();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Edit Recipe');
+    auth.canManageRecipes.and.returnValue(true);
+    fixture.detectChanges();
+    expect(component.canManageRecipe()).toBeTrue();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Edit');
+  });
 
   it('loads the recipe and reviews', () => {
     createComponent();
@@ -168,7 +180,7 @@ describe('RecipeDetailsComponent', () => {
     expect(reviewService.create).not.toHaveBeenCalled();
   });
 
-  it('enters edit mode from edit query for an owner', () => {
+  it('enters edit mode from edit query for an admin', () => {
     createComponent(true);
 
     expect(component.isEditMode).toBeTrue();
@@ -358,6 +370,7 @@ describe('RecipeDetailsComponent', () => {
   });
 
   it('does not enter edit mode for a non-owner', () => {
+    auth.canManageRecipes.and.returnValue(false);
     auth.getCurrentUserId.and.returnValue('other-user');
 
     createComponent(true);

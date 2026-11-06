@@ -91,7 +91,7 @@ public class RecipesController : ControllerBase
     }
 
     // POST: api/recipes
-    [Authorize]
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateRecipeDto dto, CancellationToken cancellationToken)
     {
@@ -107,7 +107,7 @@ public class RecipesController : ControllerBase
 
         return CreatedAtAction(nameof(GetById), new { id = result.Value!.Id }, result.Value);
     }
-    [Authorize]
+    [Authorize(Roles = AppRoles.Admin)]
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id,[FromBody] CreateRecipeDto dto, CancellationToken cancellationToken)
@@ -122,21 +122,25 @@ public class RecipesController : ControllerBase
         return this.ToActionResult(result, "recipe_not_found", "Recipe was not found.");
         return Ok(result.Value);
     }
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost("{id}/media")]
     [RequestSizeLimit(8 * 1024 * 1024)]
     public async Task<IActionResult> AddMedia(Guid id, IFormFile? file, CancellationToken cancellationToken)
     { if (!TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem(); if (file is null) return BadRequest(this.ApiError("invalid_media", "A photo file is required.")); await using var stream=file.OpenReadStream(); var result=await _service.AddMediaAsync(id,stream,file.FileName,file.ContentType,file.Length,userId,IsAdmin(),cancellationToken); return result.IsSuccess?Ok(result.Value):this.ToActionResult(result, "recipe_not_found", "Recipe was not found."); }
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpDelete("{id}/media/{mediaId}")]
     public async Task<IActionResult> RemoveMedia(Guid id, Guid mediaId, CancellationToken cancellationToken)
     { if (!TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem(); var result=await _service.RemoveMediaAsync(id,mediaId,userId,IsAdmin(),cancellationToken);return result.IsSuccess?NoContent():this.ToActionResult(result, "recipe_not_found", "Recipe was not found."); }
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPut("{id}/media/{mediaId}/main")]
     public async Task<IActionResult> SetMainMedia(Guid id, Guid mediaId, CancellationToken cancellationToken)
     { if (!TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem(); var result=await _service.SetMainMediaAsync(id,mediaId,userId,IsAdmin(),cancellationToken);return result.IsSuccess?NoContent():this.ToActionResult(result, "recipe_not_found", "Recipe was not found."); }
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPut("{id}/media/order")]
     public async Task<IActionResult> ReorderMedia(Guid id, [FromBody] ReorderRecipeMediaDto dto, CancellationToken cancellationToken)
     { if (!TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem(); var result=await _service.ReorderMediaAsync(id,dto.MediaIds,userId,IsAdmin(),cancellationToken);return result.IsSuccess?NoContent():this.ToActionResult(result, "recipe_not_found", "Recipe was not found."); }
 
-    [Authorize]
+    [Authorize(Roles = AppRoles.Admin)]
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)

@@ -21,3 +21,5 @@
 .culture-arrow-left{left:-12px}.culture-arrow-right{right:-12px}
 @media (min-width:900px){.culture-section{grid-template-columns:260px minmax(0,1fr);align-items:center;gap:2rem;padding:1.75rem 2rem}}
 @media (prefers-reduced-motion:reduce){.culture-rail{scroll-behavior:auto}.culture-tile{transition:none}}
+
+.culture-card{min-width:0;scroll-snap-align:start}.culture-card .culture-tile{width:100%}.cuisine-follow{width:100%;margin-top:4px}

@@ -41,10 +41,6 @@ export class NotificationsComponent implements OnInit {
   }
 
   message(notification: SocialNotification): string {
-    if (notification.type === 'Follow') {
-      return `${notification.actor.displayName} followed you`;
-    }
-
     if (notification.type === 'RecipeLike') {
       return `${notification.actor.displayName} liked ${notification.recipeTitle || 'your recipe'}`;
     }

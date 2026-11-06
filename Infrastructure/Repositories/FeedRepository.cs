@@ -25,13 +25,13 @@ public sealed class FeedRepository : IFeedRepository
         page = page < 1 ? 1 : page;
         pageSize = pageSize < 1 ? 10 : Math.Min(pageSize, 50);
 
-        var followedUserIds = _context.UserFollows
-            .Where(follow => follow.FollowerUserId == currentUserId)
-            .Select(follow => follow.FollowedUserId);
+        var followedCuisineIds = _context.UserCuisineFollows
+            .Where(follow => follow.UserId == currentUserId)
+            .Select(follow => follow.CuisineId);
 
         var query = _context.Recipies
             .AsNoTracking()
-            .Where(recipe => followedUserIds.Contains(recipe.UserId) && recipe.User.IsActive)
+            .Where(recipe => followedCuisineIds.Contains(recipe.CuisineId))
             .OrderByDescending(recipe => recipe.CreatedAt)
             .ThenByDescending(recipe => recipe.Id);
 

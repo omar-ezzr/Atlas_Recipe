@@ -12,7 +12,7 @@ describe('NavbarComponent', () => {
   let notifications: jasmine.SpyObj<NotificationService>;
 
   beforeEach(async () => {
-    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'logout', 'isAdmin', 'getCurrentDisplayName', 'getCurrentUserId']);
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'logout', 'isAdmin', 'canManageRecipes', 'getCurrentDisplayName', 'getCurrentUserId']);
     notifications = jasmine.createSpyObj<NotificationService>('NotificationService', ['unreadCount']);
     notifications.unreadCount.and.returnValue(of({ count: 2 }));
     auth.getCurrentDisplayName.and.returnValue('Test Cook');
@@ -60,7 +60,7 @@ describe('NavbarComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Admin');
   });
 
-  it('shows create and my recipes links for authenticated users', () => {
+  it('hides recipe management links for non-admin users', () => {
     auth.isLoggedIn.and.returnValue(true);
     auth.isAdmin.and.returnValue(false);
     fixture.detectChanges();
@@ -68,11 +68,19 @@ describe('NavbarComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
 
     expect(text).toContain('Feed');
-    expect(text).toContain('Create');
+    expect(text).not.toContain('Create');
     expect(text).toContain('Saved');
-    expect(text).toContain('My Recipes');
+    expect(text).not.toContain('My Recipes');
     expect(text).toContain('Notifications');
     expect(text).toContain('2');
+  });
+
+  it('shows recipe management links for admins', () => {
+    auth.isLoggedIn.and.returnValue(true);
+    auth.canManageRecipes.and.returnValue(true);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Create');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('My Recipes');
   });
 
   it('opens the mobile menu and closes it when a link is selected', () => {

@@ -12,10 +12,12 @@ namespace API.Controllers;
 public class CuisinesController : ControllerBase
 {
     private readonly ICuisineService _service;
+    private readonly ICuisineFollowService _followService;
 
-    public CuisinesController(ICuisineService service)
+    public CuisinesController(ICuisineService service, ICuisineFollowService followService)
     {
         _service = service;
+        _followService = followService;
     }
 
     [AllowAnonymous]
@@ -77,6 +79,41 @@ public class CuisinesController : ControllerBase
         var result = await _service.DeleteAsync(id, cancellationToken);
 
         return result.IsSuccess ? NoContent() : this.ToActionResult(result);
+    }
+
+    [Authorize]
+    [HttpPost("{id:guid}/follow")]
+    public async Task<IActionResult> Follow(Guid id, CancellationToken ct)
+    {
+        if (!User.TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem();
+        var result = await _followService.FollowAsync(userId, id, ct);
+        return result.IsSuccess ? Ok() : this.ToActionResult(result);
+    }
+
+    [Authorize]
+    [HttpDelete("{id:guid}/follow")]
+    public async Task<IActionResult> Unfollow(Guid id, CancellationToken ct)
+    {
+        if (!User.TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem();
+        await _followService.UnfollowAsync(userId, id, ct);
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpGet("following")]
+    public async Task<IActionResult> Following(CancellationToken ct)
+    {
+        if (!User.TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem();
+        return Ok(await _followService.GetFollowingAsync(userId, ct));
+    }
+
+    [Authorize]
+    [HttpGet("{id:guid}/follow-status")]
+    public async Task<IActionResult> FollowStatus(Guid id, CancellationToken ct)
+    {
+        if (!User.TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem();
+        var result = await _followService.GetStatusAsync(userId, id, ct);
+        return result.IsSuccess ? Ok(result.Value) : this.ToActionResult(result);
     }
 
 }

@@ -18,8 +18,6 @@
           <p class="body-copy">{{ profile.bio }}</p>
         }
         <div class="profile-stats">
-          <button type="button" (click)="showList('followers')"><strong>{{ profile.followerCount }}</strong> followers</button>
-          <button type="button" (click)="showList('following')"><strong>{{ profile.followingCount }}</strong> following</button>
           <span><strong>{{ profile.recipeCount }}</strong> recipes</span>
         </div>
       </div>
@@ -27,27 +25,8 @@
         @if (isOwnProfile) {
           <a class="btn btn-primary-app" routerLink="/profile/edit">Edit Profile</a>
         }
-        @if (!isOwnProfile && auth.isLoggedIn()) {
-          <button type="button" class="btn btn-primary-app" [disabled]="isFollowBusy" (click)="toggleFollow()">
-            {{ isFollowing ? 'Unfollow' : 'Follow' }}
-          </button>
-        }
       </div>
     </header>
-    @if (activeList) {
-      <section class="profile-list">
-        <div class="list-heading">
-          <h2>{{ activeList === 'followers' ? 'Followers' : 'Following' }}</h2>
-          <button type="button" class="btn btn-secondary-app btn-sm" (click)="closeList()">Close</button>
-        </div>
-        @for (user of activeUsers(); track trackUser($index, user)) {
-          <a class="user-row" [routerLink]="['/users', user.id]" (click)="closeList()">
-            <span class="mini-avatar">{{ user.displayName.charAt(0) }}</span>
-            <span>{{ user.displayName }}</span>
-          </a>
-        }
-      </section>
-    }
     <section>
       <div class="section-heading">
         <div>
