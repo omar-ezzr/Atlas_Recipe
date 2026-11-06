@@ -50,3 +50,22 @@
     background-position: -220% 0;
   }
 }
+
+:host-context(.results-section) .recipe-card-skeleton {
+  min-height: 100%;
+  border-color: #e7e6de;
+  border-radius: 16px;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(.results-section) .sk-image,
+  :host-context(.results-section) .sk-body span,
+  :host-context(.results-section) .sk-body strong,
+  :host-context(.results-section) .sk-body p { animation: none; }
+}
+:host-context(.results-section) .sk-image { aspect-ratio: 16 / 9; }
+:host-context(.recipe-list) .recipe-card-skeleton { display: flex; }
+:host-context(.recipe-list) .sk-image { width: 230px; flex: none; }
+:host-context(.recipe-list) .sk-body { flex: 1; }
+@media (max-width:599px) { :host-context(.recipe-list) .recipe-card-skeleton { display: block; } :host-context(.recipe-list) .sk-image { width: 100%; } }

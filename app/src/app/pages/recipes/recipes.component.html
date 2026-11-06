@@ -1,6 +1,6 @@
-<header class="recipes-hero" (mouseenter)="setHeroHovered(true)" (mouseleave)="setHeroHovered(false)" aria-label="Cuisine highlights">
+<header class="recipes-hero" aria-label="Cuisine highlights">
   @for (slide of heroSlides; track slide.cuisine; let i = $index) {
-    <div class="hero-background" [class.is-active]="i === heroSlideIndex" [style.--hero-image]="loadedHeroSlides.has(i) ? 'url(' + slide.image + ')' : null" [style.--hero-image-large]="loadedHeroSlides.has(i) ? 'url(' + slide.image.replace('.jpg', '-large.jpg') + ')' : null" [style.background-position]="slide.position || 'center center'" aria-hidden="true"></div>
+    <div class="hero-background" [class.is-active]="i === heroSlideIndex()" [style.--hero-image]="loadedHeroSlides.has(i) ? 'url(' + slide.image + ')' : null" [style.--hero-image-large]="loadedHeroSlides.has(i) ? 'url(' + slide.image.replace('.jpg', '-large.jpg') + ')' : null" [style.background-position]="slide.position || 'center center'" aria-hidden="true"></div>
   }
   <div class="hero-inner">
     <div class="hero-copy">
@@ -22,8 +22,6 @@
           type="search"
           [(ngModel)]="searchTerm"
           (input)="onSearchChange()"
-          (focus)="setHeroSearchFocused(true)"
-          (blur)="setHeroSearchFocused(false)"
           placeholder="Search by title, ingredient, cuisine, or keyword...">
         @if (searchTerm) {
           <button class="hero-clear" type="button" (click)="clearSearch()" aria-label="Clear search">×</button>
@@ -65,6 +63,7 @@
         <div>
           <p class="ui-label">Cuisine atlas</p>
           <h2 class="section-title">Explore by cuisine</h2>
+          <p class="culture-description">Discover recipes from every corner of the world.</p>
         </div>
         @if (selectedCuisine) {
           <button type="button" class="btn btn-secondary-app btn-sm" (click)="clearCuisineFilter()">
@@ -72,23 +71,29 @@
           </button>
         }
       </div>
-      <div class="culture-rail" aria-label="Cuisine filters">
+      <div class="culture-carousel" (window:resize)="updateCuisineArrows(cuisineRail)">
+      <div #cuisineRail id="cuisineRail" class="culture-rail" aria-label="Cuisine filters" (scroll)="updateCuisineArrows(cuisineRail)">
         @for (cuisine of cuisines; track trackCuisine($index, cuisine)) {
           <button
             type="button"
             class="culture-tile"
             [class.active]="selectedCuisine === cuisine.id"
+            [attr.aria-pressed]="selectedCuisine === cuisine.id"
             (click)="selectCuisine(cuisine.id)">
-            <img [src]="resolveImageUrl(cuisine.imageUrl)" [alt]="cuisine.name" loading="lazy">
-            <span>
-              <strong>{{ cuisine.name }}</strong>
-              <small>{{ cuisine.countryCode }}</small>
-            </span>
-            @if (cuisine.recipeCount !== undefined) {
-              <em>{{ cuisine.recipeCount }} recipes</em>
+            <img [src]="cuisine.imageUrl ? resolveImageUrl(cuisine.imageUrl) : cuisineFallbackImage(cuisine)" alt="" loading="lazy" (load)="updateCuisineArrows(cuisineRail)" (error)="onCuisineImageError($event, cuisine)">
+            <strong>{{ cuisine.name }}</strong>
+            @if (cuisine.recipeCount != null) {
+              <span>{{ cuisine.recipeCount }} {{ cuisine.recipeCount === 1 ? 'recipe' : 'recipes' }}</span>
             }
           </button>
         }
+      </div>
+      @if (cuisineCanScrollLeft) {
+        <button type="button" class="culture-arrow culture-arrow-left" aria-label="Scroll cuisines left" aria-controls="cuisineRail" (click)="scrollCuisines(cuisineRail, -1)">‹</button>
+      }
+      @if (cuisineCanScrollRight) {
+        <button type="button" class="culture-arrow culture-arrow-right" aria-label="Scroll cuisines right" aria-controls="cuisineRail" (click)="scrollCuisines(cuisineRail, 1)">›</button>
+      }
       </div>
     </section>
   }
@@ -106,9 +111,15 @@
 
   <div class="recipes-layout">
     <aside id="recipeFilters" class="filters-panel" [class.is-open]="filtersOpen">
+      <div class="filter-box filter-primary">
       <div class="filters-title-row">
         <h2>Refine</h2>
         <button type="button" class="btn btn-text-app btn-sm" (click)="clearAllFilters()">Clear all</button>
+      </div>
+
+      <div class="filter-search">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" aria-label="Search recipes" placeholder="Search recipes..." [(ngModel)]="searchTerm" (input)="onSearchChange()">
       </div>
 
       <div class="filter-group">
@@ -143,26 +154,22 @@
         </select>
       </div>
 
-      <div class="filter-group">
-        <label class="form-label" for="difficultyFilter">Difficulty</label>
-        <select id="difficultyFilter" [(ngModel)]="selectedDifficulty" class="form-select" (change)="applyFilters()">
-          <option value="">Any difficulty</option>
-          <option value="Easy">Easy</option>
-          <option value="Medium">Medium</option>
-          <option value="Hard">Hard</option>
-        </select>
+      </div>
+      <div class="difficulty-filter">
+      <fieldset class="filter-group difficulty-fieldset">
+        <legend>Difficulty</legend>
+        <div class="difficulty-options">
+          @for (difficulty of ['', 'Easy', 'Medium', 'Hard']; track difficulty) {
+            <label>
+              <input type="radio" name="difficulty" [value]="difficulty" [(ngModel)]="selectedDifficulty" (change)="applyFilters()">
+              <span>{{ difficulty || 'All' }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
       </div>
 
-      <div class="filter-group">
-        <label class="form-label" for="sortFilter">Sort</label>
-        <select id="sortFilter" [(ngModel)]="sortBy" class="form-select" (change)="applyFilters()">
-          <option value="">Newest first</option>
-          <option value="title">Title</option>
-          <option value="preparationTime">Preparation time</option>
-          <option value="difficulty">Difficulty</option>
-        </select>
-      </div>
-
+      <div class="filter-box filter-extra">
       <div class="filter-group">
         <label class="form-label" for="pageSizeFilter">Page size</label>
         <select id="pageSizeFilter" [(ngModel)]="pageSize" class="form-select" (change)="applyFilters()">
@@ -177,23 +184,37 @@
         <input type="checkbox" [(ngModel)]="isTraditionalOnly" (change)="onTraditionalFilterChange()">
         <span>Traditional recipes only</span>
       </label>
+      </div>
     </aside>
 
     <section class="results-section" aria-live="polite">
       <div class="result-header">
         <div>
-          <p class="ui-label">Latest recipes</p>
-          <h2 class="section-title">{{ totalItems }} {{ totalItems === 1 ? 'recipe' : 'recipes' }}</h2>
+          <h2 class="section-title">Latest recipes</h2>
+          <p class="results-description">Discover new recipes from our community</p>
+          <p class="results-count">{{ totalItems }} {{ totalItems === 1 ? 'recipe' : 'recipes' }}</p>
         </div>
-        @if (auth.isLoggedIn()) {
-          <a class="btn btn-primary-app" routerLink="/create-recipe">Create Recipe</a>
-        }
+        <div class="results-controls">
+          <div class="view-switch" role="group" aria-label="Recipe view">
+            <button type="button" [class.active]="recipeView === 'grid'" [attr.aria-pressed]="recipeView === 'grid'" (click)="recipeView = 'grid'"><span aria-hidden="true">▦</span> Grid</button>
+            <button type="button" [class.active]="recipeView === 'list'" [attr.aria-pressed]="recipeView === 'list'" (click)="recipeView = 'list'"><span aria-hidden="true">☰</span> List</button>
+          </div>
+          <select id="sortFilter" aria-label="Sort recipes" [(ngModel)]="sortBy" class="form-select results-sort" (change)="applyFilters()">
+            <option value="">Newest first</option>
+            <option value="title">Title</option>
+            <option value="preparationTime">Preparation time</option>
+            <option value="difficulty">Difficulty</option>
+          </select>
+          @if (auth.isLoggedIn()) {
+            <a class="btn btn-primary-app create-recipe" routerLink="/create-recipe"><span aria-hidden="true">+</span> Create Recipe</a>
+          }
+        </div>
       </div>
 
       @if (isLoading) {
-        <div class="recipe-grid">
-          @for (skeleton of skeletonCards; track skeleton) {
-            <app-recipe-card-skeleton></app-recipe-card-skeleton>
+        <div class="recipe-grid" [class.recipe-list]="recipeView === 'list'">
+          @for (skeleton of skeletonCards; track $index) {
+            <app-recipe-card-skeleton [count]="1"></app-recipe-card-skeleton>
           }
         </div>
       }
@@ -208,10 +229,12 @@
       }
 
       @if (!isLoading && filteredRecipes.length) {
-        <div class="recipe-grid">
+        <div class="recipe-grid" [class.recipe-list]="recipeView === 'list'">
           @for (recipe of filteredRecipes; track trackRecipe($index, recipe)) {
             <app-recipe-card
               [recipe]="recipe"
+              [resultsView]="true"
+              [showDescriptionFallback]="false"
               [isLiked]="!!recipe.isLikedByCurrentUser"
               [isFavorite]="isFavorite(recipe.id)"
               [isLikeBusy]="busyLikes.has(recipe.id)"

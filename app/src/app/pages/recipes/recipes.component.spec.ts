@@ -90,12 +90,50 @@ describe('RecipesComponent', () => {
     fixture.detectChanges();
   });
 
-  it('rotates every three seconds through all cuisines without changing filters', fakeAsync(() => {
-    expect(component.heroSlide.cuisine).toBe('Italian');
+  function restartHero(): void {
+    fixture.destroy();
+    fixture = TestBed.createComponent(RecipesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  it('renders cuisine names and actual counts, and keeps selection and clearing connected to filters', () => {
+    component.cuisines = [
+      { id: 'fr', name: 'French', slug: 'french', countryCode: 'FR', isActive: true, recipeCount: 1 },
+      { id: 'in', name: 'Indian', slug: 'indian', countryCode: 'IN', isActive: true, recipeCount: 0 },
+      { id: 'jp', name: 'Japanese', slug: 'japanese', countryCode: 'JP', isActive: true }
+    ];
+    fixture.detectChanges();
+    const cards = fixture.nativeElement.querySelectorAll('.culture-tile') as NodeListOf<HTMLButtonElement>;
+    expect(cards.length).toBe(3);
+    expect(cards[0].textContent).toContain('1 recipe');
+    expect(cards[0].textContent).not.toContain('FR');
+    expect(cards[1].textContent).toContain('0 recipes');
+    expect(cards[2].querySelector('span')).toBeNull();
+    cards[0].click();
+    fixture.detectChanges();
+    expect(cards[0].getAttribute('aria-pressed')).toBe('true');
+    expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: jasmine.objectContaining({ cuisineId: 'fr' }) }));
+    (fixture.nativeElement.querySelector('.culture-section .btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.selectedCuisine).toBe('');
+    expect(cards[0].getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('scrolls the cuisine rail without selecting a cuisine', () => {
+    const rail = document.createElement('div');
+    const scroll = spyOn(rail, 'scrollBy');
+    component.scrollCuisines(rail, 1);
+    expect(scroll.calls.count()).toBe(1);
+    expect(scroll.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ left: 150 }));
+    expect(component.selectedCuisine).toBe('');
+  });
+
+  it('rotates every three seconds in order without changing filters or requesting recipes', fakeAsync(() => {
+    restartHero();
     component.selectedCuisine = 'cuisine-1';
     const recipeRequests = recipeService.getPaged.calls.count();
-    component.setHeroHovered(true);
-    component.setHeroHovered(false);
+    expect(component.heroSlide.cuisine).toBe('Italian');
     const order = ['Japanese', 'Lebanese', 'Mexican', 'Moroccan', 'Turkish', 'French', 'Indian', 'International', 'Italian'];
     tick(2999);
     expect(component.heroSlide.cuisine).toBe('Italian');
@@ -108,55 +146,68 @@ describe('RecipesComponent', () => {
     fixture.destroy();
   }));
 
-  it('does not render manual controls and displays the Turkish badge and flag', fakeAsync(() => {
-    component.setHeroHovered(true);
-    component.setHeroHovered(false);
-    tick(5 * 3000);
-    fixture.detectChanges();
+  it('renders the headline, photo, description, badge and flag for each timed slide', fakeAsync(() => {
+    restartHero();
     const hero = fixture.nativeElement.querySelector('.recipes-hero') as HTMLElement;
+    const assertSlide = (cuisine: string, headline: string, photo: string, badge: string, flag: string) => {
+      fixture.detectChanges();
+      expect(component.heroSlide.cuisine).toBe(cuisine);
+      expect(hero.querySelector('h1')?.textContent).toContain(headline);
+      expect(hero.querySelector('.body-copy')?.textContent).toContain(component.heroSlide.description);
+      expect((hero.querySelector('.hero-background.is-active') as HTMLElement).style.getPropertyValue('--hero-image')).toContain(photo);
+      expect(hero.querySelector('.hero-badge strong')?.textContent).toContain(badge);
+      expect(hero.querySelector('.hero-flag')?.getAttribute('src')).toBe('/assets/flag-' + flag + '.svg');
+    };
+    assertSlide('Italian', 'Recipes carry places with them.', 'hero-italian.jpg', 'A Taste of Italy', 'it');
+    tick(3000);
+    assertSlide('Japanese', 'Discover the harmony of Japanese cuisine.', 'hero-japanese.jpg', 'A Taste of Japan', 'jp');
+    tick(3000);
+    assertSlide('Lebanese', 'Discover the warmth of Lebanese cuisine.', 'hero-lebanese.jpg', 'A Taste of Lebanon', 'lb');
+    tick(3000);
+    assertSlide('Mexican', 'Discover the bold flavors of Mexico.', 'hero-mexican.jpg', 'A Taste of Mexico', 'mx');
     expect(hero.querySelector('.hero-pagination, .hero-arrow, .hero-dot')).toBeNull();
-    expect(hero.textContent).toContain('A Taste of Turkey');
-    expect(hero.textContent).toContain('A table full of flavor and warmth.');
-    expect(hero.querySelector('.hero-flag')?.getAttribute('src')).toBe('/assets/flag-tr.svg');
     fixture.destroy();
   }));
 
-  it('pauses for hover and search focus until both end', fakeAsync(() => {
-    component.setHeroHovered(true);
-    component.setHeroSearchFocused(true);
-    tick(6000);
-    component.setHeroHovered(false);
-    tick(3000);
-    expect(component.heroSlide.cuisine).toBe('Italian');
-    component.setHeroSearchFocused(false);
+  it('continues while hovered and the search input is focused', fakeAsync(() => {
+    restartHero();
+    const hero = fixture.nativeElement.querySelector('.recipes-hero') as HTMLElement;
+    const input = hero.querySelector('input') as HTMLInputElement;
+    hero.dispatchEvent(new Event('mouseenter'));
+    input.dispatchEvent(new Event('focus'));
+    input.value = 'tomato';
+    input.dispatchEvent(new Event('input'));
     tick(3000);
     expect(component.heroSlide.cuisine).toBe('Japanese');
+    expect(component.searchTerm).toBe('tomato');
+    expect(router.navigate).toHaveBeenCalled();
     fixture.destroy();
   }));
 
-  it('pauses while hidden and stops its timer on destruction', fakeAsync(() => {
-    const hidden = spyOnProperty(document, 'hidden', 'get').and.returnValue(true);
-    document.dispatchEvent(new Event('visibilitychange'));
-    tick(6000);
-    expect(component.heroSlide.cuisine).toBe('Italian');
-    hidden.and.returnValue(false);
-    document.dispatchEvent(new Event('visibilitychange'));
+  it('continues if a slide image fails and stops its interval on destruction', fakeAsync(() => {
+    restartHero();
+    const slides = component.heroSlides as unknown as { image: string }[];
+    const image = slides[4].image;
+    slides[4].image = '/assets/missing-image.jpg';
     tick(3000);
     expect(component.heroSlide.cuisine).toBe('Japanese');
+    tick(3000);
+    expect(component.heroSlide.cuisine).toBe('Lebanese');
+    slides[4].image = image;
     fixture.destroy();
     tick(6000);
-    expect(component.heroSlide.cuisine).toBe('Japanese');
+    expect(component.heroSlide.cuisine).toBe('Lebanese');
   }));
 
-  it('keeps the initial slide static when reduced motion is requested', fakeAsync(() => {
+  it('continues rotating when reduced motion is requested', fakeAsync(() => {
     fixture.destroy();
     const media = { matches: true, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
     spyOn(window, 'matchMedia').and.returnValue(media);
     fixture = TestBed.createComponent(RecipesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    tick(12000);
-    expect(component.heroSlide.cuisine).toBe('Italian');
+    tick(3000);
+    expect(component.heroSlide.cuisine).toBe('Japanese');
     fixture.destroy();
   }));
 
@@ -166,6 +217,51 @@ describe('RecipesComponent', () => {
 
     expect(recipeService.getPaged).toHaveBeenCalledWith(jasmine.objectContaining({ difficulty: 'Hard' }));
   });
+
+  it('updates the existing difficulty filter from the segmented controls and clears it', fakeAsync(() => {
+    const options = fixture.nativeElement.querySelectorAll('input[name="difficulty"]') as NodeListOf<HTMLInputElement>;
+    const medium = options[2];
+    medium.click();
+    fixture.detectChanges();
+    expect(component.selectedDifficulty).toBe('Medium');
+    expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: jasmine.objectContaining({ difficulty: 'Medium', page: 1 }) }));
+    component.clearAllFilters();
+    fixture.detectChanges();
+    tick();
+    expect(component.selectedDifficulty).toBe('');
+    expect(options[0].checked).toBeTrue();
+  }));
+
+  it('renders one skeleton card per loading grid item', () => {
+    component.isLoading = true;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.recipe-grid app-recipe-card-skeleton').length).toBe(component.skeletonCards.length);
+    expect(fixture.nativeElement.querySelectorAll('.recipe-card-skeleton').length).toBe(component.skeletonCards.length);
+  });
+
+  it('switches between grid and list without reloading recipes', () => {
+    const calls = recipeService.getPaged.calls.count();
+    const buttons = fixture.nativeElement.querySelectorAll('.view-switch button') as NodeListOf<HTMLButtonElement>;
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(component.recipeView).toBe('list');
+    expect(fixture.nativeElement.querySelector('.recipe-grid.recipe-list')).not.toBeNull();
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(component.recipeView).toBe('grid');
+    expect(recipeService.getPaged.calls.count()).toBe(calls);
+  });
+
+  it('uses the existing search state and query parameter from the sidebar', fakeAsync(() => {
+    tick();
+    const input = fixture.nativeElement.querySelector('.filter-search input') as HTMLInputElement;
+    input.value = 'pasta';
+    input.dispatchEvent(new Event('input'));
+    tick(400);
+    expect(component.searchTerm).toBe('pasta');
+    expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: jasmine.objectContaining({ search: 'pasta' }) }));
+  }));
 
   it('sends each supported difficulty filter value unchanged', () => {
     (['Easy', 'Medium', 'Hard'] as const).forEach(difficulty => {

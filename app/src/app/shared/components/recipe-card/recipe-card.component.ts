@@ -10,7 +10,7 @@ import { resolveAssetUrl } from '../../../core/utils/asset-url.util';
     imports: [RouterLink],
     templateUrl: './recipe-card.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './recipe-card.component.css'
+    styleUrls: ['./recipe-card.component.css', './recipe-card-results.css']
 })
 export class RecipeCardComponent {
   @Input({ required: true }) recipe!: Recipe;
@@ -18,6 +18,8 @@ export class RecipeCardComponent {
   @Input() isLiked = false;
   @Input() showFavorite = true;
   @Input() showLike = true;
+  @Input() showDescriptionFallback = true;
+  @Input() resultsView = false;
   @Input() isLikeBusy = false;
   @Input() canManage = false;
   @Input() showManageActions = true;

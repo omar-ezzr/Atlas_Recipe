@@ -9,7 +9,7 @@
 .hero-background {
   position:absolute;
   inset:0 0 0 35%;
-  background-image:var(--hero-image-large);
+  background-image:var(--hero-image-large, none), url('/assets/hero-italian-large.jpg');
   background-position:right center;
   background-size:cover;
   background-repeat:no-repeat;
@@ -191,7 +191,7 @@
     top:auto;
     left:0;
     height:250px;
-    background-image:var(--hero-image);
+    background-image:var(--hero-image, none), url('/assets/hero-italian.jpg');
     background-size:cover;
     background-position:center bottom;
   }

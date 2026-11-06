@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -37,7 +37,7 @@ interface HeroSlide {
     imports: [FormsModule, RouterModule, EmptyStateComponent, RecipeCardComponent, RecipeCardSkeletonComponent],
     templateUrl: './recipes.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./recipes.component.css', './recipes-hero.css']
+    styleUrls: ['./recipes.component.css', './recipes-hero.css', './recipes-results.css']
 })
 export class RecipesComponent implements OnInit, OnDestroy {
   readonly heroSlides: readonly HeroSlide[] = [
@@ -51,50 +51,32 @@ export class RecipesComponent implements OnInit, OnDestroy {
     { cuisine: 'Moroccan', headline: 'Discover the traditions of Moroccan cuisine.', description: 'Discover fragrant spices and dishes from Moroccan kitchens.', badge: 'A Taste of Morocco', detail: 'Warm spices and rich traditions.', flag: 'ma', image: '/assets/hero-moroccan.jpg' },
     { cuisine: 'Turkish', headline: 'Discover the richness of Turkish cuisine.', description: 'Explore the welcoming flavors and traditions of Turkey.', badge: 'A Taste of Turkey', detail: 'A table full of flavor and warmth.', flag: 'tr', image: '/assets/hero-turkish.jpg' }
   ];
-  heroSlideIndex = 3;
+  readonly heroSlideIndex = signal(3);
   loadedHeroSlides = new Set<number>([3]);
-  private heroTimer?: ReturnType<typeof setTimeout>;
-  private heroHovered = false;
-  private heroSearchFocused = false;
-  private reducedMotion?: MediaQueryList;
-  private readonly onVisibilityChange = () => this.scheduleHeroSlide();
-  private readonly onMotionChange = () => {
-    if (this.reducedMotion?.matches) {
-      this.heroSlideIndex = 3;
-    }
-    this.scheduleHeroSlide();
-  };
+  private heroTimer?: ReturnType<typeof setInterval>;
 
-  get heroSlide(): HeroSlide { return this.heroSlides[this.heroSlideIndex]; }
+  get heroSlide(): HeroSlide { return this.heroSlides[this.heroSlideIndex()]; }
 
-  private scheduleHeroSlide(): void {
-    clearTimeout(this.heroTimer);
+  private startHeroSlideshow(): void {
+    clearInterval(this.heroTimer);
     this.heroTimer = undefined;
-    if (this.heroHovered || this.heroSearchFocused || document.hidden || this.reducedMotion?.matches) return;
-    const nextImage = new Image();
-    const image = this.heroSlides[(this.heroSlideIndex + 1) % this.heroSlides.length].image;
-    nextImage.src = window.innerWidth > 900 ? image.replace('.jpg', '-large.jpg') : image;
-    this.heroTimer = setTimeout(() => {
-      this.heroSlideIndex = (this.heroSlideIndex + 1) % this.heroSlides.length;
-      this.loadedHeroSlides.add(this.heroSlideIndex);
-      this.scheduleHeroSlide();
+    this.preloadNextHeroImage();
+    this.heroTimer = setInterval(() => {
+      const nextIndex = (this.heroSlideIndex() + 1) % this.heroSlides.length;
+      this.loadedHeroSlides.add(nextIndex);
+      this.heroSlideIndex.set(nextIndex);
+      this.preloadNextHeroImage();
     }, 3000);
   }
 
-  setHeroHovered(hovered: boolean): void {
-    this.heroHovered = hovered;
-    this.scheduleHeroSlide();
-  }
-
-  setHeroSearchFocused(focused: boolean): void {
-    this.heroSearchFocused = focused;
-    this.scheduleHeroSlide();
+  private preloadNextHeroImage(): void {
+    const nextImage = new Image();
+    const image = this.heroSlides[(this.heroSlideIndex() + 1) % this.heroSlides.length].image;
+    nextImage.src = window.innerWidth > 900 ? image.replace('.jpg', '-large.jpg') : image;
   }
 
   ngOnDestroy(): void {
-    clearTimeout(this.heroTimer);
-    document.removeEventListener('visibilitychange', this.onVisibilityChange);
-    this.reducedMotion?.removeEventListener('change', this.onMotionChange);
+    clearInterval(this.heroTimer);
   }
 
 
@@ -105,11 +87,14 @@ export class RecipesComponent implements OnInit, OnDestroy {
   filteredRecipes: Recipe[] = [];
   categories: Category[] = [];
   cuisines: Cuisine[] = [];
+  cuisineCanScrollLeft = false;
+  cuisineCanScrollRight = false;
   regions: Region[] = [];
   isLoading: boolean = false;
   favoriteRecipeIds = new Set<string>();
   busyLikes = new Set<string>();
   skeletonCards = Array(12).fill(0);
+  recipeView: 'grid' | 'list' = 'grid';
   filtersOpen = false;
 
   // ========================
@@ -153,10 +138,7 @@ constructor(
   // INIT
   // ========================
 ngOnInit() {
-  this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  this.reducedMotion?.addEventListener('change', this.onMotionChange);
-  document.addEventListener('visibilitychange', this.onVisibilityChange);
-  this.scheduleHeroSlide();
+  this.startHeroSlideshow();
 
   this.loadCategories();
   this.loadCuisines();
@@ -359,6 +341,32 @@ onCuisineFilterChange() {
 selectCuisine(cuisineId: string) {
   this.selectedCuisine = cuisineId;
   this.onCuisineFilterChange();
+}
+
+updateCuisineArrows(rail: HTMLElement): void {
+  this.cuisineCanScrollLeft = rail.scrollLeft > 1;
+  this.cuisineCanScrollRight = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1;
+}
+
+scrollCuisines(rail: HTMLElement, direction: number): void {
+  rail.scrollBy({ left: direction * Math.max(rail.clientWidth * 0.75, 150) });
+}
+
+onCuisineImageError(event: Event, cuisine: Cuisine): void {
+  const image = event.target as HTMLImageElement;
+  if (image.dataset['fallback'] === 'placeholder') return;
+  if (image.dataset['fallback'] || !cuisine.imageUrl) {
+    image.dataset['fallback'] = 'placeholder';
+    image.src = '/assets/recipe-placeholder.webp';
+    return;
+  }
+  image.dataset['fallback'] = 'cuisine';
+  image.src = this.cuisineFallbackImage(cuisine);
+}
+
+cuisineFallbackImage(cuisine: Cuisine): string {
+  const knownCuisines = ['french', 'indian', 'international', 'italian', 'japanese', 'lebanese', 'mexican', 'moroccan', 'turkish'];
+  return knownCuisines.includes(cuisine.slug) ? `/assets/hero-${cuisine.slug}.jpg` : '/assets/recipe-placeholder.webp';
 }
 
 clearCuisineFilter() {
