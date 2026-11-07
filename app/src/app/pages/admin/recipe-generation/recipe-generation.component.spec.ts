@@ -26,7 +26,7 @@ describe('RecipeGenerationComponent', () => {
     fixture.detectChanges();
   });
 
-  it('sends selected cuisine and displays a generated preview while handling loading', () => {
+  it('sends selected cuisine and displays a generated preview while handling loading', async () => {
     const pending = new Subject<GeneratedRecipe>();
     ai.generate.and.returnValue(pending);
     const component = fixture.componentInstance;
@@ -36,10 +36,12 @@ describe('RecipeGenerationComponent', () => {
     expect(component.generating).toBeTrue();
     component.generate();
     expect(ai.generate).toHaveBeenCalledTimes(1);
-    pending.next(result); pending.complete(); fixture.detectChanges();
+    pending.next(result); pending.complete(); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
     expect(component.generating).toBeFalse();
     const text = (fixture.nativeElement as HTMLElement).textContent!;
-    expect(text).toContain('Harira'); expect(text).toContain('Lentils'); expect(text).toContain('Simmer');
+    expect(text).toContain('Harira');
+    expect((fixture.nativeElement.querySelector('[aria-label="Ingredient 1 name"]') as HTMLInputElement).value).toBe('Lentils');
+    expect((fixture.nativeElement.querySelector('[aria-label="Step 1 instruction"]') as HTMLTextAreaElement).value).toBe('Simmer');
     expect(text).toContain('not been saved');
   });
 

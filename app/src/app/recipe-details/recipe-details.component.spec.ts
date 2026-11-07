@@ -126,6 +126,13 @@ describe('RecipeDetailsComponent', () => {
     expect(reviewService.getByRecipe).toHaveBeenCalledWith('recipe-1');
   });
 
+  it('uses the recipe placeholder when an image fails to load', () => {
+    const image = document.createElement('img');
+    image.src = 'https://example.test/missing.jpg';
+    component.onImageError({ target: image } as unknown as Event);
+    expect(image.src).toContain('/assets/recipe-placeholder.webp');
+  });
+
   it('selects the main photo first and renders image-only gallery markup', () => {
     recipeService.getById.and.returnValue(of({ ...recipe, media: [photo('two', true, 1), photo('one', false, 0)] }));
     createComponent();

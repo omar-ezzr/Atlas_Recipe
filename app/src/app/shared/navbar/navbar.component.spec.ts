@@ -72,15 +72,18 @@ describe('NavbarComponent', () => {
     expect(text).toContain('Saved');
     expect(text).not.toContain('My Recipes');
     expect(text).toContain('Notifications');
+    expect(text).toContain('My Profile');
+    expect(text).not.toContain('Your Kitchen');
+    expect(text).not.toContain('Stories from every kitchen');
     expect(text).toContain('2');
   });
 
-  it('shows recipe management links for admins', () => {
+  it('gives admins access to management through the admin navigation', () => {
     auth.isLoggedIn.and.returnValue(true);
+    auth.isAdmin.and.returnValue(true);
     auth.canManageRecipes.and.returnValue(true);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Create');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('My Recipes');
+    expect((fixture.nativeElement as HTMLElement).querySelector('a[routerLink="/admin/accounts"]')).not.toBeNull();
   });
 
   it('opens the mobile menu and closes it when a link is selected', () => {

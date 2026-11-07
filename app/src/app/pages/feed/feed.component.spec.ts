@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { activatedRouteStub } from '../../testing/route.stub';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { FeedComponent } from './feed.component';
 import { FavoriteService } from '../../services/favorite.service';
 import { FeedService } from '../../services/feed.service';
@@ -66,6 +66,14 @@ describe('FeedComponent', () => {
     expect(element.querySelector('a[href="/recipes"]')).not.toBeNull();
   });
 
+  it('shows a retry state instead of an empty feed when loading fails', () => {
+    spyOn(TestBed.inject(FeedService), 'getFeed').and.returnValue(throwError(() => new Error('offline')));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain("couldn't load your feed");
+    expect(fixture.nativeElement.textContent).not.toContain('Your feed is empty');
+    expect(fixture.nativeElement.querySelector('[role=alert] button')).not.toBeNull();
+  });
+
   it('keeps saving and pagination available', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
@@ -77,6 +85,16 @@ describe('FeedComponent', () => {
     expect(getFeed).toHaveBeenCalledWith(2, 10);
     expect(component.currentPage).toBe(2);
     expect(component.recipes[0].cuisineName).toBe('Moroccan');
+  });
+
+  it('does not send repeated save requests while one is pending', () => {
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const add = spyOn(TestBed.inject(FavoriteService), 'add').and.returnValue(new Subject<void>());
+    component.toggleFavorite(component.recipes[0]);
+    component.toggleFavorite(component.recipes[0]);
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(component.busyFavorites.has('recipe-1')).toBeTrue();
   });
 
   it('increments count when liking an unliked recipe', () => {

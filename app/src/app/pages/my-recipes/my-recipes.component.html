@@ -1,9 +1,9 @@
 <section class="page-shell library-page">
   <header class="library-header">
     <div>
-      <p class="ui-label">Your kitchen</p>
+      <p class="ui-label">Admin recipes</p>
       <h1 class="page-title">My recipes</h1>
-      <p class="body-copy">The dishes and stories you have shared.</p>
+      <p class="body-copy">Published recipes attributed to your account.</p>
     </div>
     <a class="btn btn-primary-app" routerLink="/create-recipe">Create Recipe</a>
   </header>
@@ -21,7 +21,7 @@
 
   @if (isLoading) {
     <div class="recipe-grid">
-      @for (skeleton of skeletonCards; track skeleton) {
+      @for (skeleton of skeletonCards; track $index) {
         <app-recipe-card-skeleton></app-recipe-card-skeleton>
       }
     </div>
@@ -29,8 +29,8 @@
 
   @if (!isLoading && !error && recipes.length === 0) {
     <app-empty-state
-      title="Your kitchen is still quiet."
-      message="Publish your first recipe and share where it comes from."
+      title="Admin recipes is still quiet."
+      message="Create a recipe or review a draft in publishing."
       actionText="Create Recipe"
       actionLink="/create-recipe">
     </app-empty-state>

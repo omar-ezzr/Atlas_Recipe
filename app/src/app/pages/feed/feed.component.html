@@ -2,20 +2,25 @@
   <header class="feed-header">
     <div>
       <p class="ui-label">Following feed</p>
-      <h1 class="display-title">Latest from cuisines you follow</h1>
+      <h1 class="display-title">Your cuisine feed</h1>
+      <p class="body-copy">The latest recipes from the cuisines you follow, gathered in one place.</p>
     </div>
-    <a class="btn btn-secondary-app" routerLink="/recipes">Explore recipes</a>
+    <a class="btn btn-secondary-app" routerLink="/recipes" fragment="cuisine-discovery">Explore cuisines</a>
   </header>
 
   @if (isLoading) {
-    <div class="recipe-grid">
-      @for (skeleton of skeletonCards; track skeleton) {
+    <div class="recipe-grid" role="status" aria-label="Loading feed">
+      @for (skeleton of skeletonCards; track $index) {
         <app-recipe-card-skeleton></app-recipe-card-skeleton>
       }
     </div>
   }
 
-  @if (!isLoading && recipes.length === 0) {
+  @if (!isLoading && loadError) {
+    <div class="feed-error" role="alert"><p>We couldn't load your feed. Please try again.</p><button type="button" class="btn btn-secondary-app" (click)="loadFeed()">Try again</button></div>
+  }
+
+  @if (!isLoading && !loadError && recipes.length === 0) {
     <app-empty-state
       title="Your feed is empty"
       message="Follow cuisines to personalize your feed and discover their latest recipes."
@@ -24,7 +29,7 @@
     </app-empty-state>
   }
 
-  @if (!isLoading && recipes.length) {
+  @if (!isLoading && !loadError && recipes.length) {
     <div class="recipe-grid">
       @for (recipe of recipes; track trackRecipe($index, recipe)) {
         <app-recipe-card
@@ -32,6 +37,7 @@
           [isLiked]="!!recipe.isLikedByCurrentUser"
           [isFavorite]="!!recipe.isFavoriteByCurrentUser"
           [isLikeBusy]="busyLikes.has(recipe.id)"
+          [isFavoriteBusy]="busyFavorites.has(recipe.id)"
           [showFavorite]="true"
           [showLike]="true"
           [showManageActions]="false"
@@ -42,7 +48,7 @@
     </div>
   }
 
-  @if (totalPages > 1) {
+  @if (!isLoading && !loadError && totalPages > 1) {
     <nav class="pagination-wrap" aria-label="Feed pagination">
       <button type="button" class="btn btn-secondary-app" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">Previous</button>
       <span>{{ currentPage }} / {{ totalPages }}</span>

@@ -15,7 +15,7 @@ import { AdminNavComponent } from '../admin-nav.component';
   imports: [FormsModule, RouterLink, AdminNavComponent],
   templateUrl: './recipe-generation.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styles: [`.generation-form,.preview{display:grid;gap:1rem;margin-top:1.5rem;padding:1.5rem;border:1px solid var(--color-border);border-radius:var(--radius-lg)}label{display:grid;gap:.35rem}.actions{display:flex;gap:1rem;align-items:center}.error{color:#9d2f2f}`]
+  styleUrl: './recipe-generation.component.css'
 })
 export class RecipeGenerationComponent implements OnInit {
   cuisines: Cuisine[] = [];

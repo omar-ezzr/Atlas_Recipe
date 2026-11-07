@@ -21,11 +21,13 @@ import { RecipeCardSkeletonComponent } from '../../shared/components/recipe-card
 export class FeedComponent implements OnInit {
   recipes: Recipe[] = [];
   isLoading = false;
+  loadError = false;
   currentPage = 1;
   pageSize = 10;
   totalPages = 0;
   totalItems = 0;
   busyLikes = new Set<string>();
+  busyFavorites = new Set<string>();
   skeletonCards = Array(6).fill(0);
 
   constructor(
@@ -41,6 +43,7 @@ export class FeedComponent implements OnInit {
 
   loadFeed(): void {
     this.isLoading = true;
+    this.loadError = false;
     this.feedService.getFeed(this.currentPage, this.pageSize).subscribe({
       next: result => {
         this.recipes = result.items.map(item => this.toRecipe(item));
@@ -51,6 +54,7 @@ export class FeedComponent implements OnInit {
         this.isLoading = false;
       },
       error: () => {
+        this.loadError = true;
         this.toastr.error('Failed to load feed');
         this.isLoading = false;
       }
@@ -84,14 +88,17 @@ export class FeedComponent implements OnInit {
   }
 
   toggleFavorite(recipe: Recipe): void {
+    if (this.busyFavorites.has(recipe.id)) return;
+    this.busyFavorites.add(recipe.id);
     const wasFavorite = !!recipe.isFavoriteByCurrentUser;
     const request = wasFavorite ? this.favoriteService.remove(recipe.id) : this.favoriteService.add(recipe.id);
 
     request.subscribe({
       next: () => {
         recipe.isFavoriteByCurrentUser = !wasFavorite;
+        this.busyFavorites.delete(recipe.id);
       },
-      error: () => this.toastr.error('Failed to update saved recipe')
+      error: () => { this.busyFavorites.delete(recipe.id); this.toastr.error('Failed to update saved recipe'); }
     });
   }
 
@@ -115,7 +122,7 @@ export class FeedComponent implements OnInit {
       description: item.description,
       preparationTimeMinutes: item.preparationTimeMinutes,
       categoryId: '',
-      category: 'Community',
+      category: '',
       cuisineId: item.cuisine.id,
       cuisineName: item.cuisine.name,
       cuisineSlug: item.cuisine.name.toLowerCase(),

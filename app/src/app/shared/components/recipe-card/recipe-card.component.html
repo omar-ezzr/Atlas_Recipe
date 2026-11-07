@@ -14,7 +14,7 @@
     <span class="image-cuisine">{{ recipe.cuisineName }}</span>
   }
   @if (resultsView && showFavorite) {
-    <button type="button" class="image-favorite" [class.is-active]="isFavorite" [attr.aria-pressed]="isFavorite" [attr.aria-label]="(isFavorite ? 'Remove ' : 'Save ') + recipe.title + (isFavorite ? ' from saved recipes' : '')" (click)="onFavoriteClick($event)">
+    <button type="button" class="image-favorite" [disabled]="isFavoriteBusy" [class.is-active]="isFavorite" [attr.aria-pressed]="isFavorite" [attr.aria-label]="(isFavorite ? 'Remove ' : 'Save ') + recipe.title + (isFavorite ? ' from saved recipes' : '')" (click)="onFavoriteClick($event)">
       <span aria-hidden="true">{{ isFavorite ? '♥' : '♡' }}</span>
     </button>
   }
@@ -35,7 +35,7 @@
     </h2>
 
     @if (recipe.description || showDescriptionFallback) {
-      <p class="recipe-summary">{{ recipe.description || 'A recipe shared by the community.' }}</p>
+      <p class="recipe-summary">{{ recipe.description || 'Discover the ingredients and method for this dish.' }}</p>
     }
 
     @if (recipe.author) {
@@ -47,7 +47,7 @@
     <div class="recipe-card-meta">
       <span>@if (resultsView) { <i aria-hidden="true">◷</i> } {{ recipe.preparationTimeMinutes }} min</span>
       <span>@if (resultsView) { <i aria-hidden="true">◈</i> } {{ difficultyLabel(recipe.difficulty) }}</span>
-      <span>{{ recipe.category }}</span>
+      @if (recipe.category) { <span>{{ recipe.category }}</span> }
       @if (recipe.isTraditional) {
         <span>Traditional</span>
       }
@@ -63,6 +63,7 @@
           [class.is-active]="isLiked"
           [disabled]="isLikeBusy"
           [attr.aria-label]="(isLiked ? 'Unlike ' : 'Like ') + recipe.title"
+          [attr.aria-pressed]="isLiked"
           (click)="onLikeClick($event)">
           <span aria-hidden="true">{{ isLiked ? '♥' : '♡' }}</span>
           {{ recipe.likeCount || 0 }}
@@ -74,7 +75,9 @@
           type="button"
           class="btn btn-icon-text"
           [class.is-active]="isFavorite"
+          [disabled]="isFavoriteBusy"
           [attr.aria-label]="(isFavorite ? 'Remove ' : 'Save ') + recipe.title + (isFavorite ? ' from saved recipes' : '')"
+          [attr.aria-pressed]="isFavorite"
           (click)="onFavoriteClick($event)">
           <span aria-hidden="true">{{ isFavorite ? '♥' : '♡' }}</span>
           {{ isFavorite ? 'Saved' : 'Save' }}

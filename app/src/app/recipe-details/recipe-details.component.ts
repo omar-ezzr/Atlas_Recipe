@@ -192,6 +192,11 @@ export class RecipeDetailsComponent implements OnInit {
     return resolveAssetUrl(path, API_BASE_URL);
   }
 
+  onImageError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    if (!image.src.endsWith('/assets/recipe-placeholder.webp')) image.src = '/assets/recipe-placeholder.webp';
+  }
+
   canManageRecipe(): boolean {
     return !!this.recipe && this.auth.canManageRecipes();
   }

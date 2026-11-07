@@ -16,3 +16,6 @@
     flex-direction: column;
   }
 }
+
+.feed-header .body-copy { max-width: 38rem; margin: .75rem 0 0; }
+.feed-error { padding: 1.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); }

@@ -21,6 +21,7 @@ export class RecipeCardComponent {
   @Input() showDescriptionFallback = true;
   @Input() resultsView = false;
   @Input() isLikeBusy = false;
+  @Input() isFavoriteBusy = false;
   @Input() canManage = false;
   @Input() showManageActions = true;
 

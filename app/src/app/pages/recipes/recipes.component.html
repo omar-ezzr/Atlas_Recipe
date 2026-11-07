@@ -30,9 +30,9 @@
       </form>
 
       <div class="hero-links">
-        <a class="btn btn-primary-app" routerLink="/recipes"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Explore recipes</a>
+        <a class="btn btn-primary-app" href="#cuisine-discovery"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Explore cuisines</a>
         @if (auth.canManageRecipes()) {
-          <a class="btn btn-secondary-app" routerLink="/create-recipe"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Share a recipe</a>
+          <a class="btn btn-secondary-app" routerLink="/admin/recipes"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Manage recipes</a>
         }
       </div>
       </div>
@@ -40,9 +40,9 @@
 
     <div class="hero-features" aria-label="Our cooking community">
       <div class="hero-feature"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z" stroke="currentColor" stroke-width="1.5"/></svg><span><strong>Global cuisines</strong><small>Explore cultures</small></span></div>
-      <div class="hero-feature"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>Real home cooks</strong><small>Authentic recipes</small></span></div>
+      <div class="hero-feature"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>Cooking traditions</strong><small>Explore regional dishes</small></span></div>
       <div class="hero-feature"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3v7m3-7v7M5 7h3M6.5 10v11M16 3c-2 2-3 5-3 9h4V3h-1Zm1 9v9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Ingredients &amp; tips</strong><small>Learn and improve</small></span></div>
-      <div class="hero-feature"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-8-4.5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 10-8 10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span><strong>A growing community</strong><small>Share your food story</small></span></div>
+      <div class="hero-feature"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-8-4.5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 10-8 10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span><strong>A growing community</strong><small>Save and share favorites</small></span></div>
     </div>
     <div class="hero-badge">
       @if (heroSlide.flag) {
@@ -58,12 +58,12 @@
 <section class="recipes-page page-shell">
 
   @if (cuisines.length) {
-    <section class="culture-section">
+    <section id="cuisine-discovery" class="culture-section" aria-labelledby="cuisine-heading">
       <div class="section-heading">
         <div>
           <p class="ui-label">Cuisine atlas</p>
-          <h2 class="section-title">Explore by cuisine</h2>
-          <p class="culture-description">Discover recipes from every corner of the world.</p>
+          <h2 id="cuisine-heading" class="section-title">Explore by cuisine</h2>
+          <p class="culture-description">Choose a cuisine to browse its recipes. Follow your favorites to personalize your feed.</p>
         </div>
         @if (selectedCuisine) {
           <button type="button" class="btn btn-secondary-app btn-sm" (click)="clearCuisineFilter()">
@@ -203,7 +203,7 @@
       <div class="result-header">
         <div>
           <h2 class="section-title">Latest recipes</h2>
-          <p class="results-description">Discover new recipes from our community</p>
+          <p class="results-description">Find your next dish by cuisine, ingredient, or cooking style</p>
           <p class="results-count">{{ totalItems }} {{ totalItems === 1 ? 'recipe' : 'recipes' }}</p>
         </div>
         <div class="results-controls">

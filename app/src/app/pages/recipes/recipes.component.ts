@@ -465,7 +465,7 @@ onSearchChange() {
 
 editRecipe(recipe: Recipe): void {
   if (!this.canManageRecipe(recipe)) {
-    this.toastr.error('You can only edit recipes you created');
+    this.toastr.error('Only admins can edit recipes.');
 
     return;
   }
@@ -486,7 +486,7 @@ deleteRecipe(recipeOrId: Recipe | string) {
   const recipe = this.recipes.find(r => r.id === id);
 
   if (recipe && !this.canManageRecipe(recipe)) {
-    this.toastr.error('You can only delete recipes you created');
+    this.toastr.error('Only admins can delete recipes.');
 
     return;
   }

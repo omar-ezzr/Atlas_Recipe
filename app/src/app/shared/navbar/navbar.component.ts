@@ -44,7 +44,7 @@ export class NavbarComponent implements OnInit {
   }
 
   displayName(): string {
-    return this.auth.getCurrentDisplayName() ?? 'Your kitchen';
+    return this.auth.getCurrentDisplayName() ?? 'Profile';
   }
 
   profileLink(): string[] {

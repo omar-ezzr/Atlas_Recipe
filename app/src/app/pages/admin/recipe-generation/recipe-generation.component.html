@@ -1,44 +1,66 @@
-<section class="page-shell">
+<section class="page-shell generation-page">
   <app-admin-nav></app-admin-nav>
-  <h1 class="page-title">Generate a recipe</h1>
-  <p class="body-copy">Create a recipe preview for a cuisine. Review the result before using it.</p>
-  <form class="generation-form" (ngSubmit)="generate()" #form="ngForm">
-    <label>Cuisine
-      <select class="form-select" name="cuisine" [(ngModel)]="cuisineId" required [disabled]="loadingCuisines || generating">
-        <option value="">Select a cuisine</option>
-        @for (cuisine of cuisines; track cuisine.id) { <option [value]="cuisine.id">{{ cuisine.name }}</option> }
-      </select>
-    </label>
-    <label>Dish or topic (optional)
-      <input class="form-control" name="topic" [(ngModel)]="topic" maxlength="200" [disabled]="generating">
-    </label>
-    <label>Cooking preferences (optional)
-      <textarea class="form-control" name="preferences" [(ngModel)]="preferences" maxlength="1000" [disabled]="generating"></textarea>
-    </label>
-    <div class="actions"><button class="btn btn-primary-app" type="submit" [disabled]="form.invalid || generating || loadingCuisines">{{ generating ? 'Generating…' : 'Generate Recipe' }}</button></div>
-  </form>
-  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  <header class="page-intro">
+    <p class="ui-label">AI recipe generation</p>
+    <h1 class="page-title">Create a recipe draft</h1>
+    <p class="body-copy">Choose a cuisine and generate a starting point. Review the recipe and select a category before saving it as a draft.</p>
+  </header>
+
+  <section class="generation-panel" aria-labelledby="generation-heading">
+    <div><p class="ui-label">Step 1</p><h2 id="generation-heading">Generate a recipe</h2></div>
+    <form class="generation-form" (ngSubmit)="generate()" #form="ngForm">
+      <label>Cuisine <span class="required-note">Required</span>
+        <select class="form-select" name="cuisine" [(ngModel)]="cuisineId" required [disabled]="loadingCuisines || generating || saving">
+          <option value="">Select a cuisine</option>
+          @for (cuisine of cuisines; track cuisine.id) { <option [value]="cuisine.id">{{ cuisine.name }}</option> }
+        </select>
+      </label>
+      <label>Dish or topic <span class="required-note">Optional</span>
+        <input class="form-control" name="topic" [(ngModel)]="topic" maxlength="200" [disabled]="generating || saving" placeholder="For example, lentil soup">
+      </label>
+      <label class="full-width">Cooking preferences <span class="required-note">Optional</span>
+        <textarea class="form-control" name="preferences" [(ngModel)]="preferences" maxlength="1000" rows="3" [disabled]="generating || saving" placeholder="For example, vegetarian or suitable for a weeknight"></textarea>
+      </label>
+      <div class="full-width"><button class="btn btn-primary-app" type="submit" [disabled]="form.invalid || generating || loadingCuisines || saving">{{ generating ? 'Generating…' : result ? 'Generate again' : 'Generate recipe' }}</button></div>
+    </form>
+    @if (generating) { <p role="status" class="state-message">Generating your recipe. This may take a moment…</p> }
+  </section>
+
+  @if (error) { <p class="state-message error" role="alert">{{ error }}</p> }
   @if (result; as recipe) {
-    <article class="preview" aria-label="Generated recipe preview">
-      <h2>{{ recipe.title }}</h2><p>{{ recipe.description }}</p>
-      <label>Title <input class="form-control" [(ngModel)]="recipe.title" maxlength="200"></label>
-      <label>Description <textarea class="form-control" [(ngModel)]="recipe.description" maxlength="5000"></textarea></label>
-      <label>Category <select class="form-select" [(ngModel)]="categoryId"><option value="">Select a category</option>@for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></label>
-      <label>Region (optional) <select class="form-select" [(ngModel)]="regionId"><option [ngValue]="null">None</option>@for (region of regions; track region.id) { <option [value]="region.id">{{ region.name }}</option> }</select></label>
-      <label>Preparation time <input type="number" min="1" class="form-control" [(ngModel)]="recipe.preparationTimeMinutes"></label>
-      <label>Difficulty <select class="form-select" [(ngModel)]="recipe.difficulty"><option [ngValue]="1">Easy</option><option [ngValue]="2">Medium</option><option [ngValue]="3">Hard</option></select></label>
-      <label>Traditional name <input class="form-control" [(ngModel)]="recipe.traditionalName"></label>
-      <label>Cultural context <textarea class="form-control" [(ngModel)]="recipe.originDescription"></textarea></label>
-      <label>Serving occasion <input class="form-control" [(ngModel)]="recipe.servingOccasion"></label>
-      <label><input type="checkbox" [(ngModel)]="recipe.isTraditional"> Traditional</label>
-      <p>{{ recipe.preparationTimeMinutes }} minutes · {{ difficulty(recipe.difficulty) }}</p>
-      @if (recipe.traditionalName) { <p>Traditional name: {{ recipe.traditionalName }}</p> }
-      @if (recipe.originDescription) { <p>{{ recipe.originDescription }}</p> }
-      @if (recipe.servingOccasion) { <p>Serving occasion: {{ recipe.servingOccasion }}</p> }
-      <h3>Ingredients</h3><ul>@for (ingredient of recipe.ingredients; track $index; let i = $index) { <li>{{ ingredient.quantity }} {{ ingredient.name }} <input aria-label="Ingredient name" [(ngModel)]="ingredient.name"><input aria-label="Ingredient quantity" [(ngModel)]="ingredient.quantity"><button type="button" (click)="recipe.ingredients.splice(i, 1)">Remove</button></li> }</ul><button type="button" (click)="recipe.ingredients.push({name: '', quantity: ''})">Add ingredient</button>
-      <h3>Steps</h3><ol>@for (step of recipe.steps; track $index; let i = $index) { <li>{{ step.instruction }} <textarea aria-label="Step instruction" [(ngModel)]="step.instruction"></textarea><button type="button" (click)="removeStep(i)">Remove</button></li> }</ol><button type="button" (click)="recipe.steps.push({stepNumber: recipe.steps.length + 1, instruction: ''})">Add step</button>
-      @if (!savedId) { <p>This preview has not been saved or published.</p><button type="button" class="btn btn-primary-app" [disabled]="!categoryId || saving" (click)="saveDraft()">{{ saving ? 'Saving…' : 'Save Draft' }}</button> }
-      @if (savedId) { <p>Draft saved.</p><a [routerLink]="['/recipes', savedId]" [queryParams]="{edit: true}">Open saved draft</a> }
-    </article>
+    <section class="review-panel" aria-labelledby="review-heading">
+      <div class="review-heading"><div><p class="ui-label">Step 2</p><h2 id="review-heading">Review and save</h2><p>Review {{ recipe.title }}: check quantities, instructions, and cultural details before saving.</p></div><span class="status-badge">{{ savedId ? 'Draft saved' : 'Unsaved preview' }}</span></div>
+      @if (savedId) {
+        <div class="success-message" role="status"><p>Draft saved. Continue editing it in recipe management before publishing.</p><a class="btn btn-secondary-app" [routerLink]="['/recipes', savedId]" [queryParams]="{edit: true}">Open saved draft</a></div>
+      }
+      <fieldset class="review-fields" [disabled]="!!savedId || saving">
+        <legend class="visually-hidden">Recipe details</legend>
+        <div class="details-grid">
+          <label class="full-width">Title <input class="form-control" [(ngModel)]="recipe.title" maxlength="200" required></label>
+          <label class="full-width">Description <textarea class="form-control" [(ngModel)]="recipe.description" maxlength="5000" rows="4" required></textarea></label>
+          <label>Category <span class="required-note">Required to save</span><select class="form-select" [(ngModel)]="categoryId" required><option value="">Select a category</option>@for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></label>
+          <label>Region <span class="required-note">Optional</span><select class="form-select" [(ngModel)]="regionId"><option [ngValue]="null">None</option>@for (region of regions; track region.id) { <option [value]="region.id">{{ region.name }}</option> }</select></label>
+          <label>Preparation time (minutes) <input type="number" min="1" max="10080" class="form-control" [(ngModel)]="recipe.preparationTimeMinutes" required></label>
+          <label>Difficulty <select class="form-select" [(ngModel)]="recipe.difficulty"><option [ngValue]="1">Easy</option><option [ngValue]="2">Medium</option><option [ngValue]="3">Hard</option></select></label>
+          <label>Traditional name <span class="required-note">Optional</span><input class="form-control" [(ngModel)]="recipe.traditionalName" maxlength="200"></label>
+          <label>Serving occasion <span class="required-note">Optional</span><input class="form-control" [(ngModel)]="recipe.servingOccasion" maxlength="200"></label>
+          <label class="full-width">Cultural context <span class="required-note">Optional</span><textarea class="form-control" [(ngModel)]="recipe.originDescription" maxlength="2000" rows="3"></textarea></label>
+          <label class="check-label full-width"><input type="checkbox" [(ngModel)]="recipe.isTraditional"> Mark as traditional</label>
+        </div>
+        <section class="review-section" aria-labelledby="ingredients-heading">
+          <div class="section-heading"><div><h3 id="ingredients-heading">Ingredients</h3><p>Include a name and quantity for each ingredient.</p></div><button type="button" class="btn btn-secondary-app btn-sm" [disabled]="recipe.ingredients.length >= 100" (click)="recipe.ingredients.push({name: '', quantity: ''})">Add ingredient</button></div>
+          <ol class="ingredient-list">@for (ingredient of recipe.ingredients; track $index; let i = $index) {
+            <li class="ingredient-row"><span class="row-number" aria-hidden="true">{{ i + 1 }}</span><label>Ingredient <input class="form-control" [attr.aria-label]="'Ingredient ' + (i + 1) + ' name'" [(ngModel)]="ingredient.name" maxlength="150" required></label><label>Quantity <input class="form-control" [attr.aria-label]="'Ingredient ' + (i + 1) + ' quantity'" [(ngModel)]="ingredient.quantity" maxlength="100" required></label><button type="button" class="btn btn-text-app" [disabled]="recipe.ingredients.length <= 1" [attr.aria-label]="'Remove ingredient ' + (i + 1)" (click)="recipe.ingredients.splice(i, 1)">Remove</button></li>
+          }</ol>
+        </section>
+        <section class="review-section" aria-labelledby="steps-heading">
+          <div class="section-heading"><div><h3 id="steps-heading">Cooking steps</h3><p>Put each instruction in the order it should be followed.</p></div><button type="button" class="btn btn-secondary-app btn-sm" [disabled]="recipe.steps.length >= 100" (click)="recipe.steps.push({stepNumber: recipe.steps.length + 1, instruction: ''})">Add step</button></div>
+          <ol class="step-list">@for (step of recipe.steps; track $index; let i = $index) {
+            <li class="step-row"><span class="row-number" aria-hidden="true">{{ i + 1 }}</span><label>Step {{ i + 1 }} <textarea class="form-control" [attr.aria-label]="'Step ' + (i + 1) + ' instruction'" [(ngModel)]="step.instruction" maxlength="1000" rows="2" required></textarea></label><button type="button" class="btn btn-text-app" [disabled]="recipe.steps.length <= 1" [attr.aria-label]="'Remove step ' + (i + 1)" (click)="removeStep(i)">Remove</button></li>
+          }</ol>
+        </section>
+      </fieldset>
+      @if (!savedId) { <div class="save-actions"><p>This preview has not been saved or published.</p><button type="button" class="btn btn-primary-app" [disabled]="!categoryId || saving || generating" (click)="saveDraft()">{{ saving ? 'Saving…' : 'Save draft' }}</button></div> }
+    </section>
   }
 </section>

@@ -37,7 +37,7 @@
       @if (recipes.length === 0) {
         <app-empty-state
           title="No recipes yet"
-          message="This cook has not published any recipes yet.">
+          message="No published recipes are attributed to this profile yet.">
         </app-empty-state>
       }
       @if (recipes.length) {
@@ -46,6 +46,9 @@
             <app-recipe-card
               [recipe]="recipe"
               [showFavorite]="auth.isLoggedIn()"
+              [isFavorite]="savedIds.has(recipe.id)"
+              [isFavoriteBusy]="busySavedIds.has(recipe.id)"
+              (favoriteToggled)="toggleFavorite($event)"
               [showLike]="false"
               [showManageActions]="false">
             </app-recipe-card>

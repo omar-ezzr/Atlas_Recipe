@@ -353,3 +353,7 @@ textarea.form-control {
 .comment-content p { margin: 0; overflow-wrap: anywhere; line-height: 1.7; }
 .comment-actions { justify-content: flex-end; margin-top: var(--space-1); }
 @media (max-width: 520px) { .comment-composer-footer { align-items: stretch; } .comment-composer-footer .btn { width: 100%; } .comment-actions { justify-content: flex-start; } }
+
+/* Keep long recipe content inside its panels on narrow screens. */
+.recipe-details-shell :is(.ingredients-panel,.steps-panel,.ingredients-panel li,.steps-panel li){min-width:0}
+.recipe-details-shell :is(.ingredient-name,.ingredient-quantity,.steps-panel p){overflow-wrap:anywhere}

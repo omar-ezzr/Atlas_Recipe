@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { ToastrService } from '@openng/ngx-toastr';
 import { ProfileComponent } from './profile.component';
 import { AuthService } from '../../services/auth.service';
+import { FavoriteService } from '../../services/favorite.service';
 import { UserProfileService } from '../../services/user-profile.service';
 
 describe('ProfileComponent', () => {
@@ -24,6 +25,7 @@ describe('ProfileComponent', () => {
             getRecipes: () => of({ items: [], total: 0, page: 1, pageSize: 10, totalPages: 0 })
           }
         },
+        { provide: FavoriteService, useValue: { getMine: () => of([]), add: () => of(void 0), remove: () => of(void 0) } },
         { provide: AuthService, useValue: { isLoggedIn: () => true, getCurrentUserId: () => 'user-1', isAdmin: () => false } }
       ]
     }).compileComponents();
@@ -35,4 +37,19 @@ describe('ProfileComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.profile?.displayName).toBe('Cook');
   });
+
+  it('saves and unsaves a recipe from a profile card', () => {
+    fixture.detectChanges();
+    const favorites = TestBed.inject(FavoriteService);
+    const add = spyOn(favorites, 'add').and.returnValue(of(void 0));
+    const remove = spyOn(favorites, 'remove').and.returnValue(of(void 0));
+    const recipe = { id: 'r1' } as any;
+    fixture.componentInstance.toggleFavorite(recipe);
+    expect(add).toHaveBeenCalledWith('r1');
+    expect(fixture.componentInstance.savedIds.has('r1')).toBeTrue();
+    fixture.componentInstance.toggleFavorite(recipe);
+    expect(remove).toHaveBeenCalledWith('r1');
+    expect(fixture.componentInstance.savedIds.has('r1')).toBeFalse();
+  });
+
 });

@@ -10,16 +10,17 @@
   <div class="app-footer-inner">
     <div>
       <p class="footer-brand">RECIPIE</p>
-      <p class="footer-copy">A place for recipes, origins, and cooking traditions shared from real kitchens.</p>
+      <p class="footer-copy">Explore cuisines, discover dishes, and find inspiration for your next meal.</p>
     </div>
 
     <nav class="footer-links" aria-label="Footer navigation">
       <a routerLink="/recipes">Explore Recipes</a>
-      @if (auth.canManageRecipes()) {
-        <a routerLink="/create-recipe">Create Recipe</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/feed">My Feed</a>
+        <a routerLink="/saved">Saved</a>
       }
-      @if (auth.canManageRecipes()) {
-        <a routerLink="/my-recipes">My Recipes</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin/publication">Recipe management</a>
       }
     </nav>
 
