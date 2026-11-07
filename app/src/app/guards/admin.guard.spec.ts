@@ -25,7 +25,7 @@ describe('adminGuard', () => {
     });
   });
 
-  for (const path of ['create-recipe', 'my-recipes']) {
+  for (const path of ['create-recipe', 'my-recipes', 'admin/ai/recipes']) {
     it(`protects the ${path} route with authentication and admin guards`, () => {
       const route = routes.find(candidate => candidate.path === path);
       expect(route?.canActivate).toEqual([authGuard, adminGuard]);

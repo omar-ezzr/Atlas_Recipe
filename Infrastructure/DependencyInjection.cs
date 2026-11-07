@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICuisineRepository, CuisineRepository>();
+        services.AddHttpClient<IAiRecipeProvider, OpenAiRecipeProvider>(client => client.Timeout = Timeout.InfiniteTimeSpan);
         services.AddScoped<IRegionRepository, RegionRepository>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         services.AddScoped<ICuisineFollowRepository, CuisineFollowRepository>();

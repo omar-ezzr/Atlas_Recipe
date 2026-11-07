@@ -1,0 +1,33 @@
+<section class="page-shell">
+  <app-admin-nav></app-admin-nav>
+  <h1 class="page-title">Generate a recipe</h1>
+  <p class="body-copy">Create a recipe preview for a cuisine. Review the result before using it.</p>
+  <form class="generation-form" (ngSubmit)="generate()" #form="ngForm">
+    <label>Cuisine
+      <select class="form-select" name="cuisine" [(ngModel)]="cuisineId" required [disabled]="loadingCuisines || generating">
+        <option value="">Select a cuisine</option>
+        @for (cuisine of cuisines; track cuisine.id) { <option [value]="cuisine.id">{{ cuisine.name }}</option> }
+      </select>
+    </label>
+    <label>Dish or topic (optional)
+      <input class="form-control" name="topic" [(ngModel)]="topic" maxlength="200" [disabled]="generating">
+    </label>
+    <label>Cooking preferences (optional)
+      <textarea class="form-control" name="preferences" [(ngModel)]="preferences" maxlength="1000" [disabled]="generating"></textarea>
+    </label>
+    <div class="actions"><button class="btn btn-primary-app" type="submit" [disabled]="form.invalid || generating || loadingCuisines">{{ generating ? 'Generating…' : 'Generate Recipe' }}</button></div>
+  </form>
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  @if (result; as recipe) {
+    <article class="preview" aria-label="Generated recipe preview">
+      <h2>{{ recipe.title }}</h2><p>{{ recipe.description }}</p>
+      <p>{{ recipe.preparationTimeMinutes }} minutes · {{ difficulty(recipe.difficulty) }}</p>
+      @if (recipe.traditionalName) { <p>Traditional name: {{ recipe.traditionalName }}</p> }
+      @if (recipe.originDescription) { <p>{{ recipe.originDescription }}</p> }
+      @if (recipe.servingOccasion) { <p>Serving occasion: {{ recipe.servingOccasion }}</p> }
+      <h3>Ingredients</h3><ul>@for (ingredient of recipe.ingredients; track $index) { <li>{{ ingredient.quantity }} {{ ingredient.name }}</li> }</ul>
+      <h3>Steps</h3><ol>@for (step of recipe.steps; track $index) { <li>{{ step.instruction }}</li> }</ol>
+      <p>This preview has not been saved or published.</p>
+    </article>
+  }
+</section>
