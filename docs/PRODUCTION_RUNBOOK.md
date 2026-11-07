@@ -173,6 +173,17 @@ The repository smoke script checks:
 
 Use authenticated manual checks for login, refresh-token rotation, recipe creation, first and second photo upload, photo URL reachability, API restart with persistent media, and cleanup of test records/files.
 
+For an AI smoke test, use an isolated test environment and test accounts. Configure
+`AiRecipe__ApiKey`, `AiRecipe__Model`, and the HTTPS `AiRecipe__Endpoint` on the
+API server; do not place the key in the frontend or logs. A provider request may
+incur charges. Log in as an administrator, generate and review a recipe, and
+confirm generation alone did not save it. Explicitly save a draft, edit it,
+publish it, then unpublish it. As a regular user, follow a cuisine and check the
+feed, published recipe details, likes, favorites, comments, and reviews. Confirm
+the draft is absent from lists and inaccessible by ID and social endpoints.
+Remove only test data created for this purpose. Never run this procedure against
+real user data without authorization.
+
 ## Backup and restore
 
 A complete Recepie backup contains:

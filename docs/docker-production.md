@@ -3,17 +3,25 @@
 The default Compose configuration is for local development. For production, use
 Docker Compose 2.24.4 or newer and supply `sqlserver.production.env` and
 `API/.env.production` using the existing example files as a starting point. Set
-production credentials, JWT settings, connection string and allowed origins;
+production credentials, JWT settings and allowed origins;
 never commit these files. Use a separate Compose project and volumes for each
 environment. The environment files are relative to the repository root.
+
+Set `DOCKER_CONNECTION_STRING` in the shell or Compose's root `.env` file to
+the appropriate SQL Server connection string for each environment. Its server
+must be `sqlserver,1433` when using the Compose database. Compose explicitly
+overrides `ConnectionStrings__DefaultConnection` from the API environment file;
+if `DOCKER_CONNECTION_STRING` is missing, the API fails startup instead of
+using the local `localhost,1433` connection. The database is published on host
+port 1434 for local host access. Keep the root `.env` private.
 
 ```sh
 docker compose -p recepie-prod -f docker-compose.yml -f docker-compose.production.yml config --quiet
 docker compose -p recepie-prod -f docker-compose.yml -f docker-compose.production.yml up -d --build
 ```
 
-The production override removes the SQL Server host port and disables automatic
-migration. Apply EF Core migrations as an explicit deployment step before
+Both Compose configurations disable automatic migration. The production override
+also removes the SQL Server host port. Review and apply EF Core migrations as an explicit deployment step before
 starting a new application version. The production startup policy does not run
 the development seed. Provision the first administrator through a separately
 controlled operational process.

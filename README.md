@@ -231,6 +231,16 @@ npm test -- --watch=false --browsers=ChromeHeadless
 ```
 
 If Karma cannot find Chrome or Chromium locally, set `CHROME_BIN` to a compatible browser executable.
+On Ubuntu installations where `/usr/bin/brave-browser` is a shell wrapper that
+starts Brave without `exec`, Karma can finish every test but remain running while
+the wrapped browser and its output processes survive. Use the actual Brave binary
+for headless tests on such installations (adjust the path for your installation):
+
+```bash
+CHROME_BIN=/opt/brave.com/brave/brave npx ng test --watch=false --browsers=ChromeHeadless
+```
+
+The command above is run from `app/`. GitHub Actions uses its installed Chrome.
 
 Dependency checks:
 

@@ -35,7 +35,10 @@ services:
 
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      Database__AutoMigrate: "true"
+      # Supply this separately from API/.env so a local localhost connection
+      # cannot point the container at the wrong SQL Server.
+      ConnectionStrings__DefaultConnection: ${DOCKER_CONNECTION_STRING:-}
+      Database__AutoMigrate: "false"
       RecipeMedia__StoragePath: /var/lib/recepie/media/recipes
       DataProtection__KeyPath: /var/lib/recepie/dataprotection
 

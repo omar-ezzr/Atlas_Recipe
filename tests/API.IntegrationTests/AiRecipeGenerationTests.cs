@@ -89,6 +89,20 @@ public sealed class AiRecipeGenerationTests : IClassFixture<RecipeApiFactory>
         Assert.DoesNotContain("test-key", body);
     }
 
+    [Fact]
+    public async Task Missing_provider_configuration_returns_controlled_error_without_request()
+    {
+        var handler = new FakeHandler();
+        using var client = new HttpClient(handler);
+        var provider = new OpenAiRecipeProvider(client, new ConfigurationBuilder().Build());
+
+        var error = await Assert.ThrowsAsync<AiRecipeException>(() => provider.GenerateAsync(
+            new Cuisine { Name = "Test", Slug = "test", CountryCode = "MA" }, new GenerateRecipeRequest(), CancellationToken.None));
+
+        Assert.Equal(AiRecipeError.Configuration, error.Error);
+        Assert.Equal(0, handler.Calls);
+    }
+
     private Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> CreateApp(FakeHandler handler) => _factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
     {
         services.RemoveAll<IAiRecipeProvider>();
