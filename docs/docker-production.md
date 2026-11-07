@@ -36,3 +36,5 @@ or an appropriate key-encryption provider for production.
 
 SQL Server and Nginx are pinned to verified image digests. Review and update
 those digests as part of routine security patching.
+
+Set `PublicAppOrigin=https://your-public-domain.example` in `API/.env.production` to the public HTTPS origin (without a path). Recipe link previews require this setting. Nginx routes recognized social crawlers to the API preview endpoint while serving Angular to browsers.

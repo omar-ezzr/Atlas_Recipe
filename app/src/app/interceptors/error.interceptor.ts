@@ -16,6 +16,7 @@ import { catchError, switchMap } from 'rxjs/operators';
 
 import { ToastrService } from '@openng/ngx-toastr';
 
+import { safeReturnUrl } from '../core/utils/return-url.util';
 import { AuthService } from '../services/auth.service';
 
 
@@ -36,12 +37,18 @@ export class ErrorInterceptor implements HttpInterceptor {
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
 
+    if (this.auth.isLoggedIn()) this.logoutInProgress = false;
+
     return next.handle(req).pipe(
 
       catchError((error: HttpErrorResponse) => {
 
-        if (error.status === 401 && !this.isAuthEndpoint(req)) {
+        if (error.status === 401 && !this.isAuthEndpoint(req) && (this.auth.getAccessToken() || this.auth.getRefreshToken())) {
           return this.auth.refreshSession().pipe(
+            catchError((refreshError) => {
+              this.forceLogout();
+              return throwError(() => refreshError);
+            }),
             switchMap((tokens) => {
               const clonedRequest = req.clone({
                 setHeaders: {
@@ -50,11 +57,6 @@ export class ErrorInterceptor implements HttpInterceptor {
               });
 
               return next.handle(clonedRequest);
-            }),
-            catchError((refreshError) => {
-              this.forceLogout();
-
-              return throwError(() => refreshError);
             })
           );
         }
@@ -102,9 +104,9 @@ export class ErrorInterceptor implements HttpInterceptor {
       'Your session has expired. Please sign in again.'
     );
 
-    this.router.navigate([
-      '/login'
-    ]);
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: safeReturnUrl(this.router.url) }
+    });
   }
 
   private isAuthEndpoint(req: HttpRequest<any>): boolean {

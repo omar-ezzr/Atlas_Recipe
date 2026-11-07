@@ -1,4 +1,6 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { shareRecipe } from '../core/utils/share-recipe.util';
+import { AuthRequiredService } from '../shared/components/auth-required-dialog/auth-required-dialog.component';
+import { inject, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
@@ -30,6 +32,7 @@ import { RecipeFormMapper } from '../core/recipes/recipe-form.mapper';
     styleUrl: './recipe-details.component.css'
 })
 export class RecipeDetailsComponent implements OnInit {
+  private authRequired = inject(AuthRequiredService);
   recipe?: Recipe;
   isLoading = true;
   isFavorite = false;
@@ -154,7 +157,17 @@ export class RecipeDetailsComponent implements OnInit {
     });
   }
 
+  async share(): Promise<void> {
+    if (!this.recipe) return;
+    try {
+      if (await shareRecipe(this.recipe) === 'copied') this.toastr.success('Recipe link copied');
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) this.toastr.error('Could not share or copy the recipe link');
+    }
+  }
+
   submitReview(): void {
+    if (!this.auth.hasStoredSession()) { this.authRequired.open('rate recipes'); return; }
     if (!this.recipe) {
       return;
     }
@@ -213,7 +226,7 @@ export class RecipeDetailsComponent implements OnInit {
     this.editRecipeModel = RecipeFormMapper.fromRecipe(this.recipe);
     this.editError = '';
     this.isEditMode = true;
-    this.loadEditRegions(this.editRecipeModel.cuisineId);
+
 
     if (updateUrl) {
       this.router.navigate([], {
@@ -238,7 +251,7 @@ export class RecipeDetailsComponent implements OnInit {
 
     this.editRecipeModel.regionId = null;
     this.regions = [];
-    this.loadEditRegions(this.editRecipeModel.cuisineId);
+
   }
 
   addIngredient(): void {
@@ -320,8 +333,8 @@ export class RecipeDetailsComponent implements OnInit {
   }
 
   toggleFavorite(): void {
-    if (!this.recipe || !this.auth.isLoggedIn()) {
-      this.router.navigate(['/login']);
+    if (!this.recipe || !this.auth.hasStoredSession()) {
+      if (this.recipe) this.authRequired.open('save recipes');
       return;
     }
 
@@ -336,7 +349,7 @@ export class RecipeDetailsComponent implements OnInit {
     request.subscribe({
       error: () => {
         this.isFavorite = wasFavorite;
-        this.toastr.error('Failed to update favorite');
+        if (this.auth.hasStoredSession()) this.toastr.error('Failed to update favorite');
       }
     });
   }
@@ -346,8 +359,8 @@ export class RecipeDetailsComponent implements OnInit {
       return;
     }
 
-    if (!this.recipe || !this.auth.isLoggedIn()) {
-      this.router.navigate(['/login']);
+    if (!this.recipe || !this.auth.hasStoredSession()) {
+      if (this.recipe) this.authRequired.open('like recipes');
       return;
     }
 
@@ -365,13 +378,14 @@ export class RecipeDetailsComponent implements OnInit {
       error: () => {
         this.isLiked = wasLiked;
         this.likeCount = previousCount;
-        this.toastr.error('Failed to update like');
+        if (this.auth.hasStoredSession()) this.toastr.error('Failed to update like');
         this.isLikeBusy = false;
       }
     });
   }
 
   submitComment(): void {
+    if (!this.auth.hasStoredSession()) { this.authRequired.open('comment on recipes'); return; }
     if (!this.recipe) {
       return;
     }
@@ -387,7 +401,7 @@ export class RecipeDetailsComponent implements OnInit {
         this.comments = [comment, ...this.comments];
         this.newComment = '';
       },
-      error: error => this.toastr.error(error?.error?.message || 'Failed to add comment')
+      error: error => { if (this.auth.hasStoredSession()) this.toastr.error(error?.error?.message || 'Failed to add comment'); }
     });
   }
 

@@ -22,7 +22,7 @@ public class RecipesController : ControllerBase
     }
 
     // GET: api/recipes
-    [Authorize]
+    [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
@@ -35,7 +35,7 @@ public class RecipesController : ControllerBase
         return Ok(recipes);
     }
 
-    [Authorize]
+    [AllowAnonymous]
     [HttpGet("paged")]
     public async Task<IActionResult> GetPaged(
         [FromQuery] RecipeQueryParams parameters,
@@ -76,7 +76,7 @@ public class RecipesController : ControllerBase
     }
 
     // GET: api/recipes/{id}
-    [Authorize]
+    [AllowAnonymous]
     [HttpGet("{id}")]
 
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)

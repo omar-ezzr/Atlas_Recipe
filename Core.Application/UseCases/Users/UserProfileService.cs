@@ -2,6 +2,7 @@ using Core.Application.Common;
 using Core.Application.DTO;
 using Core.Application.DTO.Recipe;
 using Core.Application.DTO.Users;
+using Core.Application.DTO.Cuisines;
 using Core.Application.Interfaces.Repositories;
 using Core.Application.Interfaces.Services;
 
@@ -19,6 +20,12 @@ public sealed class UserProfileService : IUserProfileService
     {
         _repository = repository;
     }
+
+    public Task<PagedResult<CuisineDto>> GetFollowingAsync(Guid userId, int page, int pageSize, CancellationToken cancellationToken = default)
+        => _repository.GetFollowingAsync(userId, page, pageSize, cancellationToken);
+
+    public Task<PagedResult<ProfileRecipeDto>> GetActivityRecipesAsync(Guid userId, bool liked, int page, int pageSize, CancellationToken cancellationToken = default)
+        => _repository.GetActivityRecipesAsync(userId, liked, page, pageSize, cancellationToken);
 
     public async Task<ServiceResult<PublicUserProfileDto>> GetPublicProfileAsync(Guid userId, CancellationToken cancellationToken = default)
     {

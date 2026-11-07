@@ -45,7 +45,7 @@ public sealed class RecipeAuthorizationTests : IClassFixture<RecipeApiFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, create.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, update.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, delete.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/Recipes")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/Recipes")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync($"/api/Recipes/{recipeId}/media", new MultipartFormDataContent())).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.DeleteAsync($"/api/Recipes/{recipeId}/media/{Guid.NewGuid()}")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsync($"/api/Recipes/{recipeId}/media/{Guid.NewGuid()}/main", null)).StatusCode);
@@ -324,9 +324,9 @@ public sealed class AccountManagementTests : IClassFixture<RecipeApiFactory>
         var userClient = _factory.CreateClientForUser(userId, AppRoles.User);
         var adminClient = _factory.CreateClientForRole(AppRoles.Admin);
 
-        var before = await userClient.GetAsync("/api/Recipes/paged");
+        var before = await userClient.GetAsync("/api/favorites/me");
         var change = await adminClient.PutAsJsonAsync($"/api/admin/users/{userId}/status", new UpdateUserStatusDto { IsActive = false });
-        var after = await userClient.GetAsync("/api/Recipes/paged");
+        var after = await userClient.GetAsync("/api/favorites/me");
 
         Assert.True(before.IsSuccessStatusCode);
         Assert.True(change.IsSuccessStatusCode);
@@ -478,6 +478,7 @@ public sealed class RecipeApiFactory : WebApplicationFactory<Program>, IAsyncLif
             {
                 ["ConnectionStrings:DefaultConnection"] = "Server=(localdb)\\mssqllocaldb;Database=Unused;Trusted_Connection=True;",
                 ["Jwt:Key"] = JwtKey,
+                ["PublicAppOrigin"] = "https://recepie.example",
                 ["Jwt:AccessTokenMinutes"] = "5",
                 ["Jwt:RefreshTokenDays"] = "7"
             });

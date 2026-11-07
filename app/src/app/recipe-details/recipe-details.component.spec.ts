@@ -57,7 +57,7 @@ describe('RecipeDetailsComponent', () => {
   beforeEach(async () => {
     recipeService = jasmine.createSpyObj<RecipeService>('RecipeService', ['getById', 'update', 'delete', 'addMedia', 'removeMedia', 'setMainMedia', 'reorderMedia']);
     reviewService = jasmine.createSpyObj<ReviewService>('ReviewService', ['getByRecipe', 'create']);
-    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'isAdmin', 'getCurrentUserId', 'canManageRecipes']);
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'hasStoredSession', 'isAdmin', 'getCurrentUserId', 'canManageRecipes']);
 
     reviewService.getByRecipe.and.returnValue(of([]));
     recipeService.getById.and.returnValue(of({ ...recipe, ingredients: [...recipe.ingredients], steps: [...recipe.steps] }));
@@ -67,6 +67,7 @@ describe('RecipeDetailsComponent', () => {
     recipeService.setMainMedia.and.returnValue(of(void 0));
     recipeService.reorderMedia.and.returnValue(of(void 0));
     auth.isLoggedIn.and.returnValue(true);
+    auth.hasStoredSession.and.returnValue(true);
     auth.isAdmin.and.returnValue(false);
     auth.canManageRecipes.and.returnValue(true);
     auth.getCurrentUserId.and.returnValue('user-1');

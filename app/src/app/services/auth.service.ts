@@ -137,6 +137,10 @@ export class AuthService {
   }
 
 
+  hasStoredSession(): boolean {
+    return !!(this.getAccessToken() || this.getRefreshToken());
+  }
+
   isLoggedIn(): boolean {
 
     const token = this.getAccessToken();

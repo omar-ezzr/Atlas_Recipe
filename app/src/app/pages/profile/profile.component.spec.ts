@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { ToastrService } from '@openng/ngx-toastr';
 import { ProfileComponent } from './profile.component';
 import { AuthService } from '../../services/auth.service';
+import { CuisineService } from '../../services/cuisine.service';
 import { FavoriteService } from '../../services/favorite.service';
 import { UserProfileService } from '../../services/user-profile.service';
 
@@ -21,12 +22,15 @@ describe('ProfileComponent', () => {
         {
           provide: UserProfileService,
           useValue: {
+            getFollowing: () => of({ items: [], total: 0, page: 1, pageSize: 12, totalPages: 0 }),
+            getActivity: () => of({ items: [], total: 0, page: 1, pageSize: 12, totalPages: 0 }),
             getProfile: () => of({ id: 'user-1', displayName: 'Cook', recipeCount: 0 }),
             getRecipes: () => of({ items: [], total: 0, page: 1, pageSize: 10, totalPages: 0 })
           }
         },
+        { provide: CuisineService, useValue: { getFollowing: () => of([]), unfollow: () => of(void 0) } },
         { provide: FavoriteService, useValue: { getMine: () => of([]), add: () => of(void 0), remove: () => of(void 0) } },
-        { provide: AuthService, useValue: { isLoggedIn: () => true, getCurrentUserId: () => 'user-1', isAdmin: () => false } }
+        { provide: AuthService, useValue: { isLoggedIn: () => true, hasStoredSession: () => true, getCurrentUserId: () => 'user-1', isAdmin: () => false } }
       ]
     }).compileComponents();
 

@@ -15,7 +15,7 @@
   }
   @if (resultsView && showFavorite) {
     <button type="button" class="image-favorite" [disabled]="isFavoriteBusy" [class.is-active]="isFavorite" [attr.aria-pressed]="isFavorite" [attr.aria-label]="(isFavorite ? 'Remove ' : 'Save ') + recipe.title + (isFavorite ? ' from saved recipes' : '')" (click)="onFavoriteClick($event)">
-      <span aria-hidden="true">{{ isFavorite ? '♥' : '♡' }}</span>
+      <svg aria-hidden="true" width="18" height="20" viewBox="0 0 24 24" [attr.fill]="isFavorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
     </button>
   }
   </div>
@@ -24,9 +24,6 @@
     @if (!resultsView) {
     <p class="recipe-culture ui-label">
       {{ recipe.cuisineName }}
-      @if (recipe.regionName) {
-        <span> / {{ recipe.regionName }}</span>
-      }
     </p>
     }
 
@@ -79,7 +76,7 @@
           [attr.aria-label]="(isFavorite ? 'Remove ' : 'Save ') + recipe.title + (isFavorite ? ' from saved recipes' : '')"
           [attr.aria-pressed]="isFavorite"
           (click)="onFavoriteClick($event)">
-          <span aria-hidden="true">{{ isFavorite ? '♥' : '♡' }}</span>
+          <svg aria-hidden="true" width="18" height="20" viewBox="0 0 24 24" [attr.fill]="isFavorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
           {{ isFavorite ? 'Saved' : 'Save' }}
         </button>
       }

@@ -59,14 +59,7 @@ export class CreateRecipeComponent implements OnInit, OnDestroy {
     this.recipe.regionId = null;
     this.regions = [];
 
-    if (!this.recipe.cuisineId) {
-      return;
-    }
 
-    this.cuisineService.getRegions(this.recipe.cuisineId).subscribe({
-      next: regions => this.regions = regions,
-      error: () => this.error = 'Failed to load regions.'
-    });
   }
 
   addIngredient(): void {

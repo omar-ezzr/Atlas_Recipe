@@ -62,15 +62,6 @@
             </select>
           </label>
           <label>
-            <span class="form-label">Region</span>
-            <select id="region" class="form-select" name="regionId" [(ngModel)]="recipe.regionId" [disabled]="!recipe.cuisineId">
-              <option [ngValue]="null">No region</option>
-              @for (region of regions; track region) {
-                <option [value]="region.id">{{ region.name }}</option>
-              }
-            </select>
-          </label>
-          <label>
             <span class="form-label">Traditional name</span>
             <input id="traditionalName" class="form-control" name="traditionalName" [(ngModel)]="recipe.traditionalName" maxlength="200">
           </label>

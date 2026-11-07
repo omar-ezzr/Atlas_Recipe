@@ -9,6 +9,7 @@ import { CategoryService } from '../../services/category.service';
 import { AuthService } from '../../services/auth.service';
 import { FavoriteService } from '../../services/favorite.service';
 import { CuisineService } from '../../services/cuisine.service';
+import { AuthRequiredService } from '../../shared/components/auth-required-dialog/auth-required-dialog.component';
 import { LikeService } from '../../services/like.service';
 import { DifficultyLevel, Recipe } from '../../models/recipe.model';
 
@@ -49,6 +50,7 @@ describe('RecipesComponent', () => {
     auth = jasmine.createSpyObj<AuthService>('AuthService', [
       'isAdmin',
       'isLoggedIn',
+      'hasStoredSession',
       'canManageRecipes',
       'getCurrentUserId'
     ]);
@@ -64,6 +66,7 @@ describe('RecipesComponent', () => {
     favoriteService.getMine.and.returnValue(of([]));
     auth.isAdmin.and.returnValue(false);
     auth.isLoggedIn.and.returnValue(true);
+    auth.hasStoredSession.and.returnValue(true);
     auth.canManageRecipes.and.returnValue(false);
     auth.getCurrentUserId.and.returnValue('user-1');
 
@@ -96,6 +99,28 @@ describe('RecipesComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  it('prompts guests before like, save and follow', () => {
+    const prompt = spyOn(TestBed.inject(AuthRequiredService), 'open');
+    auth.isLoggedIn.and.returnValue(false);
+    auth.hasStoredSession.and.returnValue(false);
+    component.toggleLikeRecipe(recipe);
+    component.toggleFavorite(recipe.id);
+    component.toggleCuisineFollow('cuisine-1');
+    expect(prompt.calls.allArgs()).toEqual([['like recipes'], ['save recipes'], ['follow cuisines']]);
+    expect(favoriteService.add).not.toHaveBeenCalled();
+  });
+
+  it('lets an expired stored session reach the protected action without a guest dialog', () => {
+    const prompt = spyOn(TestBed.inject(AuthRequiredService), 'open');
+    const likes = TestBed.inject(LikeService);
+    const like = spyOn(likes, 'like').and.returnValue(of(void 0));
+    auth.isLoggedIn.and.returnValue(false);
+    auth.hasStoredSession.and.returnValue(true);
+    component.toggleLikeRecipe({ ...recipe, isLikedByCurrentUser: false });
+    expect(like).toHaveBeenCalledWith(recipe.id);
+    expect(prompt).not.toHaveBeenCalled();
+  });
 
   it('loads cuisine follows and toggles them without navigating', () => {
     const service = TestBed.inject(CuisineService);
@@ -350,6 +375,7 @@ describe('RecipesComponent', () => {
 
   it('hides recipe creation controls for authenticated normal users', () => {
     auth.isLoggedIn.and.returnValue(true);
+    auth.hasStoredSession.and.returnValue(true);
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;

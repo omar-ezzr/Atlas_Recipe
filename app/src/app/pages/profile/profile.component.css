@@ -78,3 +78,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+.activity-tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.activity-tabs button { padding: .6rem 1rem; background: transparent; border: 0; border-bottom: 2px solid transparent; }
+.activity-tabs button[aria-pressed="true"] { border-color: currentColor; font-weight: 700; }
+.activity-row { display: flex; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid #ddd; min-width: 0; }
+.activity-row img { width: 64px; height: 64px; object-fit: cover; border-radius: .5rem; }
+.activity-row div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.activity-row p { margin: .25rem 0 0; }

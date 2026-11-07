@@ -11,8 +11,9 @@ describe('ErrorInterceptor', () => {
   let toastr: jasmine.SpyObj<ToastrService>;
 
   beforeEach(() => {
-    auth = jasmine.createSpyObj<AuthService>('AuthService', ['refreshSession', 'logout']);
-    router = jasmine.createSpyObj<Router>('Router', ['navigate', 'createUrlTree', 'serializeUrl'], { events: of() as any });
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['refreshSession', 'logout', 'getAccessToken', 'getRefreshToken', 'isLoggedIn']);
+    auth.getAccessToken.and.returnValue('old-token');
+    router = jasmine.createSpyObj<Router>('Router', ['navigate', 'createUrlTree', 'serializeUrl'], { events: of() as any, url: '/recipes/123?tab=comments' });
     toastr = jasmine.createSpyObj<ToastrService>('ToastrService', ['error']);
   });
 
@@ -68,7 +69,7 @@ describe('ErrorInterceptor', () => {
     interceptor.intercept(new HttpRequest('GET', '/api/Recipes'), next).subscribe({
       error: () => {
         expect(auth.logout).toHaveBeenCalledTimes(1);
-        expect(router.navigate).toHaveBeenCalledWith(['/login']);
+        expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/recipes/123?tab=comments' } });
         done();
       }
     });

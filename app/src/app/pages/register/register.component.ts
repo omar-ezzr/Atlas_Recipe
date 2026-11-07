@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -19,7 +19,7 @@ export class RegisterComponent {
   message = '';
   error = '';
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(private auth: AuthService, private router: Router, private route: ActivatedRoute) {}
 
   register() {
     this.auth.register({
@@ -29,7 +29,7 @@ export class RegisterComponent {
     }).subscribe({
       next: () => {
         this.message = 'Account created and waiting for administrator approval.';
-        setTimeout(() => this.router.navigate(['/login']), 1500);
+        setTimeout(() => this.router.navigate(['/login'], { queryParams: { returnUrl: this.route.snapshot.queryParamMap.get('returnUrl'), action: this.route.snapshot.queryParamMap.get('action') } }), 1500);
       },
 error: (err) => {
   this.error =

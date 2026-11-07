@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -21,6 +21,7 @@ import { resolveAssetUrl } from '../../core/utils/asset-url.util';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card.component';
 import { RecipeCardSkeletonComponent } from '../../shared/components/recipe-card-skeleton/recipe-card-skeleton.component';
+import { AuthRequiredService } from '../../shared/components/auth-required-dialog/auth-required-dialog.component';
 interface HeroSlide {
   cuisine: string;
   headline: string;
@@ -40,6 +41,7 @@ interface HeroSlide {
     styleUrls: ['./recipes.component.css', './recipes-hero.css', './recipes-results.css']
 })
 export class RecipesComponent implements OnInit, OnDestroy {
+  private authRequired = inject(AuthRequiredService);
   readonly heroSlides: readonly HeroSlide[] = [
     { cuisine: 'French', headline: 'Discover the art of French cuisine.', description: 'Explore timeless dishes and traditions from French kitchens.', badge: 'A Taste of France', detail: 'A little artistry in every dish.', flag: 'fr', image: '/assets/hero-french.jpg', position: 'center 20%' },
     { cuisine: 'Indian', headline: 'Discover the spices of India.', description: 'Explore vibrant spices and dishes shared across India.', badge: 'A Taste of India', detail: 'A world of spices and flavor.', flag: 'in', image: '/assets/hero-indian.jpg' },
@@ -156,7 +158,7 @@ ngOnInit() {
 
     this.selectedCategory = params['categoryId'] || '';
     this.selectedCuisine = params['cuisineId'] || '';
-    this.selectedRegion = params['regionId'] || '';
+    this.selectedRegion = '';
     this.isTraditionalOnly = params['isTraditional'] === 'true';
 
     this.selectedDifficulty = this.toDifficulty(params['difficulty']);
@@ -165,11 +167,6 @@ ngOnInit() {
 
     this.pageSize = +params['pageSize'] || 10;
 
-    if (this.selectedCuisine) {
-      this.loadRegions(this.selectedCuisine);
-    } else {
-      this.regions = [];
-    }
 
     this.loadRecipes();
     this.loadFavorites();
@@ -199,7 +196,6 @@ const params = {
   difficulty: this.selectedDifficulty || undefined,
   categoryId: this.selectedCategory || undefined,
   cuisineId: this.selectedCuisine || undefined,
-  regionId: this.selectedRegion || undefined,
   isTraditional: this.isTraditionalOnly ? true : undefined,
   sortBy: this.sortBy || undefined
 };
@@ -238,7 +234,7 @@ updateQueryParams() {
       search: this.searchTerm || null,
       categoryId: this.selectedCategory || null,
       cuisineId: this.selectedCuisine || null,
-      regionId: this.selectedRegion || null,
+      regionId: null,
       isTraditional: this.isTraditionalOnly ? true : null,
       difficulty: this.selectedDifficulty || null,
       sortBy: this.sortBy || null,
@@ -320,6 +316,7 @@ error: () => {
   }
 
   toggleCuisineFollow(id: string): void {
+    if (!this.auth.hasStoredSession()) { this.authRequired.open('follow cuisines'); return; }
     if (this.isLoadingFollowing || this.followingLoadFailed || this.busyCuisineIds.has(id)) return;
     const following = this.followedCuisineIds.has(id);
     this.busyCuisineIds.add(id);
@@ -332,7 +329,7 @@ error: () => {
       },
       error: () => {
         this.busyCuisineIds.delete(id);
-        this.toastr.error('Failed to update cuisine follow');
+        if (this.auth.hasStoredSession()) this.toastr.error('Failed to update cuisine follow');
       }
     });
   }
@@ -369,11 +366,6 @@ onCuisineFilterChange() {
   this.selectedRegion = '';
   this.currentPage = 1;
 
-  if (this.selectedCuisine) {
-    this.loadRegions(this.selectedCuisine);
-  } else {
-    this.regions = [];
-  }
 
   this.updateQueryParams();
 }
@@ -537,6 +529,7 @@ deleteRecipe(recipeOrId: Recipe | string) {
 
 
 loadFavorites(): void {
+  if (!this.auth.isLoggedIn()) return;
   this.favoriteService.getMine().subscribe({
     next: favorites => {
       this.favoriteRecipeIds = new Set(
@@ -580,6 +573,7 @@ resolveImageUrl(path: string | null | undefined): string {
 
 toggleFavorite(recipeId: string, event?: Event): void {
   event?.stopPropagation();
+  if (!this.auth.hasStoredSession()) { this.authRequired.open('save recipes'); return; }
 
   const wasFavorite = this.isFavorite(recipeId);
   const updatedFavorites = new Set(this.favoriteRecipeIds);
@@ -592,7 +586,7 @@ toggleFavorite(recipeId: string, event?: Event): void {
       error: error => {
         updatedFavorites.add(recipeId);
         this.favoriteRecipeIds = new Set(updatedFavorites);
-        this.toastr.error(this.getApiError(error, 'Failed to update favorite'));
+        if (this.auth.hasStoredSession()) this.toastr.error(this.getApiError(error, 'Failed to update favorite'));
       }
     });
 
@@ -606,7 +600,7 @@ toggleFavorite(recipeId: string, event?: Event): void {
     error: error => {
       updatedFavorites.delete(recipeId);
       this.favoriteRecipeIds = new Set(updatedFavorites);
-      this.toastr.error(this.getApiError(error, 'Failed to update favorite'));
+      if (this.auth.hasStoredSession()) this.toastr.error(this.getApiError(error, 'Failed to update favorite'));
     }
   });
 }
@@ -616,8 +610,8 @@ toggleFavoriteRecipe(recipe: Recipe): void {
 }
 
 toggleLikeRecipe(recipe: Recipe): void {
-  if (!this.auth.isLoggedIn()) {
-    this.router.navigate(['/login']);
+  if (!this.auth.hasStoredSession()) {
+    this.authRequired.open('like recipes');
     return;
   }
 
@@ -644,7 +638,7 @@ toggleLikeRecipe(recipe: Recipe): void {
       recipe.isLikedByCurrentUser = wasLiked;
       recipe.likeCount = previousCount;
       this.busyLikes.delete(recipe.id);
-      this.toastr.error(this.getApiError(error, 'Failed to update like'));
+      if (this.auth.hasStoredSession()) this.toastr.error(this.getApiError(error, 'Failed to update like'));
     }
   });
 }

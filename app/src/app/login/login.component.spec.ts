@@ -24,7 +24,7 @@ describe('LoginComponent', () => {
     }).compileComponents();
 
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.resolveTo(true);
+    spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
@@ -39,7 +39,7 @@ describe('LoginComponent', () => {
 
     expect(auth.login).toHaveBeenCalledWith({ email: 'user@example.com', password: 'password' });
     expect(auth.saveTokens).toHaveBeenCalledWith('access', 'refresh');
-    expect(router.navigate).toHaveBeenCalledWith(['/recipes']);
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/recipes');
   });
 
   it('shows an error when login fails', () => {

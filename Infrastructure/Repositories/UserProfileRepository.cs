@@ -3,6 +3,7 @@ using Core.Application.Common;
 using Core.Application.DTO;
 using Core.Application.DTO.Recipe;
 using Core.Application.DTO.Users;
+using Core.Application.DTO.Cuisines;
 using Core.Application.Interfaces.Repositories;
 using Core.Domain.Entities;
 using Infrastructure.Persistence;
@@ -104,6 +105,36 @@ public sealed class UserProfileRepository : IUserProfileRepository
             PageSize = pageSize,
             TotalPages = total == 0 ? 0 : (int)Math.Ceiling(total / (double)pageSize)
         };
+    }
+
+    public async Task<PagedResult<ProfileRecipeDto>> GetActivityRecipesAsync(Guid userId, bool liked, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        var query = liked
+            ? _context.RecipeLikes.AsNoTracking().Where(x => x.UserId == userId && x.Recipe.Status == RecipeStatus.Published)
+                .Select(x => new { x.Recipe, x.CreatedAt, x.Id })
+            : _context.FavoriteRecipes.AsNoTracking().Where(x => x.UserId == userId && x.Recipe.Status == RecipeStatus.Published)
+                .Select(x => new { x.Recipe, x.CreatedAt, x.Id });
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(x => new ProfileRecipeDto { Id = x.Recipe.Id, Title = x.Recipe.Title, CuisineName = x.Recipe.Cuisine.Name, ImageUrl = x.Recipe.ImageUrl })
+            .ToListAsync(cancellationToken);
+        return new PagedResult<ProfileRecipeDto> { Items = items, Total = total, Page = page, PageSize = pageSize, TotalPages = (int)Math.Ceiling(total / (double)pageSize) };
+    }
+
+    public async Task<PagedResult<CuisineDto>> GetFollowingAsync(Guid userId, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        var query = _context.UserCuisineFollows.AsNoTracking().Where(x => x.UserId == userId);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query.OrderBy(x => x.Cuisine.Name).ThenBy(x => x.CuisineId)
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(x => new CuisineDto { Id = x.Cuisine.Id, Name = x.Cuisine.Name, Slug = x.Cuisine.Slug, CountryCode = x.Cuisine.CountryCode, ImageUrl = x.Cuisine.ImageUrl, IsActive = x.Cuisine.IsActive })
+            .ToListAsync(cancellationToken);
+        return new PagedResult<CuisineDto> { Items = items, Total = total, Page = page, PageSize = pageSize, TotalPages = (int)Math.Ceiling(total / (double)pageSize) };
     }
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)

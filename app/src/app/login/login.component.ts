@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RouterLink } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 
 import { ToastrService } from '@openng/ngx-toastr';
 
+import { safeReturnUrl } from '../core/utils/return-url.util';
 import { AuthService } from '../services/auth.service';
 
 
@@ -31,6 +32,7 @@ export class LoginComponent {
   constructor(
     private auth: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
     private toastr: ToastrService
   ) {}
 
@@ -56,7 +58,11 @@ export class LoginComponent {
           'Login successful'
         );
 
-        this.router.navigate(['/recipes']);
+        const action = this.route.snapshot.queryParamMap.get('action');
+        if (action && ['like recipes', 'save recipes', 'follow cuisines', 'rate recipes', 'comment on recipes'].includes(action)) {
+          this.toastr.info(`You can now ${action}.`);
+        }
+        this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')));
       },
 
       error: () => {

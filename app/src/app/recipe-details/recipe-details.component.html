@@ -12,16 +12,6 @@
         <div class="recipe-headline">
           <p class="ui-label">
             <a [routerLink]="['/recipes']" [queryParams]="{ cuisineId: recipe.cuisineId }">{{ recipe.cuisineName }}</a>
-            @if (recipe.regionId && recipe.regionName) {
-              <span> / </span>
-            }
-            @if (recipe.regionId && recipe.regionName) {
-              <a
-                [routerLink]="['/recipes']"
-                [queryParams]="{ cuisineId: recipe.cuisineId, regionId: recipe.regionId }">
-                {{ recipe.regionName }}
-              </a>
-            }
           </p>
           <h1 class="display-title">{{ recipe.title }}</h1>
           @if (recipe.traditionalName) {
@@ -35,11 +25,12 @@
           }
           <div class="hero-actions">
             <button type="button" class="btn btn-secondary-app" [disabled]="isLikeBusy" [attr.aria-pressed]="isLiked" (click)="toggleLike()">
-              {{ isLiked ? 'Liked' : 'Like' }} ({{ likeCount }})
+              {{ isLiked ? '♥ Liked' : '♡ Like' }} ({{ likeCount }})
             </button>
             <button type="button" class="btn btn-secondary-app" [attr.aria-pressed]="isFavorite" (click)="toggleFavorite()">
-              {{ isFavorite ? 'Saved' : 'Save recipe' }}
+              <svg aria-hidden="true" width="18" height="20" viewBox="0 0 24 24" [attr.fill]="isFavorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg> {{ isFavorite ? 'Saved' : 'Save recipe' }}
             </button>
+            <button type="button" class="btn btn-secondary-app" (click)="share()">Share</button>
             @if (canManageRecipe()) {
               <button type="button" class="btn btn-secondary-app" (click)="editRecipe()">Edit</button>
             }
@@ -177,15 +168,6 @@
                   <option value="">Select cuisine</option>
                   @for (cuisine of cuisines; track cuisine) {
                     <option [value]="cuisine.id">{{ cuisine.name }} ({{ cuisine.countryCode }})</option>
-                  }
-                </select>
-              </label>
-              <label>
-                <span class="form-label">Region</span>
-                <select id="editRegion" class="form-select" name="regionId" [(ngModel)]="editRecipeModel.regionId" [disabled]="!editRecipeModel.cuisineId">
-                  <option [ngValue]="null">No region</option>
-                  @for (region of regions; track region) {
-                    <option [value]="region.id">{{ region.name }}</option>
                   }
                 </select>
               </label>

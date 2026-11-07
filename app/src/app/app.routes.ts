@@ -5,7 +5,7 @@ import { adminGuard } from './guards/admin.guard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'feed',
+    redirectTo: 'recipes',
     pathMatch: 'full'
   },
   {
@@ -15,8 +15,7 @@ export const routes: Routes = [
   },
   {
     path: 'recipes',
-    loadComponent: () => import('./pages/recipes/recipes.component').then(m => m.RecipesComponent),
-    canActivate: [authGuard]
+    loadComponent: () => import('./pages/recipes/recipes.component').then(m => m.RecipesComponent)
   },
   {
     path: 'login',
@@ -28,8 +27,7 @@ export const routes: Routes = [
   },
   {
     path: 'recipes/:id',
-    loadComponent: () => import('./recipe-details/recipe-details.component').then(m => m.RecipeDetailsComponent),
-    canActivate: [authGuard]
+    loadComponent: () => import('./recipe-details/recipe-details.component').then(m => m.RecipeDetailsComponent)
   },
   {
     path: 'create-recipe',

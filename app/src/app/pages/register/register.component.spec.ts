@@ -37,7 +37,7 @@ describe('RegisterComponent', () => {
     tick(1500);
 
     expect(component.message).toBe('Account created and waiting for administrator approval.');
-    expect(router.navigate).toHaveBeenCalledWith(['/login']);
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: null, action: null } });
   }));
 
   it('shows backend errors', () => {
