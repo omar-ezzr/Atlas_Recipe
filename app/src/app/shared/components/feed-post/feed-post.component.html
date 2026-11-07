@@ -1,0 +1,37 @@
+<article class="feed-post">
+  <header class="post-header">
+    <div class="avatar" aria-hidden="true">
+      @if (recipe.author?.avatarUrl && !avatarFailed) {
+        <img [src]="imageUrl(recipe.author.avatarUrl)" alt="" (error)="avatarFailed = true">
+      } @else {
+        {{ recipe.author?.displayName?.charAt(0) || '?' }}
+      }
+    </div>
+    <div class="publisher">
+      @if (recipe.author?.id && recipe.author?.displayName) {
+        <a [routerLink]="['/users', recipe.author.id]">{{ recipe.author.displayName }}</a>
+      }
+      @if (recipe.cuisineName) { <span>{{ recipe.cuisineName }} cuisine</span> }
+    </div>
+  </header>
+  <a class="post-image" [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'View ' + recipe.title">
+    <img [src]="imageUrl(recipe.imageUrl)" [alt]="recipe.title" (error)="imageError($event)" width="640" height="640" loading="lazy">
+  </a>
+  <div class="post-content">
+    <div class="post-actions">
+      <button type="button" class="action" [class.active]="recipe.isLikedByCurrentUser" [disabled]="isLikeBusy" [attr.aria-label]="(recipe.isLikedByCurrentUser ? 'Unlike ' : 'Like ') + recipe.title" [attr.aria-pressed]="!!recipe.isLikedByCurrentUser" (click)="likeToggled.emit(recipe)"><svg viewBox="0 0 24 24" [attr.fill]="recipe.isLikedByCurrentUser ? 'currentColor' : 'none'" aria-hidden="true"><path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0L12 6l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+      <button type="button" class="action" [attr.aria-label]="'Comments for ' + recipe.title" [attr.aria-expanded]="commentsOpen" [attr.aria-controls]="'comments-' + recipe.id" (click)="toggleComments()"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.8-5A8.5 8.5 0 1 1 21 11.5Z"/></svg></button>
+      <button type="button" class="action" [attr.aria-label]="'Share ' + recipe.title" (click)="share()"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4L22 2ZM11 13 22 2"/></svg></button>
+      <button type="button" class="action save" [class.active]="recipe.isFavoriteByCurrentUser" [disabled]="isFavoriteBusy" [attr.aria-label]="(recipe.isFavoriteByCurrentUser ? 'Remove saved ' : 'Save ') + recipe.title" [attr.aria-pressed]="!!recipe.isFavoriteByCurrentUser" (click)="favoriteToggled.emit(recipe)"><svg viewBox="0 0 24 24" [attr.fill]="recipe.isFavoriteByCurrentUser ? 'currentColor' : 'none'" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+    </div>
+    <p class="likes">{{ recipe.likeCount || 0 }} {{ recipe.likeCount === 1 ? 'like' : 'likes' }}</p>
+    @if (recipe.commentCount !== undefined) { <p class="meta">{{ recipe.commentCount }} {{ recipe.commentCount === 1 ? 'comment' : 'comments' }}</p> }
+    <h2><a [routerLink]="['/recipes', recipe.id]">{{ recipe.title }}</a></h2>
+    @if (recipe.description) { <p class="caption">{{ recipe.description }}</p> }
+    <a class="recipe-link" [routerLink]="['/recipes', recipe.id]">View full recipe</a>
+    @if (recipe.preparationTimeMinutes || difficulty()) { <p class="meta">@if (recipe.preparationTimeMinutes) { {{ recipe.preparationTimeMinutes }} min } @if (recipe.preparationTimeMinutes && difficulty()) { · } {{ difficulty() }}</p> }
+    <div [id]="'comments-' + recipe.id" [hidden]="!commentsOpen">
+      @if (commentsInitialized) { <app-feed-comments [recipeId]="recipe.id" (commentCreated)="onCommentCreated()"></app-feed-comments> }
+    </div>
+  </div>
+</article>

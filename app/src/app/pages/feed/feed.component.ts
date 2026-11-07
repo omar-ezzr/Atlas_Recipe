@@ -1,5 +1,5 @@
 
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ToastrService } from '@openng/ngx-toastr';
 import { FeedRecipe } from '../../models/feed.model';
@@ -8,17 +8,18 @@ import { FavoriteService } from '../../services/favorite.service';
 import { FeedService } from '../../services/feed.service';
 import { LikeService } from '../../services/like.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
-import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card.component';
-import { RecipeCardSkeletonComponent } from '../../shared/components/recipe-card-skeleton/recipe-card-skeleton.component';
+import { FeedPostComponent } from '../../shared/components/feed-post/feed-post.component';
+import { AuthService } from '../../services/auth.service';
+import { AuthRequiredService } from '../../shared/components/auth-required-dialog/auth-required-dialog.component';
 
 @Component({
     selector: 'app-feed',
-    imports: [RouterModule, EmptyStateComponent, RecipeCardComponent, RecipeCardSkeletonComponent],
+    imports: [RouterModule, EmptyStateComponent, FeedPostComponent],
     templateUrl: './feed.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './feed.component.css'
 })
-export class FeedComponent implements OnInit {
+export class FeedComponent implements OnInit, OnDestroy {
   recipes: Recipe[] = [];
   isLoading = false;
   loadError = false;
@@ -28,20 +29,40 @@ export class FeedComponent implements OnInit {
   totalItems = 0;
   busyLikes = new Set<string>();
   busyFavorites = new Set<string>();
-  skeletonCards = Array(6).fill(0);
+  isLoadingMore = false;
+  loadMoreError = false;
+  private observer?: IntersectionObserver;
+  private sentinel?: HTMLElement;
+  private destroyed = false;
+
+  @ViewChild('sentinel') set sentinelElement(element: ElementRef<HTMLElement> | undefined) {
+    if (this.sentinel) this.observer?.unobserve(this.sentinel);
+    this.sentinel = element?.nativeElement;
+    if (this.sentinel && this.observer && !this.loadMoreError) this.observer.observe(this.sentinel);
+  }
 
   constructor(
     private feedService: FeedService,
     private likeService: LikeService,
     private favoriteService: FavoriteService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private auth: AuthService,
+    private authRequired: AuthRequiredService
   ) {}
 
   ngOnInit(): void {
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) this.loadMore();
+      }, { rootMargin: '300px' });
+    }
     this.loadFeed();
   }
 
+  ngOnDestroy(): void { this.destroyed = true; this.observer?.disconnect(); }
+
   loadFeed(): void {
+    if (this.isLoading) return;
     this.isLoading = true;
     this.loadError = false;
     this.feedService.getFeed(this.currentPage, this.pageSize).subscribe({
@@ -61,7 +82,42 @@ export class FeedComponent implements OnInit {
     });
   }
 
+  loadMore(): void {
+    if (this.isLoading || this.isLoadingMore || this.loadMoreError || this.currentPage >= this.totalPages) return;
+    this.fetchMore();
+  }
+
+  retryMore(): void {
+    if (this.isLoadingMore) return;
+    this.loadMoreError = false;
+    this.fetchMore();
+  }
+
+  private fetchMore(): void {
+    if (this.currentPage >= this.totalPages) return;
+    this.isLoadingMore = true;
+    if (this.sentinel) this.observer?.unobserve(this.sentinel);
+    this.feedService.getFeed(this.currentPage + 1, this.pageSize).subscribe({
+      next: result => {
+        if (this.destroyed) return;
+        this.recipes = [...this.recipes, ...result.items.map(item => this.toRecipe(item))];
+        this.currentPage = result.page;
+        this.totalPages = result.totalPages;
+        this.totalItems = result.total;
+        this.pageSize = result.pageSize;
+        this.isLoadingMore = false;
+        if (this.sentinel && this.currentPage < this.totalPages) this.observer?.observe(this.sentinel);
+      },
+      error: () => {
+        if (this.destroyed) return;
+        this.isLoadingMore = false;
+        this.loadMoreError = true;
+      }
+    });
+  }
+
   toggleLike(recipe: Recipe): void {
+    if (!this.auth.hasStoredSession()) { this.authRequired.open('like recipes'); return; }
     if (this.busyLikes.has(recipe.id)) {
       return;
     }
@@ -81,13 +137,14 @@ export class FeedComponent implements OnInit {
       error: () => {
         recipe.isLikedByCurrentUser = wasLiked;
         recipe.likeCount = previousCount;
-        this.toastr.error('Failed to update like');
+        if (this.auth.hasStoredSession()) this.toastr.error('Failed to update like');
         this.busyLikes.delete(recipe.id);
       }
     });
   }
 
   toggleFavorite(recipe: Recipe): void {
+    if (!this.auth.hasStoredSession()) { this.authRequired.open('save recipes'); return; }
     if (this.busyFavorites.has(recipe.id)) return;
     this.busyFavorites.add(recipe.id);
     const wasFavorite = !!recipe.isFavoriteByCurrentUser;
@@ -98,17 +155,8 @@ export class FeedComponent implements OnInit {
         recipe.isFavoriteByCurrentUser = !wasFavorite;
         this.busyFavorites.delete(recipe.id);
       },
-      error: () => { this.busyFavorites.delete(recipe.id); this.toastr.error('Failed to update saved recipe'); }
+      error: () => { this.busyFavorites.delete(recipe.id); if (this.auth.hasStoredSession()) this.toastr.error('Failed to update saved recipe'); }
     });
-  }
-
-  goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) {
-      return;
-    }
-
-    this.currentPage = page;
-    this.loadFeed();
   }
 
   trackRecipe(_index: number, recipe: Recipe): string {

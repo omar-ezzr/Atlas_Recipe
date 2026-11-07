@@ -1,58 +1,36 @@
 <section class="page-shell feed-page">
   <header class="feed-header">
-    <div>
-      <p class="ui-label">Following feed</p>
-      <h1 class="display-title">Your cuisine feed</h1>
-      <p class="body-copy">The latest recipes from the cuisines you follow, gathered in one place.</p>
-    </div>
+    <p class="ui-label">Following feed</p>
+    <h1 class="display-title">Your cuisine feed</h1>
+    <p class="body-copy">The latest recipes from the cuisines you follow, gathered in one place.</p>
     <a class="btn btn-secondary-app" routerLink="/recipes" fragment="cuisine-discovery">Explore cuisines</a>
   </header>
 
   @if (isLoading) {
-    <div class="recipe-grid" role="status" aria-label="Loading feed">
-      @for (skeleton of skeletonCards; track $index) {
-        <app-recipe-card-skeleton></app-recipe-card-skeleton>
+    <div class="feed-stack" role="status" aria-label="Loading feed">
+      @for (item of [1, 2]; track item) {
+        <div class="post-skeleton" aria-hidden="true"><div class="skeleton-header"></div><div class="skeleton-image"></div><div class="skeleton-caption"></div></div>
       }
     </div>
   }
-
   @if (!isLoading && loadError) {
     <div class="feed-error" role="alert"><p>We couldn't load your feed. Please try again.</p><button type="button" class="btn btn-secondary-app" (click)="loadFeed()">Try again</button></div>
   }
-
   @if (!isLoading && !loadError && recipes.length === 0) {
-    <app-empty-state
-      title="Your feed is empty"
-      message="Follow cuisines to personalize your feed and discover their latest recipes."
-      actionLabel="Explore cuisines"
-      actionLink="/recipes">
-    </app-empty-state>
+    <app-empty-state title="Your feed is empty" message="Follow cuisines to discover their latest recipes." actionLabel="Explore cuisines" actionLink="/recipes"></app-empty-state>
   }
-
   @if (!isLoading && !loadError && recipes.length) {
-    <div class="recipe-grid">
+    <div class="feed-stack">
       @for (recipe of recipes; track trackRecipe($index, recipe)) {
-        <app-recipe-card
-          [recipe]="recipe"
-          [isLiked]="!!recipe.isLikedByCurrentUser"
-          [isFavorite]="!!recipe.isFavoriteByCurrentUser"
-          [isLikeBusy]="busyLikes.has(recipe.id)"
-          [isFavoriteBusy]="busyFavorites.has(recipe.id)"
-          [showFavorite]="true"
-          [showLike]="true"
-          [showManageActions]="false"
-          (likeToggled)="toggleLike($event)"
-          (favoriteToggled)="toggleFavorite($event)">
-        </app-recipe-card>
+        <app-feed-post [recipe]="recipe" [isLikeBusy]="busyLikes.has(recipe.id)" [isFavoriteBusy]="busyFavorites.has(recipe.id)" (likeToggled)="toggleLike($event)" (favoriteToggled)="toggleFavorite($event)"></app-feed-post>
       }
     </div>
-  }
-
-  @if (!isLoading && !loadError && totalPages > 1) {
-    <nav class="pagination-wrap" aria-label="Feed pagination">
-      <button type="button" class="btn btn-secondary-app" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">Previous</button>
-      <span>{{ currentPage }} / {{ totalPages }}</span>
-      <button type="button" class="btn btn-secondary-app" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">Next</button>
-    </nav>
+    @if (currentPage < totalPages) {
+      <div class="feed-more">
+        @if (isLoadingMore) { <p role="status">Loading more recipes…</p> }
+        @else if (loadMoreError) { <p role="alert">Couldn't load more recipes.</p><button type="button" class="btn btn-secondary-app" (click)="retryMore()">Try again</button> }
+        @else { <div #sentinel class="sentinel" aria-hidden="true"></div><button type="button" class="btn btn-secondary-app" (click)="loadMore()">Load more</button> }
+      </div>
+    }
   }
 </section>

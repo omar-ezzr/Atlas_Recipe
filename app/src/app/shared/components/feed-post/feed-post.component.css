@@ -1,0 +1,25 @@
+:host { display: block; min-width: 0; }
+.feed-post { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-paper-light); }
+.post-header { display: flex; align-items: center; gap: .75rem; padding: 1rem; }
+.avatar { display: grid; flex: none; width: 42px; height: 42px; overflow: hidden; place-items: center; border-radius: 50%; background: var(--color-sage-200); color: var(--color-forest-900); font-family: var(--font-ui); font-weight: 800; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.publisher { display: grid; min-width: 0; gap: .15rem; font-family: var(--font-ui); font-size: .85rem; overflow-wrap: anywhere; }
+.publisher a { color: var(--color-forest-950); font-weight: 800; text-decoration: none; }
+.publisher span { color: var(--color-ink-soft); }
+.post-image { display: block; background: var(--color-sage-100); }
+.post-image img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.post-content { display: grid; gap: .65rem; padding: .75rem 1rem 1rem; }
+.post-actions { display: flex; align-items: center; gap: .25rem; }
+.action { display: inline-grid; width: 44px; height: 44px; place-items: center; padding: 9px; border: 0; border-radius: 50%; background: transparent; color: var(--color-forest-900); }
+.action:hover, .action:focus-visible { background: var(--color-sage-100); }
+.action:disabled { opacity: .55; }
+.action.active { color: var(--color-red-600); }
+.action.save { margin-left: auto; }
+.action svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.likes, .meta { margin: 0; font-family: var(--font-ui); font-size: .85rem; }
+.likes { font-weight: 800; color: var(--color-forest-900); }
+h2 { margin: 0; font-family: var(--font-display); font-size: 1.4rem; overflow-wrap: anywhere; }
+h2 a { color: var(--color-forest-950); text-decoration: none; }
+.caption { display: -webkit-box; overflow: hidden; margin: 0; line-height: 1.55; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.recipe-link { font-family: var(--font-ui); font-size: .9rem; font-weight: 800; }
+.meta { color: var(--color-ink-soft); }

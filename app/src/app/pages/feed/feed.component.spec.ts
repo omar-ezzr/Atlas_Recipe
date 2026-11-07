@@ -9,6 +9,8 @@ import { FeedService } from '../../services/feed.service';
 import { LikeService } from '../../services/like.service';
 import { ToastrService } from '@openng/ngx-toastr';
 import { DifficultyLevel } from '../../models/recipe.model';
+import { AuthService } from '../../services/auth.service';
+import { AuthRequiredService } from '../../shared/components/auth-required-dialog/auth-required-dialog.component';
 
 describe('FeedComponent', () => {
   let fixture: ComponentFixture<FeedComponent>;
@@ -45,6 +47,8 @@ describe('FeedComponent', () => {
         { provide: FeedService, useValue: { getFeed: () => of({ items: [feedRecipe], total: 1, page: 1, pageSize: 10, totalPages: 1 }) } },
         { provide: LikeService, useValue: likeService },
         { provide: FavoriteService, useValue: { add: () => of(void 0), remove: () => of(void 0) } },
+        { provide: AuthService, useValue: { hasStoredSession: () => true } },
+        { provide: AuthRequiredService, useValue: { open: jasmine.createSpy('open') } },
         { provide: ToastrService, useValue: { error: jasmine.createSpy('error') } }
       ]
     }).compileComponents();
@@ -56,6 +60,25 @@ describe('FeedComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.recipes[0].likeCount).toBe(1);
     expect(fixture.componentInstance.recipes[0].isLikedByCurrentUser).toBeFalse();
+  });
+
+  it('shows vertical loading placeholders while the first request is pending', () => {
+    spyOn(TestBed.inject(FeedService), 'getFeed').and.returnValue(new Subject<any>());
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.post-skeleton').length).toBe(2);
+    expect(fixture.nativeElement.querySelector('[role=status]').getAttribute('aria-label')).toBe('Loading feed');
+  });
+
+  it('exposes a load more fallback and disconnects its observer on destroy', () => {
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.totalPages = 2;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Load more');
+    const observer = jasmine.createSpyObj<IntersectionObserver>('observer', ['disconnect', 'observe', 'unobserve']);
+    (component as any).observer = observer;
+    fixture.destroy();
+    expect(observer.disconnect).toHaveBeenCalled();
   });
 
   it('renders an empty cuisine feed with a discovery link', () => {
@@ -74,17 +97,51 @@ describe('FeedComponent', () => {
     expect(fixture.nativeElement.querySelector('[role=alert] button')).not.toBeNull();
   });
 
-  it('keeps saving and pagination available', () => {
+  it('keeps saving and appends the next page', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
     component.toggleFavorite(component.recipes[0]);
     expect(component.recipes[0].isFavoriteByCurrentUser).toBeTrue();
     const getFeed = spyOn(TestBed.inject(FeedService), 'getFeed').and.returnValue(of({ items: [feedRecipe], total: 2, page: 2, pageSize: 1, totalPages: 2 }));
     component.totalPages = 2;
-    component.goToPage(2);
+    component.loadMore();
     expect(getFeed).toHaveBeenCalledWith(2, 10);
     expect(component.currentPage).toBe(2);
     expect(component.recipes[0].cuisineName).toBe('Moroccan');
+    expect(component.recipes.length).toBe(2);
+    component.loadMore();
+    expect(getFeed).toHaveBeenCalledTimes(1);
+  });
+
+  it('prevents duplicate page requests and retries a later-page failure without losing posts', () => {
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.totalPages = 2;
+    const pending = new Subject<any>();
+    const getFeed = spyOn(TestBed.inject(FeedService), 'getFeed').and.returnValue(pending);
+    component.loadMore();
+    component.loadMore();
+    expect(getFeed).toHaveBeenCalledTimes(1);
+    pending.error(new Error('offline'));
+    expect(component.loadMoreError).toBeTrue();
+    expect(component.recipes.length).toBe(1);
+    component.loadMore();
+    expect(getFeed).toHaveBeenCalledTimes(1);
+    getFeed.and.returnValue(of({ items: [], total: 1, page: 2, pageSize: 10, totalPages: 2 }));
+    component.retryMore();
+    expect(component.currentPage).toBe(2);
+    expect(component.loadMoreError).toBeFalse();
+  });
+
+  it('offers authentication to guests before social actions', () => {
+    fixture.detectChanges();
+    spyOn(TestBed.inject(AuthService), 'hasStoredSession').and.returnValue(false);
+    const recipe = fixture.componentInstance.recipes[0];
+    fixture.componentInstance.toggleLike(recipe);
+    fixture.componentInstance.toggleFavorite(recipe);
+    expect(TestBed.inject(AuthRequiredService).open).toHaveBeenCalledWith('like recipes');
+    expect(TestBed.inject(AuthRequiredService).open).toHaveBeenCalledWith('save recipes');
+    expect(likeService.like).not.toHaveBeenCalled();
   });
 
   it('does not send repeated save requests while one is pending', () => {
