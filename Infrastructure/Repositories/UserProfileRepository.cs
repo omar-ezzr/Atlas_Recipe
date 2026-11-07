@@ -1,3 +1,4 @@
+using Core.Domain.Enums;
 using Core.Application.Common;
 using Core.Application.DTO;
 using Core.Application.DTO.Recipe;
@@ -30,7 +31,7 @@ public sealed class UserProfileRepository : IUserProfileRepository
                 Bio = user.Bio,
                 AvatarUrl = user.AvatarUrl,
                 CountryCode = user.CountryCode,
-                RecipeCount = _context.Recipies.Count(recipe => recipe.UserId == user.Id)
+                RecipeCount = _context.Recipies.Count(recipe => recipe.UserId == user.Id && recipe.Status == RecipeStatus.Published)
             })
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -50,7 +51,7 @@ public sealed class UserProfileRepository : IUserProfileRepository
 
         var query = _context.Recipies
             .AsNoTracking()
-            .Where(recipe => recipe.UserId == userId)
+            .Where(recipe => recipe.UserId == userId && recipe.Status == RecipeStatus.Published)
             .OrderByDescending(recipe => recipe.CreatedAt)
             .ThenByDescending(recipe => recipe.Id);
 
@@ -80,6 +81,7 @@ public sealed class UserProfileRepository : IUserProfileRepository
                 },
                 ImageUrl = recipe.ImageUrl,
                 Difficulty = recipe.Difficulty,
+                Status = recipe.Status,
                 TraditionalName = recipe.TraditionalName,
                 OriginDescription = recipe.OriginDescription,
                 IsTraditional = recipe.IsTraditional,

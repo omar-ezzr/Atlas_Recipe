@@ -21,13 +21,24 @@
   @if (result; as recipe) {
     <article class="preview" aria-label="Generated recipe preview">
       <h2>{{ recipe.title }}</h2><p>{{ recipe.description }}</p>
+      <label>Title <input class="form-control" [(ngModel)]="recipe.title" maxlength="200"></label>
+      <label>Description <textarea class="form-control" [(ngModel)]="recipe.description" maxlength="5000"></textarea></label>
+      <label>Category <select class="form-select" [(ngModel)]="categoryId"><option value="">Select a category</option>@for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></label>
+      <label>Region (optional) <select class="form-select" [(ngModel)]="regionId"><option [ngValue]="null">None</option>@for (region of regions; track region.id) { <option [value]="region.id">{{ region.name }}</option> }</select></label>
+      <label>Preparation time <input type="number" min="1" class="form-control" [(ngModel)]="recipe.preparationTimeMinutes"></label>
+      <label>Difficulty <select class="form-select" [(ngModel)]="recipe.difficulty"><option [ngValue]="1">Easy</option><option [ngValue]="2">Medium</option><option [ngValue]="3">Hard</option></select></label>
+      <label>Traditional name <input class="form-control" [(ngModel)]="recipe.traditionalName"></label>
+      <label>Cultural context <textarea class="form-control" [(ngModel)]="recipe.originDescription"></textarea></label>
+      <label>Serving occasion <input class="form-control" [(ngModel)]="recipe.servingOccasion"></label>
+      <label><input type="checkbox" [(ngModel)]="recipe.isTraditional"> Traditional</label>
       <p>{{ recipe.preparationTimeMinutes }} minutes · {{ difficulty(recipe.difficulty) }}</p>
       @if (recipe.traditionalName) { <p>Traditional name: {{ recipe.traditionalName }}</p> }
       @if (recipe.originDescription) { <p>{{ recipe.originDescription }}</p> }
       @if (recipe.servingOccasion) { <p>Serving occasion: {{ recipe.servingOccasion }}</p> }
-      <h3>Ingredients</h3><ul>@for (ingredient of recipe.ingredients; track $index) { <li>{{ ingredient.quantity }} {{ ingredient.name }}</li> }</ul>
-      <h3>Steps</h3><ol>@for (step of recipe.steps; track $index) { <li>{{ step.instruction }}</li> }</ol>
-      <p>This preview has not been saved or published.</p>
+      <h3>Ingredients</h3><ul>@for (ingredient of recipe.ingredients; track $index; let i = $index) { <li>{{ ingredient.quantity }} {{ ingredient.name }} <input aria-label="Ingredient name" [(ngModel)]="ingredient.name"><input aria-label="Ingredient quantity" [(ngModel)]="ingredient.quantity"><button type="button" (click)="recipe.ingredients.splice(i, 1)">Remove</button></li> }</ul><button type="button" (click)="recipe.ingredients.push({name: '', quantity: ''})">Add ingredient</button>
+      <h3>Steps</h3><ol>@for (step of recipe.steps; track $index; let i = $index) { <li>{{ step.instruction }} <textarea aria-label="Step instruction" [(ngModel)]="step.instruction"></textarea><button type="button" (click)="removeStep(i)">Remove</button></li> }</ol><button type="button" (click)="recipe.steps.push({stepNumber: recipe.steps.length + 1, instruction: ''})">Add step</button>
+      @if (!savedId) { <p>This preview has not been saved or published.</p><button type="button" class="btn btn-primary-app" [disabled]="!categoryId || saving" (click)="saveDraft()">{{ saving ? 'Saving…' : 'Save Draft' }}</button> }
+      @if (savedId) { <p>Draft saved.</p><a [routerLink]="['/recipes', savedId]" [queryParams]="{edit: true}">Open saved draft</a> }
     </article>
   }
 </section>

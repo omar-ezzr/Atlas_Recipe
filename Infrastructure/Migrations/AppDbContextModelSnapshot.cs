@@ -370,6 +370,11 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -393,6 +398,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CategoryId", "CreatedAt");
 
                     b.HasIndex("CuisineId", "CreatedAt");
+
+                    b.HasIndex("CuisineId", "Title");
 
                     b.HasIndex("RegionId", "CreatedAt");
 

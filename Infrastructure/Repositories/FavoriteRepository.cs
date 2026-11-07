@@ -1,3 +1,4 @@
+using Core.Domain.Enums;
 using Core.Application.Interfaces.Repositories;
 using Core.Domain.Entities;
 using Infrastructure.Persistence;
@@ -21,7 +22,7 @@ namespace Infrastructure.Repositories
         {
             return await _context.FavoriteRecipes
                 .AsNoTracking()
-                .AnyAsync(f => f.UserId == userId && f.RecipeId == recipeId, cancellationToken);
+                .AnyAsync(f => f.UserId == userId && f.RecipeId == recipeId && f.Recipe.Status == RecipeStatus.Published, cancellationToken);
         }
 
         public async Task AddAsync(FavoriteRecipe favorite, CancellationToken cancellationToken = default)
@@ -40,7 +41,7 @@ namespace Infrastructure.Repositories
         public async Task RemoveAsync(Guid userId, Guid recipeId, CancellationToken cancellationToken = default)
         {
             var favorite = await _context.FavoriteRecipes
-                .FirstOrDefaultAsync(f => f.UserId == userId && f.RecipeId == recipeId, cancellationToken);
+                .FirstOrDefaultAsync(f => f.UserId == userId && f.RecipeId == recipeId && f.Recipe.Status == RecipeStatus.Published, cancellationToken);
 
             if (favorite == null)
             {
@@ -58,7 +59,7 @@ namespace Infrastructure.Repositories
             return await _context.FavoriteRecipes
                 .Include(f => f.Recipe)
                 .AsNoTracking()
-                .Where(f => f.UserId == userId)
+                .Where(f => f.UserId == userId && f.Recipe.Status == RecipeStatus.Published)
                 .OrderByDescending(f => f.CreatedAt)
                 .ToListAsync(cancellationToken);
         }
@@ -67,7 +68,7 @@ namespace Infrastructure.Repositories
         {
             return await _context.Recipies
                 .AsNoTracking()
-                .AnyAsync(r => r.Id == recipeId, cancellationToken);
+                .AnyAsync(r => r.Id == recipeId && r.Status == RecipeStatus.Published, cancellationToken);
         }
     }
 }

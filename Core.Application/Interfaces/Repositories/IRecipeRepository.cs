@@ -11,6 +11,8 @@ namespace Core.Application.Interfaces
     public interface IRecipeRepository
     {
         Task<Recipie?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+        Task<Recipie?> FindDuplicateAsync(Guid cuisineId, string title, Guid? excludeId, CancellationToken cancellationToken = default);
+        Task<(List<Recipie> Items, int Total, int Page, int PageSize, int TotalPages)> GetAdminPagedAsync(Core.Domain.Enums.RecipeStatus status, int page, int pageSize, CancellationToken cancellationToken = default);
         Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken cancellationToken = default);
         Task<bool> CuisineExistsAsync(Guid cuisineId, CancellationToken cancellationToken = default);
         Task<Region?> GetActiveRegionAsync(Guid regionId, CancellationToken cancellationToken = default);

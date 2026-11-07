@@ -252,6 +252,7 @@ public class RecipeServiceTests
     {
         return new Recipie
         {
+            Status = Core.Domain.Enums.RecipeStatus.Published,
             Id = Guid.NewGuid(),
             Title = "Soup",
             Description = "Warm",
@@ -302,6 +303,9 @@ public class RecipeServiceTests
         {
             return Task.FromResult(ExistingRecipe);
         }
+
+        public Task<Recipie?> FindDuplicateAsync(Guid cuisineId, string title, Guid? excludeId, CancellationToken cancellationToken = default) => Task.FromResult<Recipie?>(null);
+        public Task<(List<Recipie> Items, int Total, int Page, int PageSize, int TotalPages)> GetAdminPagedAsync(RecipeStatus status, int page, int pageSize, CancellationToken cancellationToken = default) => Task.FromResult(PagedResult);
 
         public Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken cancellationToken = default)
         {

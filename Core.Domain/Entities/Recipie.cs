@@ -13,6 +13,7 @@ namespace Core.Domain.Entities
     public string Description { get; set; } = default!;
     public int PreparationTimeMinutes { get; set; }
     public DifficultyLevel Difficulty { get; set; }
+    public RecipeStatus Status { get; set; } = RecipeStatus.Draft;
 
     public Guid UserId { get; set; }
     public Users User { get; set; } = default!;
@@ -31,6 +32,6 @@ namespace Core.Domain.Entities
     public ICollection<Ingredient> Ingredients { get; set; } = [];
     public ICollection<RecipieStep> Steps { get; set; } = [];
     public ICollection<RecipeMedia> Media { get; set; } = [];
-    
+
     }
 }

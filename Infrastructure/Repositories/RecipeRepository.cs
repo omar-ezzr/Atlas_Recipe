@@ -36,6 +36,22 @@ public class RecipeRepository : IRecipeRepository
             .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
+    public Task<Recipie?> FindDuplicateAsync(Guid cuisineId, string title, Guid? excludeId, CancellationToken cancellationToken = default)
+    {
+        var normalized = title.Trim().ToLowerInvariant();
+        return _context.Recipies.AsNoTracking().Where(r => r.CuisineId == cuisineId && r.Id != excludeId && r.Title.Trim().ToLower() == normalized).FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<(List<Recipie> Items, int Total, int Page, int PageSize, int TotalPages)> GetAdminPagedAsync(RecipeStatus status, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(1, page); pageSize = Math.Clamp(pageSize, 1, 100);
+        var query = _context.Recipies.AsNoTracking().Where(r => r.Status == status);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query.Include(r => r.User).Include(r => r.Category).Include(r => r.Cuisine).Include(r => r.Region)
+            .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+        return (items, total, page, pageSize, (int)Math.Ceiling(total / (double)pageSize));
+    }
+
     public async Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken cancellationToken = default)
     {
         return await _context.Categories
@@ -98,7 +114,7 @@ public class RecipeRepository : IRecipeRepository
     {
         var specification = new RecipeFilterSpecification(parameters);
         var countSpecification = new RecipeFilterSpecification(parameters, applyPaging: false);
-        var baseQuery = _context.Recipies.AsNoTracking();
+        var baseQuery = _context.Recipies.AsNoTracking().Where(r => r.Status == RecipeStatus.Published);
         var total = await SpecificationEvaluator.GetQuery(baseQuery, countSpecification).CountAsync(cancellationToken);
         var data = await SpecificationEvaluator.GetQuery(baseQuery, specification)
             .Include(recipe => recipe.User)

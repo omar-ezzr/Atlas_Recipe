@@ -6,6 +6,9 @@ namespace Core.Application.Interfaces.Services;
 
 public interface IRecipeService
 {
+Task<ServiceResult<RecipieDto>> CreateDraftAsync(CreateRecipeDto dto, Guid userId, CancellationToken cancellationToken = default);
+Task<ServiceResult> ChangeStatusAsync(Guid id, Core.Domain.Enums.RecipeStatus status, CancellationToken cancellationToken = default);
+Task<PagedResult<RecipieDto>> GetAdminPagedAsync(Core.Domain.Enums.RecipeStatus status, int page, int pageSize, CancellationToken cancellationToken = default);
 Task<RecipieDto?> GetByIdAsync(Guid id, Guid? currentUserId = null, CancellationToken cancellationToken = default);
 Task<ServiceResult<RecipieDto>> CreateAsync(CreateRecipeDto dto, Guid currentUserId, CancellationToken cancellationToken = default);
 Task<ServiceResult<RecipieDto>> UpdateAsync(Guid id, CreateRecipeDto dto, Guid currentUserId, bool isAdmin, CancellationToken cancellationToken = default);

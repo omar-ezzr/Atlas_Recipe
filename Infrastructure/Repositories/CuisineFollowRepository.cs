@@ -1,3 +1,4 @@
+using Core.Domain.Enums;
 using Core.Application.DTO.Cuisines;
 using Core.Application.Interfaces.Repositories;
 using Core.Domain.Entities;
@@ -34,6 +35,6 @@ public sealed class CuisineFollowRepository(AppDbContext context) : ICuisineFoll
         .Select(f => new CuisineDto { Id = f.Cuisine.Id, Name = f.Cuisine.Name, Slug = f.Cuisine.Slug,
             Description = f.Cuisine.Description, CountryCode = f.Cuisine.CountryCode, ImageUrl = f.Cuisine.ImageUrl,
             IsActive = f.Cuisine.IsActive, CreatedAt = f.Cuisine.CreatedAt,
-            RegionCount = f.Cuisine.Regions.Count, RecipeCount = f.Cuisine.Recipes.Count })
+            RegionCount = f.Cuisine.Regions.Count, RecipeCount = f.Cuisine.Recipes.Count(r => r.Status == RecipeStatus.Published) })
         .ToListAsync(ct);
 }

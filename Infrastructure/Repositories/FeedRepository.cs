@@ -1,3 +1,4 @@
+using Core.Domain.Enums;
 using Core.Application.Common;
 using Core.Application.DTO.Social;
 using Core.Application.DTO.Users;
@@ -31,7 +32,7 @@ public sealed class FeedRepository : IFeedRepository
 
         var query = _context.Recipies
             .AsNoTracking()
-            .Where(recipe => followedCuisineIds.Contains(recipe.CuisineId))
+            .Where(recipe => recipe.Status == RecipeStatus.Published && followedCuisineIds.Contains(recipe.CuisineId))
             .OrderByDescending(recipe => recipe.CreatedAt)
             .ThenByDescending(recipe => recipe.Id);
 

@@ -27,6 +27,7 @@ export interface RecipeStepInput {
 
 export interface Recipe {
   id: string;
+  status?: number;
   title: string;
   description: string;
   preparationTimeMinutes: number;

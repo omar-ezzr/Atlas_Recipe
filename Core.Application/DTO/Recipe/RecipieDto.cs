@@ -34,6 +34,8 @@ public class RecipieDto
 
     public DifficultyLevel Difficulty { get; set; }
 
+    public RecipeStatus Status { get; set; }
+
     public string? TraditionalName { get; set; }
 
     public string? OriginDescription { get; set; }

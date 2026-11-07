@@ -67,6 +67,7 @@ export const routes: Routes = [
   },
   { path: 'admin', redirectTo: 'admin/accounts', pathMatch: 'full' },
   { path: 'admin/ai/recipes', loadComponent: () => import('./pages/admin/recipe-generation/recipe-generation.component').then(m => m.RecipeGenerationComponent), canActivate: [authGuard, adminGuard] },
+  { path: 'admin/publication', loadComponent: () => import('./pages/admin/publication/publication.component').then(m => m.PublicationComponent), canActivate: [authGuard, adminGuard] },
   { path: 'admin/recipes', loadComponent: () => import('./pages/admin/moderation/moderation.component').then(m => m.ModerationComponent), canActivate: [authGuard, adminGuard], data: { kind: 'recipes' } },
   { path: 'admin/comments', loadComponent: () => import('./pages/admin/moderation/moderation.component').then(m => m.ModerationComponent), canActivate: [authGuard, adminGuard], data: { kind: 'comments' } },
   { path: 'admin/reviews', loadComponent: () => import('./pages/admin/moderation/moderation.component').then(m => m.ModerationComponent), canActivate: [authGuard, adminGuard], data: { kind: 'reviews' } },

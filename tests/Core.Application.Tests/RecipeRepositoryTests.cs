@@ -265,6 +265,7 @@ public sealed class RecipeRepositoryTests
         {
             context.Recipies.Add(new Recipie
             {
+                Status = Core.Domain.Enums.RecipeStatus.Published,
                 Id = Guid.NewGuid(),
                 Title = $"Recipe {i}",
                 Description = "Description",

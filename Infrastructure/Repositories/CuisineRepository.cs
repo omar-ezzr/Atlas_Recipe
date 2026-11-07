@@ -1,3 +1,4 @@
+using Core.Domain.Enums;
 using Core.Application.DTO.Cuisines;
 using Core.Application.Interfaces.Repositories;
 using Core.Domain.Entities;
@@ -37,7 +38,7 @@ public sealed class CuisineRepository : ICuisineRepository
                 IsActive = cuisine.IsActive,
                 CreatedAt = cuisine.CreatedAt,
                 RegionCount = cuisine.Regions.Count(region => region.IsActive),
-                RecipeCount = cuisine.Recipes.Count()
+                RecipeCount = cuisine.Recipes.Count(r => r.Status == RecipeStatus.Published)
             })
             .ToListAsync(cancellationToken);
     }
@@ -95,7 +96,7 @@ public sealed class CuisineRepository : ICuisineRepository
 
     public Task<int> CountRecipesAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _context.Recipies.AsNoTracking().CountAsync(recipe => recipe.CuisineId == id, cancellationToken);
+        return _context.Recipies.AsNoTracking().CountAsync(recipe => recipe.CuisineId == id && recipe.Status == RecipeStatus.Published, cancellationToken);
     }
 
     public Task<int> CountRegionsAsync(Guid id, CancellationToken cancellationToken = default)

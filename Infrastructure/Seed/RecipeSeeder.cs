@@ -118,6 +118,7 @@ public static class RecipeSeeder
 
             recipes.Add(new Recipie
             {
+                Status = Core.Domain.Enums.RecipeStatus.Published,
                 Id = Guid.NewGuid(),
                 Title = definition.Title,
                 Description = definition.Description,

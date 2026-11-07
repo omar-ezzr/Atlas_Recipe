@@ -1,3 +1,4 @@
+using Core.Domain.Enums;
 using Core.Application.Interfaces.Repositories;
 using Core.Domain.Entities;
 using Infrastructure.Persistence;
@@ -18,7 +19,7 @@ namespace Infrastructure.Repositories
         {
             return await _context.Recipies
                 .AsNoTracking()
-                .AnyAsync(r => r.Id == recipeId, cancellationToken);
+                .AnyAsync(r => r.Id == recipeId && r.Status == RecipeStatus.Published, cancellationToken);
         }
 
         public async Task<bool> ExistsAsync(
@@ -48,7 +49,7 @@ namespace Infrastructure.Repositories
         {
             return await _context.RecipeReviews
                 .Include(r => r.User)
-                .FirstOrDefaultAsync(r => r.Id == reviewId, cancellationToken);
+                .FirstOrDefaultAsync(r => r.Id == reviewId && r.Recipe.Status == RecipeStatus.Published, cancellationToken);
         }
 
         public async Task<List<RecipeReview>> GetByRecipeIdAsync(
@@ -58,7 +59,7 @@ namespace Infrastructure.Repositories
             return await _context.RecipeReviews
                 .Include(r => r.User)
                 .AsNoTracking()
-                .Where(r => r.RecipeId == recipeId)
+                .Where(r => r.RecipeId == recipeId && r.Recipe.Status == RecipeStatus.Published)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync(cancellationToken);
         }

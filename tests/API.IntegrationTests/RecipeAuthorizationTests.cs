@@ -396,6 +396,7 @@ public sealed class RecipeApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
         context.Recipies.Add(new Recipie
         {
+            Status = Core.Domain.Enums.RecipeStatus.Published,
             Id = id,
             Title = $"Existing Soup {Guid.NewGuid():N}",
             Description = "Warm",

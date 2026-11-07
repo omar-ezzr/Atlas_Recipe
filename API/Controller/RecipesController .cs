@@ -84,7 +84,7 @@ public class RecipesController : ControllerBase
         var currentUserId = TryGetCurrentUserId(out var parsed) ? parsed : (Guid?)null;
         var recipe = await _service.GetByIdAsync(id, currentUserId, cancellationToken);
 
-        if (recipe == null)
+        if (recipe == null || (recipe.Status != RecipeStatus.Published && !IsAdmin()))
             return NotFound();
 
         return Ok(recipe);

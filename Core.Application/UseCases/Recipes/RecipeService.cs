@@ -44,6 +44,7 @@ namespace Core.Application.UseCases.Recipes
         RegionSlug = r.Region?.Slug,
         ImageUrl = r.ImageUrl,
         Difficulty = r.Difficulty,
+        Status = r.Status,
         Category = r.Category != null ? r.Category.Name : "Unknown",
         TraditionalName = r.TraditionalName,
         OriginDescription = r.OriginDescription,
@@ -87,6 +88,19 @@ namespace Core.Application.UseCases.Recipes
         // 🔹 CREATE
         public async Task<ServiceResult<RecipieDto>> CreateAsync(CreateRecipeDto dto, Guid currentUserId, CancellationToken cancellationToken = default)
         {
+            return await CreateWithStatusAsync(dto, currentUserId, RecipeStatus.Published, cancellationToken);
+        }
+
+        public Task<ServiceResult<RecipieDto>> CreateDraftAsync(CreateRecipeDto dto, Guid currentUserId, CancellationToken cancellationToken = default) => CreateWithStatusAsync(dto, currentUserId, RecipeStatus.Draft, cancellationToken);
+
+        private async Task<ServiceResult<RecipieDto>> CreateWithStatusAsync(CreateRecipeDto dto, Guid currentUserId, RecipeStatus status, CancellationToken cancellationToken)
+        {
+            if (status == RecipeStatus.Draft)
+            {
+                if (dto.Ingredients is null || dto.Ingredients.Any(i => i is null || string.IsNullOrWhiteSpace(i.Quantity))) return ServiceResult<RecipieDto>.Failure("Each ingredient requires a quantity.", ServiceErrorType.Validation);
+                var duplicate = await _repository.FindDuplicateAsync(dto.CuisineId, dto.Title, null, cancellationToken);
+                if (duplicate is not null) return ServiceResult<RecipieDto>.Failure($"Duplicate recipe: {duplicate.Title} ({duplicate.Id}).", ServiceErrorType.Conflict);
+            }
             if (!IsDefinedDifficulty(dto.Difficulty))
             {
                 return ServiceResult<RecipieDto>.Failure("Difficulty must be Easy, Medium, or Hard", ServiceErrorType.Validation);
@@ -113,6 +127,7 @@ namespace Core.Application.UseCases.Recipes
                 CuisineId = dto.CuisineId,
                 RegionId = dto.RegionId,
                 UserId = currentUserId,
+                Status = status,
                 ImageUrl = null,
                 Difficulty = dto.Difficulty,
                 TraditionalName = NormalizeOptional(dto.TraditionalName),
@@ -177,6 +192,12 @@ namespace Core.Application.UseCases.Recipes
             if (cultureValidation is not null)
             {
                 return ServiceResult<RecipieDto>.Failure(cultureValidation, ServiceErrorType.Validation);
+            }
+
+            if (recipe.Status == RecipeStatus.Draft)
+            {
+                var duplicate = await _repository.FindDuplicateAsync(dto.CuisineId, dto.Title, id, cancellationToken);
+                if (duplicate is not null) return ServiceResult<RecipieDto>.Failure($"Duplicate recipe: {duplicate.Title} ({duplicate.Id}).", ServiceErrorType.Conflict);
             }
 
             recipe.Title = Normalize(dto.Title);
@@ -389,6 +410,34 @@ namespace Core.Application.UseCases.Recipes
             parameters.UserId = currentUserId;
 
             return await GetPagedAsync(parameters, currentUserId, cancellationToken);
+        }
+
+        public async Task<PagedResult<RecipieDto>> GetAdminPagedAsync(RecipeStatus status, int page, int pageSize, CancellationToken cancellationToken = default)
+        {
+            var result = await _repository.GetAdminPagedAsync(status, page, pageSize, cancellationToken);
+            return new PagedResult<RecipieDto> { Items = result.Items.Select(r => MapToDto(r)).ToList(), Total = result.Total, Page = result.Page, PageSize = result.PageSize, TotalPages = result.TotalPages };
+        }
+
+        public async Task<ServiceResult> ChangeStatusAsync(Guid id, RecipeStatus status, CancellationToken cancellationToken = default)
+        {
+            var recipe = await _repository.GetByIdAsync(id, cancellationToken);
+            if (recipe is null) return ServiceResult.Failure("Recipe not found.", ServiceErrorType.NotFound);
+            if (recipe.Status == status) return ServiceResult.Failure("Recipe is already in the requested status.", ServiceErrorType.Conflict);
+            if (status == RecipeStatus.Published)
+            {
+                var dto = new CreateRecipeDto { Title = recipe.Title, Description = recipe.Description, PreparationTimeMinutes = recipe.PreparationTimeMinutes, Difficulty = recipe.Difficulty, CategoryId = recipe.CategoryId, CuisineId = recipe.CuisineId, RegionId = recipe.RegionId, TraditionalName = recipe.TraditionalName, OriginDescription = recipe.OriginDescription, IsTraditional = recipe.IsTraditional, ServingOccasion = recipe.ServingOccasion, ImageUrl = recipe.ImageUrl, Ingredients = recipe.Ingredients.Select(i => new CreateIngredientDto { Name = i.Name, Quantity = i.Quantity }).ToList(), Steps = recipe.Steps.Select(s => new CreateRecipeStepDto { StepNumber = s.StepNumber, Instruction = s.Instruction }).ToList() };
+                if (dto.Ingredients.Any(i => string.IsNullOrWhiteSpace(i.Quantity))) return ServiceResult.Failure("Each ingredient requires a quantity.", ServiceErrorType.Validation);
+                var validation = await new Core.Application.Validators.CreateRecipeValidator().ValidateAsync(dto, cancellationToken);
+                if (!validation.IsValid) return ServiceResult.Failure(string.Join(" ", validation.Errors.Select(e => e.ErrorMessage)), ServiceErrorType.Validation);
+                if (!await _repository.CategoryExistsAsync(recipe.CategoryId, cancellationToken)) return ServiceResult.Failure("Category not found.", ServiceErrorType.Validation);
+                var culture = await ValidateCultureAsync(recipe.CuisineId, recipe.RegionId, cancellationToken);
+                if (culture is not null) return ServiceResult.Failure(culture, ServiceErrorType.Validation);
+                var duplicate = await _repository.FindDuplicateAsync(recipe.CuisineId, recipe.Title, id, cancellationToken);
+                if (duplicate is not null) return ServiceResult.Failure($"Duplicate recipe: {duplicate.Title} ({duplicate.Id}).", ServiceErrorType.Conflict);
+            }
+            recipe.Status = status;
+            await _repository.UpdateAsync(recipe, cancellationToken);
+            return ServiceResult.Success();
         }
 
         private static bool IsDefinedDifficulty(DifficultyLevel difficulty)

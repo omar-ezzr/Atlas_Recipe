@@ -1,3 +1,4 @@
+using Core.Domain.Enums;
 using Core.Application.Common;
 using Core.Application.DTO.Social;
 using Core.Application.DTO.Users;
@@ -21,7 +22,7 @@ public sealed class RecipeCommentRepository : IRecipeCommentRepository
     {
         var ownerId = await _context.Recipies
             .AsNoTracking()
-            .Where(recipe => recipe.Id == recipeId)
+            .Where(recipe => recipe.Id == recipeId && recipe.Status == RecipeStatus.Published)
             .Select(recipe => (Guid?)recipe.UserId)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -31,7 +32,7 @@ public sealed class RecipeCommentRepository : IRecipeCommentRepository
     public async Task<RecipeComment?> GetByIdAsync(Guid commentId, bool track = false, CancellationToken cancellationToken = default)
     {
         var query = track ? _context.RecipeComments.AsQueryable() : _context.RecipeComments.AsNoTracking();
-        return await query.FirstOrDefaultAsync(comment => comment.Id == commentId, cancellationToken);
+        return await query.FirstOrDefaultAsync(comment => comment.Id == commentId && comment.Recipe.Status == RecipeStatus.Published, cancellationToken);
     }
 
     public async Task AddAsync(RecipeComment comment, CancellationToken cancellationToken = default)

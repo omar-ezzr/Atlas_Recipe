@@ -51,6 +51,7 @@ namespace Core.Application.Validators
             .WithMessage("Image URL must be an absolute HTTP or HTTPS URL or an application image path beginning with /images/");
 
         RuleFor(x => x.Ingredients)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("At least one ingredient is required")
             .Must(items => items.Count <= 100).WithMessage("A recipe can have at most 100 ingredients");
 
@@ -65,6 +66,7 @@ namespace Core.Application.Validators
         });
 
         RuleFor(x => x.Steps)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("At least one preparation step is required")
             .Must(items => items.Count <= 100).WithMessage("A recipe can have at most 100 steps")
             .Must(HaveUniqueStepNumbers).WithMessage("Step numbers must be unique")

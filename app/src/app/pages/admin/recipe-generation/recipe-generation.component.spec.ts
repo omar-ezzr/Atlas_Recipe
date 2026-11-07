@@ -4,6 +4,8 @@ import { Subject, of, throwError } from 'rxjs';
 import { RecipeGenerationComponent } from './recipe-generation.component';
 import { AiRecipeService, GeneratedRecipe } from '../../../services/ai-recipe.service';
 import { CuisineService } from '../../../services/cuisine.service';
+import { CategoryService } from '../../../services/category.service';
+import { RecipeService } from '../../../services/recipe.service';
 import { DifficultyLevel } from '../../../models/recipe.model';
 
 describe('RecipeGenerationComponent', () => {
@@ -16,7 +18,9 @@ describe('RecipeGenerationComponent', () => {
     await TestBed.configureTestingModule({ imports: [RecipeGenerationComponent], providers: [
       provideRouter([]),
       { provide: AiRecipeService, useValue: ai },
-      { provide: CuisineService, useValue: { getAll: () => of([{ id: 'c1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true }]) } }
+      { provide: CuisineService, useValue: { getAll: () => of([{ id: 'c1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true }]), getRegions: () => of([]) } },
+      { provide: CategoryService, useValue: { getAll: () => of([]) } },
+      { provide: RecipeService, useValue: { saveDraft: () => of({ id: 'draft1' }) } }
     ] }).compileComponents();
     fixture = TestBed.createComponent(RecipeGenerationComponent);
     fixture.detectChanges();
@@ -44,6 +48,25 @@ describe('RecipeGenerationComponent', () => {
     fixture.componentInstance.cuisineId = 'c1'; fixture.componentInstance.generate(); fixture.detectChanges();
     expect(fixture.componentInstance.generating).toBeFalse();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Provider unavailable');
+  });
+
+  it('saves the reviewed result as a draft', () => {
+    ai.generate.and.returnValue(of({ ...result }));
+    const component = fixture.componentInstance;
+    component.cuisineId = 'c1'; component.generate(); component.categoryId = 'cat1';
+    component.result!.title = 'Reviewed soup';
+    const service = TestBed.inject(RecipeService);
+    spyOn(service, 'saveDraft').and.returnValue(of({ id: 'draft1' } as any));
+    component.saveDraft();
+    expect(service.saveDraft).toHaveBeenCalledWith(jasmine.objectContaining({ title: 'Reviewed soup', categoryId: 'cat1' }));
+    expect(component.savedId).toBe('draft1');
+  });
+
+  it('shows duplicate errors', () => {
+    const component = fixture.componentInstance; component.result = { ...result }; component.categoryId = 'cat1';
+    spyOn(TestBed.inject(RecipeService), 'saveDraft').and.returnValue(throwError(() => ({ error: { message: 'Duplicate recipe' } })));
+    component.saveDraft(); fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Duplicate recipe');
   });
 
   it('requires a cuisine', () => {

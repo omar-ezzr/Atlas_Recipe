@@ -1,3 +1,4 @@
+using Core.Domain.Enums;
 using Core.Application.Common;
 using Core.Application.DTO.Users;
 using Core.Application.Interfaces.Repositories;
@@ -20,7 +21,7 @@ public sealed class RecipeLikeRepository : IRecipeLikeRepository
     {
         var ownerId = await _context.Recipies
             .AsNoTracking()
-            .Where(recipe => recipe.Id == recipeId)
+            .Where(recipe => recipe.Id == recipeId && recipe.Status == RecipeStatus.Published)
             .Select(recipe => (Guid?)recipe.UserId)
             .FirstOrDefaultAsync(cancellationToken);
 

@@ -62,6 +62,10 @@ return this.http.delete(
   `${this.apiUrl}/${id}`
 );
     }
+    saveDraft(recipe: CreateRecipe): Observable<Recipe> { return this.http.post<Recipe>(`${API_BASE_URL}/admin/recipes/drafts`, recipe); }
+    getAdminRecipes(status: 'Draft' | 'Published', page = 1): Observable<PagedRecipes> { return this.http.get<PagedRecipes>(`${API_BASE_URL}/admin/recipes`, { params: { status, page } }); }
+    publish(id: string): Observable<void> { return this.http.post<void>(`${API_BASE_URL}/admin/recipes/${id}/publish`, {}); }
+    unpublish(id: string): Observable<void> { return this.http.post<void>(`${API_BASE_URL}/admin/recipes/${id}/unpublish`, {}); }
     getMine(query: RecipeQuery): Observable<PagedRecipes> {
       let params = this.buildParams(query);
 

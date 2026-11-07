@@ -10,6 +10,8 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipie>
         builder.ToTable("Recipes");
 
         builder.HasKey(r => r.Id);
+        builder.Property(r => r.Status).HasDefaultValue(Core.Domain.Enums.RecipeStatus.Draft);
+        builder.HasIndex(r => new { r.CuisineId, r.Title });
 
         builder.Property(r => r.Title)
             .IsRequired()
