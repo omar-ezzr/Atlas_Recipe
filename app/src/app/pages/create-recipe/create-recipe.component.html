@@ -1,9 +1,10 @@
 <section class="page-shell publish-page">
+  <app-admin-nav></app-admin-nav>
   <header class="publish-header">
-    <p class="ui-label">Publish recipe</p>
-    <h1 class="page-title">Create a published recipe</h1>
-    <p class="body-copy">Add the ingredients, method, and cuisine details for readers.</p>
-    <a class="btn btn-secondary-app" routerLink="/my-recipes">My Recipes</a>
+    <p class="ui-label">Recipe management</p>
+    <h1 class="page-title">Create recipe</h1>
+    <p class="body-copy">Create and publish a new recipe for ATLAS CUISINE.</p>
+    <a class="btn btn-secondary-app" routerLink="/admin/my-recipes">My Recipes</a>
   </header>
 
   <form class="publish-layout" (ngSubmit)="submit()">

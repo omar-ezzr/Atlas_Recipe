@@ -1,5 +1,6 @@
 import {
   HttpErrorResponse,
+  HttpContextToken,
   HttpEvent,
   HttpHandler,
   HttpInterceptor,
@@ -19,6 +20,7 @@ import { ToastrService } from '@openng/ngx-toastr';
 import { safeReturnUrl } from '../core/utils/return-url.util';
 import { AuthService } from '../services/auth.service';
 
+export const HANDLE_ERROR_LOCALLY = new HttpContextToken<boolean>(() => false);
 
 @Injectable()
 
@@ -62,7 +64,7 @@ export class ErrorInterceptor implements HttpInterceptor {
         }
 
 
-        if (error.status === 403) {
+        if (error.status === 403 && !req.context.get(HANDLE_ERROR_LOCALLY)) {
 
           this.toastr.error(
             'You do not have permission to perform this action.'
@@ -70,7 +72,7 @@ export class ErrorInterceptor implements HttpInterceptor {
         }
 
 
-        if (error.status === 500) {
+        if (error.status === 500 && !req.context.get(HANDLE_ERROR_LOCALLY)) {
 
           this.toastr.error(
             'Server error occurred'
@@ -78,7 +80,7 @@ export class ErrorInterceptor implements HttpInterceptor {
         }
 
 
-        if (error.status === 0) {
+        if (error.status === 0 && !req.context.get(HANDLE_ERROR_LOCALLY)) {
 
           this.toastr.error(
             'Network error'

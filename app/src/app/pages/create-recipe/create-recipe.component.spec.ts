@@ -37,7 +37,7 @@ describe('CreateRecipeComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CreateRecipeComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'admin/create-recipe', component: CreateRecipeComponent }]),
         { provide: RecipeService, useValue: recipeService },
         { provide: CategoryService, useValue: { getAll: () => of([{ id: 'cat-1', name: 'Dinner' }]) } },
         { provide: CuisineService, useValue: { getAll: () => of([{ id: 'cuisine-1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true }]), getRegions: () => of([{ id: 'region-1', name: 'Souss-Massa', slug: 'souss-massa', cuisineId: 'cuisine-1', cuisineName: 'Moroccan', isActive: true }]) } }
@@ -53,6 +53,17 @@ describe('CreateRecipeComponent', () => {
 
   it('builds', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('shows the admin navigation with Create recipe active', async () => {
+    await router.navigateByUrl('/admin/create-recipe');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('app-admin-nav a[routerLink="/admin/create-recipe"]') as HTMLAnchorElement;
+    expect(link).not.toBeNull();
+    expect(link.classList.contains('active')).toBeTrue();
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Create recipe');
   });
 
   it('adds and removes ingredient rows while keeping one row', () => {

@@ -1,0 +1,42 @@
+<section class="page-shell comments-page">
+  <app-admin-nav></app-admin-nav>
+  <header><p class="ui-label">Admin</p><h1 class="page-title">Comments</h1></header>
+
+  <form class="filters" (ngSubmit)="apply()">
+    <label>Search<input class="form-control" name="search" [(ngModel)]="filters.search" placeholder="Comment, author, or recipe"></label>
+    <label>User<input class="form-control" name="userSearch" [(ngModel)]="filters.userSearch" placeholder="Author name"></label>
+    <label>Comment<input class="form-control" name="commentSearch" [(ngModel)]="filters.commentSearch" placeholder="Comment text"></label>
+    <label>Recipe<input class="form-control" name="recipe" [(ngModel)]="filters.recipe" placeholder="Recipe title"></label>
+    <label>From date<input class="form-control" type="date" name="dateFrom" [(ngModel)]="filters.dateFrom"></label>
+    <label>To date<input class="form-control" type="date" name="dateTo" [(ngModel)]="filters.dateTo"></label>
+    <label>Cuisine<select class="form-select" name="cuisineId" [(ngModel)]="filters.cuisineId" [disabled]="cuisinesLoading || cuisinesError"><option value="">All cuisines</option>@for (cuisine of cuisines; track cuisine.id) { <option [value]="cuisine.id">{{ cuisine.name }}</option> }</select></label>
+    <label>Country<select class="form-select" name="countryCode" [(ngModel)]="filters.countryCode" [disabled]="cuisinesLoading || cuisinesError"><option value="">All countries</option>@for (country of countries; track country) { <option [value]="country">{{ country }}</option> }</select></label>
+    <label>Sort by<select class="form-select" name="sortBy" [(ngModel)]="filters.sortBy"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+    <label>Page size<select class="form-select" name="pageSize" [(ngModel)]="filters.pageSize"><option [ngValue]="10">10</option><option [ngValue]="20">20</option><option [ngValue]="50">50</option></select></label>
+    <div class="filter-actions"><button class="btn btn-primary-app" type="submit" [disabled]="!!deleting">Search</button><button class="btn btn-secondary-app" type="button" (click)="clear()" [disabled]="!!deleting">Clear filters</button></div>
+    @if (cuisinesError) { <p class="filter-error" role="alert">Unable to load cuisine and country options. <button type="button" class="btn btn-secondary-app" (click)="loadCuisines()">Retry</button></p> }
+    @if (filterError) { <p class="filter-error" role="alert">{{ filterError }}</p> }
+  </form>
+
+  @if (loading) { <p class="status" role="status">Loading comments…</p> }
+  @if (loadError) { <div class="notice" role="alert">Unable to load comments. <button class="btn btn-secondary-app" type="button" (click)="load(page)">Retry</button></div> }
+  @if (actionError) { <p class="notice" role="alert">{{ actionError }}</p> }
+  @if (!loading && !loadError) {
+    <div class="summary" aria-live="polite"><strong>{{ total }} {{ total === 1 ? 'comment' : 'comments' }} found</strong>@if (total) { <span>Showing {{ firstItem }}–{{ lastItem }} of {{ total }}</span> }</div>
+    @if (!items.length) {
+      <div class="empty"><p>{{ hasFilters ? 'No comments match your filters.' : 'No comments available.' }}</p>@if (hasFilters) { <button type="button" class="btn btn-secondary-app" (click)="clear()">Clear filters</button> }</div>
+    } @else {
+      <div class="comment-list">
+        @for (item of items; track item.id) {
+          <article class="comment-row">
+            <div class="comment-copy"><p class="comment-content">{{ item.content }}</p><p class="comment-meta"><strong>{{ item.author }}</strong><span>{{ item.recipeTitle }}</span><span>{{ item.cuisineName }} · {{ item.countryCode }}</span><time>{{ item.createdAt | date:'medium':'UTC' }} UTC</time></p></div>
+            <div class="comment-actions"><a class="btn btn-secondary-app" [routerLink]="['/recipes', item.recipeId]">View recipe</a><button class="btn btn-danger-app" type="button" [disabled]="!!deleting" (click)="remove(item)">{{ deleting === item.id ? 'Deleting…' : 'Delete' }}</button></div>
+          </article>
+        }
+      </div>
+    }
+    @if (totalPages > 1) {
+      <nav class="pagination" aria-label="Comments pagination"><button type="button" class="btn btn-secondary-app" [disabled]="page <= 1 || !!deleting" (click)="load(page - 1)">Previous</button><span>Page {{ page }} of {{ totalPages }}</span><button type="button" class="btn btn-secondary-app" [disabled]="page >= totalPages || !!deleting" (click)="load(page + 1)">Next</button></nav>
+    }
+  }
+</section>

@@ -3,6 +3,8 @@
   gap: var(--space-6);
 }
 
+.library-page > app-admin-nav { min-width: 0; }
+
 .library-header {
   display: flex;
   flex-wrap: wrap;

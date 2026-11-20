@@ -28,7 +28,7 @@
   position:relative;
   z-index:1;
   display:flex;
-  width:min(1160px,calc(100% - 2rem));
+  width:min(var(--recipes-container),calc(100% - 2rem));
   min-height:400px;
   margin-inline:auto;
   flex-direction:column;

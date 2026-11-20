@@ -14,12 +14,13 @@ import { API_BASE_URL } from '../../app-api.config';
 import { resolveAssetUrl } from '../../core/utils/asset-url.util';
 import { RecipeFormMapper } from '../../core/recipes/recipe-form.mapper';
 import { catchError, concatMap, from, of, toArray } from 'rxjs';
+import { AdminNavComponent } from '../admin/admin-nav.component';
 
 interface SelectedMedia { localId: string; file: File; previewUrl: string; isMain: boolean; }
 
 @Component({
     selector: 'app-create-recipe',
-    imports: [FormsModule, RouterModule],
+    imports: [FormsModule, RouterModule, AdminNavComponent],
     templateUrl: './create-recipe.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './create-recipe.component.css'

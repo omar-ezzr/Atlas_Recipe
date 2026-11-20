@@ -11,7 +11,7 @@ namespace API.Controllers;
 [ApiController, Authorize(Roles = AppRoles.Admin), Route("api/admin/recipes")]
 public sealed class AdminRecipesController(IRecipeService recipes) : ControllerBase
 {
-    [HttpGet]
+    [HttpGet("publication")]
     public async Task<IActionResult> List([FromQuery] RecipeStatus status = RecipeStatus.Draft, [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
     {
         if (!Enum.IsDefined(status)) return BadRequest(this.ApiError("validation_failed", "Invalid recipe status."));

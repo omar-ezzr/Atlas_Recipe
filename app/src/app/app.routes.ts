@@ -31,11 +31,21 @@ export const routes: Routes = [
   },
   {
     path: 'create-recipe',
+    redirectTo: 'admin/create-recipe',
+    pathMatch: 'full'
+  },
+  {
+    path: 'admin/create-recipe',
     loadComponent: () => import('./pages/create-recipe/create-recipe.component').then(m => m.CreateRecipeComponent),
     canActivate: [authGuard, adminGuard]
   },
   {
     path: 'my-recipes',
+    redirectTo: 'admin/my-recipes',
+    pathMatch: 'full'
+  },
+  {
+    path: 'admin/my-recipes',
     loadComponent: () => import('./pages/my-recipes/my-recipes.component').then(m => m.MyRecipesComponent),
     canActivate: [authGuard, adminGuard]
   },
@@ -55,8 +65,8 @@ export const routes: Routes = [
   },
   {
     path: 'notifications',
-    loadComponent: () => import('./pages/notifications/notifications.component').then(m => m.NotificationsComponent),
-    canActivate: [authGuard]
+    redirectTo: '/recipes?notifications=1',
+    pathMatch: 'full'
   },
   {
     path: 'admin/accounts',
@@ -67,7 +77,7 @@ export const routes: Routes = [
   { path: 'admin/ai/recipes', loadComponent: () => import('./pages/admin/recipe-generation/recipe-generation.component').then(m => m.RecipeGenerationComponent), canActivate: [authGuard, adminGuard] },
   { path: 'admin/publication', loadComponent: () => import('./pages/admin/publication/publication.component').then(m => m.PublicationComponent), canActivate: [authGuard, adminGuard] },
   { path: 'admin/recipes', loadComponent: () => import('./pages/admin/moderation/moderation.component').then(m => m.ModerationComponent), canActivate: [authGuard, adminGuard], data: { kind: 'recipes' } },
-  { path: 'admin/comments', loadComponent: () => import('./pages/admin/moderation/moderation.component').then(m => m.ModerationComponent), canActivate: [authGuard, adminGuard], data: { kind: 'comments' } },
+  { path: 'admin/comments', loadComponent: () => import('./pages/admin/comments/admin-comments.component').then(m => m.AdminCommentsComponent), canActivate: [authGuard, adminGuard] },
   { path: 'admin/reviews', loadComponent: () => import('./pages/admin/moderation/moderation.component').then(m => m.ModerationComponent), canActivate: [authGuard, adminGuard], data: { kind: 'reviews' } },
   { path: 'admin/categories', loadComponent: () => import('./pages/admin/reference-data/reference-data.component').then(m => m.ReferenceDataComponent), canActivate: [authGuard, adminGuard], data: { kind: 'categories' } },
   { path: 'admin/cuisines', loadComponent: () => import('./pages/admin/reference-data/reference-data.component').then(m => m.ReferenceDataComponent), canActivate: [authGuard, adminGuard], data: { kind: 'cuisines' } },

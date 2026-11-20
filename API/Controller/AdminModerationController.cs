@@ -8,6 +8,17 @@ namespace API.Controller;
 public sealed class AdminModerationController(IAdminModerationService moderation) : ControllerBase
 {
  [HttpGet("recipes")] public async Task<IActionResult> Recipes([FromQuery] AdminListQuery query, CancellationToken ct) => Ok(await moderation.GetRecipesAsync(query, ct));
- [HttpGet("comments")] public async Task<IActionResult> Comments([FromQuery] AdminListQuery query, CancellationToken ct) => Ok(await moderation.GetCommentsAsync(query, ct));
+ [HttpGet("comments")]
+ public async Task<IActionResult> Comments([FromQuery] AdminCommentQuery query, CancellationToken ct)
+ {
+     if (query.Page < 1 || query.PageSize < 1 || query.CuisineId == Guid.Empty ||
+         query.From > query.To || query.DateFrom > query.DateTo || query.From > query.DateTo || query.DateFrom > query.To ||
+         (query.SortBy != "newest" && query.SortBy != "oldest"))
+         return BadRequest(new { message = "Invalid pagination, date range, or sort order." });
+     query.PageSize = Math.Min(query.PageSize, 100);
+     if (((long)query.Page - 1) * query.PageSize > int.MaxValue)
+         return BadRequest(new { message = "Invalid pagination." });
+     return Ok(await moderation.GetCommentsAsync(query, ct));
+ }
  [HttpGet("reviews")] public async Task<IActionResult> Reviews([FromQuery] AdminListQuery query, CancellationToken ct) => Ok(await moderation.GetReviewsAsync(query, ct));
 }

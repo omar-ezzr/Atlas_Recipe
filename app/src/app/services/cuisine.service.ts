@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../app-api.config';
 import { CreateCuisine, Cuisine } from '../models/cuisine.model';
@@ -13,8 +13,8 @@ export class CuisineService {
 
   constructor(private http: HttpClient) {}
 
-  getAll(): Observable<Cuisine[]> {
-    return this.http.get<Cuisine[]>(this.apiUrl);
+  getAll(context?: HttpContext): Observable<Cuisine[]> {
+    return this.http.get<Cuisine[]>(this.apiUrl, { context });
   }
 
   getFollowing(): Observable<Cuisine[]> {

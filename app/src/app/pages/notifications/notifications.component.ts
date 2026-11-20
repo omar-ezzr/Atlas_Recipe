@@ -1,84 +1,146 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, Output, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
-import { ToastrService } from '@openng/ngx-toastr';
 import { SocialNotification } from '../../models/notification.model';
 import { NotificationService } from '../../services/notification.service';
-import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 
 @Component({
-    selector: 'app-notifications',
-    imports: [CommonModule, RouterModule, EmptyStateComponent],
-    templateUrl: './notifications.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './notifications.component.css'
+  selector: 'app-notifications',
+  imports: [CommonModule, RouterModule],
+  templateUrl: './notifications.component.html',
+  styleUrl: './notifications.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class NotificationsComponent implements OnInit {
+export class NotificationsComponent {
+  @Input() unreadCount = 0;
+  @Output() close = new EventEmitter<void>();
+  @Output() changed = new EventEmitter<void>();
+
   notifications: SocialNotification[] = [];
   isLoading = false;
+  error = '';
+  pending = new Set<string>();
+  markingAll = false;
+  page = 0;
+  totalPages = 0;
+  private refreshQueued = false;
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(
-    private notificationService: NotificationService,
-    private toastr: ToastrService
-  ) {}
+  constructor(private notificationService: NotificationService) {}
 
-  ngOnInit(): void {
+  load(): void {
+    if (this.isLoading || this.pending.size || this.markingAll) {
+      this.refreshQueued = true;
+      return;
+    }
+    this.fetchPage(1);
+  }
+
+  loadMore(): void {
+    if (!this.isLoading && !this.pending.size && !this.markingAll && this.page < this.totalPages) {
+      this.fetchPage(this.page + 1);
+    }
+  }
+
+  retry(): void {
+    this.error = '';
     this.load();
   }
 
-  load(): void {
+  private fetchPage(page: number): void {
     this.isLoading = true;
-    this.notificationService.getNotifications().subscribe({
+    this.notificationService.getNotifications(page).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: result => {
-        this.notifications = result.items;
+        if (this.error.startsWith('Could not load')) this.error = '';
+        this.notifications = page === 1 ? result.items : [...this.notifications, ...result.items];
+        this.page = result.page;
+        this.totalPages = result.totalPages;
         this.isLoading = false;
+        this.runQueuedRefresh();
       },
       error: () => {
-        this.toastr.error('Failed to load notifications');
+        this.error = 'Could not load notifications. Please try again.';
         this.isLoading = false;
+        this.runQueuedRefresh();
       }
     });
   }
 
   message(notification: SocialNotification): string {
-    if (notification.type === 'RecipeLike') {
-      return `${notification.actor.displayName} liked ${notification.recipeTitle || 'your recipe'}`;
-    }
-
-    return `${notification.actor.displayName} commented on ${notification.recipeTitle || 'your recipe'}`;
+    return notification.type === 'RecipeLike'
+      ? `${notification.actor.displayName} liked ${notification.recipeTitle || 'your recipe'}`
+      : `${notification.actor.displayName} commented on ${notification.recipeTitle || 'your recipe'}`;
   }
 
   link(notification: SocialNotification): string[] {
-    return notification.recipeId
-      ? ['/recipes', notification.recipeId]
-      : ['/users', notification.actor.id];
+    return notification.recipeId ? ['/recipes', notification.recipeId] : ['/users', notification.actor.id];
   }
 
-  markRead(notification: SocialNotification): void {
-    if (notification.isRead) {
-      return;
+  select(notification: SocialNotification): void {
+    if (!notification.isRead && !this.pending.has(notification.id) && !this.markingAll) {
+      this.pending.add(notification.id);
+      this.notificationService.markRead(notification.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          notification.isRead = true;
+          this.notifications = this.notifications.map(item => item.id === notification.id ? { ...item, isRead: true } : item);
+          if (this.isLoading) this.refreshQueued = true;
+          this.pending.delete(notification.id);
+          this.changed.emit();
+          this.runQueuedRefresh();
+        },
+        error: () => {
+          this.pending.delete(notification.id);
+          this.error = 'Could not mark the notification as read. Please try again.';
+          this.runQueuedRefresh();
+        }
+      });
     }
-
-    this.notificationService.markRead(notification.id).subscribe({
-      next: () => notification.isRead = true
-    });
+    this.close.emit();
   }
 
   markAllRead(): void {
-    this.notificationService.markAllRead().subscribe({
-      next: () => this.notifications = this.notifications.map(item => ({ ...item, isRead: true })),
-      error: () => this.toastr.error('Failed to mark notifications read')
+    if (!this.unreadCount || this.isLoading || this.markingAll || this.pending.size) return;
+    this.markingAll = true;
+    this.error = '';
+    this.notificationService.markAllRead().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.notifications = this.notifications.map(item => ({ ...item, isRead: true }));
+        this.markingAll = false;
+        this.changed.emit();
+        this.runQueuedRefresh();
+      },
+      error: () => {
+        this.markingAll = false;
+        this.error = 'Could not mark notifications as read. Please try again.';
+        this.runQueuedRefresh();
+      }
     });
   }
 
   delete(notification: SocialNotification): void {
-    this.notificationService.delete(notification.id).subscribe({
-      next: () => this.notifications = this.notifications.filter(item => item.id !== notification.id),
-      error: () => this.toastr.error('Failed to delete notification')
+    if (this.pending.has(notification.id) || this.markingAll || this.isLoading) return;
+    this.pending.add(notification.id);
+    this.error = '';
+    this.notificationService.delete(notification.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.pending.delete(notification.id);
+        this.notifications = this.notifications.filter(item => item.id !== notification.id);
+        this.changed.emit();
+        this.load();
+      },
+      error: () => {
+        this.pending.delete(notification.id);
+        this.error = 'Could not delete the notification. Please try again.';
+        this.runQueuedRefresh();
+      }
     });
   }
 
-  trackNotification(_index: number, notification: SocialNotification): string {
-    return notification.id;
+  private runQueuedRefresh(): void {
+    if (this.refreshQueued && !this.isLoading && !this.pending.size && !this.markingAll) {
+      this.refreshQueued = false;
+      this.load();
+    }
   }
 }

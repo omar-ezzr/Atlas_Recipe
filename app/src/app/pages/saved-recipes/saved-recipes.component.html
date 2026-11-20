@@ -1,31 +1,57 @@
 <section class="page-shell saved-page">
-  <header>
-    <p class="ui-label">Saved</p>
-    <h1 class="display-title">Recipes saved for later</h1>
+  <header class="saved-header">
+    <div>
+      <p class="ui-label">Your collection</p>
+      <h1 class="page-title">Saved recipes</h1>
+      <p class="saved-intro">All your favorite dishes in one place. Keep inspiration close for your next meal.</p>
+    </div>
+    <a class="btn btn-primary-app" routerLink="/recipes">Explore recipes</a>
   </header>
 
   @if (isLoading) {
-    <p class="muted-state" role="status">Loading saved recipes…</p>
-  }
-  @if (error) {
-    <div class="empty-state"><h2>We couldn't load your saved recipes.</h2><button type="button" class="btn btn-secondary-app" (click)="ngOnInit()">Try again</button></div>
-  }
-  @if (!isLoading && !error && favorites.length === 0) {
+    <p class="visually-hidden" role="status">Loading saved recipes…</p>
+    <div class="saved-grid" aria-hidden="true">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <app-recipe-card-skeleton [count]="1"></app-recipe-card-skeleton>
+      }
+    </div>
+  } @else if (error) {
+    <div class="empty-state" role="alert">
+      <h2>We couldn't load your saved recipes.</h2>
+      <p>Please try again.</p>
+      <button type="button" class="btn btn-secondary-app" (click)="loadFavorites()">Try again</button>
+    </div>
+  } @else if (favorites.length === 0) {
     <app-empty-state
       title="No saved recipes yet"
       message="Explore recipes and save dishes you want to cook later."
       actionLabel="Explore recipes"
       actionLink="/recipes">
     </app-empty-state>
-  }
-
-  @if (!isLoading && !error && favorites.length) {
-    <div class="saved-list">
+  } @else {
+    <p class="saved-count" aria-live="polite">{{ favorites.length }} saved {{ favorites.length === 1 ? 'recipe' : 'recipes' }}</p>
+    <div class="saved-grid">
       @for (favorite of favorites; track trackFavorite($index, favorite)) {
-        <a class="saved-row" [routerLink]="['/recipes', favorite.recipeId]">
-          <span>{{ favorite.recipeTitle }}</span>
-          <small>{{ favorite.createdAt | date:'mediumDate' }}</small>
-        </a>
+        <article class="saved-card">
+          <a class="saved-image-link" [routerLink]="['/recipes', favorite.recipeId]" [attr.aria-label]="'View ' + favorite.recipeTitle">
+            <img [src]="imageUrl(favorite)" (error)="onImageError($event)" alt="" loading="lazy">
+          </a>
+          <div class="saved-card-body">
+            <h2><a [routerLink]="['/recipes', favorite.recipeId]">{{ favorite.recipeTitle }}</a></h2>
+            <p class="saved-date">Saved {{ favorite.createdAt | date:'mediumDate' }}</p>
+            @if (removalErrors.has(favorite.recipeId)) {
+              <p class="removal-error" role="alert">Couldn't remove this recipe. Please try again.</p>
+            }
+            <div class="saved-actions">
+              <button type="button" class="saved-action saved-remove" [disabled]="removing.has(favorite.recipeId)" [attr.aria-label]="removing.has(favorite.recipeId) ? 'Removing from saved' : 'Remove from saved'" title="Remove from saved" (click)="removeFavorite(favorite)">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </button>
+              <a class="saved-action saved-view" [routerLink]="['/recipes', favorite.recipeId]" aria-label="View recipe" title="View recipe">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
       }
     </div>
   }

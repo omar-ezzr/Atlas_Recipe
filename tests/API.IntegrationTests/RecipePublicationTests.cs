@@ -4,6 +4,7 @@ using Core.Domain.Constants;
 using Core.Domain.Enums;
 using Core.Application.Common;
 using Core.Application.DTO.Social;
+using Core.Application.DTO.Admin;
 using Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,75 @@ namespace API.IntegrationTests;
 
 public sealed class RecipePublicationTests(RecipeApiFactory factory) : IClassFixture<RecipeApiFactory>
 {
+    [Fact]
+    public async Task Admin_moderation_list_has_an_unambiguous_route()
+    {
+        using var admin = factory.CreateClientForRole(AppRoles.Admin);
+        var input = factory.CreateRecipeRequest();
+        var draft = await admin.PostAsJsonAsync("/api/admin/recipes/drafts", input);
+        Assert.Equal(HttpStatusCode.Created, draft.StatusCode);
+        var response = await admin.GetAsync($"/api/admin/recipes?search={Uri.EscapeDataString(input.Title)}&page=1&pageSize=1");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var list = await response.Content.ReadFromJsonAsync<PagedResult<AdminRecipeListItemDto>>();
+        Assert.Equal(input.Title, Assert.Single(list!.Items).Title);
+    }
+
+    [Fact]
+    public async Task Publication_list_filters_status_and_paginates()
+    {
+        using var admin = factory.CreateClientForRole(AppRoles.Admin);
+        var firstResponse = await admin.PostAsJsonAsync("/api/admin/recipes/drafts", factory.CreateRecipeRequest());
+        var secondResponse = await admin.PostAsJsonAsync("/api/admin/recipes/drafts", factory.CreateRecipeRequest());
+        Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, secondResponse.StatusCode);
+        var first = (await firstResponse.Content.ReadFromJsonAsync<RecipieDto>())!;
+        var second = (await secondResponse.Content.ReadFromJsonAsync<RecipieDto>())!;
+        var publishedId = await factory.CreateRecipeAsync(factory.AdminId);
+
+        var drafts = await admin.GetFromJsonAsync<PagedResult<RecipieDto>>("/api/admin/recipes/publication?status=Draft&page=1&pageSize=100");
+        Assert.Contains(drafts!.Items, item => item.Id == first.Id);
+        Assert.Contains(drafts.Items, item => item.Id == second.Id);
+        Assert.All(drafts.Items, item => Assert.Equal(RecipeStatus.Draft, item.Status));
+        Assert.DoesNotContain(drafts.Items, item => item.Id == publishedId);
+
+        var published = await admin.GetFromJsonAsync<PagedResult<RecipieDto>>("/api/admin/recipes/publication?status=Published&page=1&pageSize=100");
+        Assert.Contains(published!.Items, item => item.Id == publishedId);
+        Assert.All(published.Items, item => Assert.Equal(RecipeStatus.Published, item.Status));
+        Assert.DoesNotContain(published.Items, item => item.Id == first.Id);
+
+        var page1 = await admin.GetFromJsonAsync<PagedResult<RecipieDto>>("/api/admin/recipes/publication?status=Draft&page=1&pageSize=1");
+        var page2 = await admin.GetFromJsonAsync<PagedResult<RecipieDto>>("/api/admin/recipes/publication?status=Draft&page=2&pageSize=1");
+        Assert.Equal(1, page1!.Page);
+        Assert.Equal(2, page2!.Page);
+        Assert.Equal(1, page1.PageSize);
+        Assert.True(page1.Total >= 2);
+        Assert.Equal(page1.Total, page2.Total);
+        Assert.Equal(page1.Total, page1.TotalPages);
+        Assert.NotEqual(Assert.Single(page1.Items).Id, Assert.Single(page2.Items).Id);
+    }
+
+    [Theory]
+    [InlineData("/api/admin/recipes")]
+    [InlineData("/api/admin/recipes/publication?status=Draft")]
+    public async Task Admin_lists_require_admin(string url)
+    {
+        using var anonymous = factory.CreateClient();
+        using var user = factory.CreateClientForRole(AppRoles.User);
+        using var op = factory.CreateClientForRole(AppRoles.Operator);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.GetAsync(url)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("Unknown")]
+    [InlineData("99")]
+    public async Task Publication_list_rejects_invalid_status(string status)
+    {
+        using var admin = factory.CreateClientForRole(AppRoles.Admin);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync($"/api/admin/recipes/publication?status={status}")).StatusCode);
+    }
+
     [Fact]
     public void Migration_preserves_existing_recipes_and_defaults_new_rows_to_draft()
     {

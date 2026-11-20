@@ -6,10 +6,11 @@ import { RecipeService } from '../../services/recipe.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card.component';
 import { RecipeCardSkeletonComponent } from '../../shared/components/recipe-card-skeleton/recipe-card-skeleton.component';
+import { AdminNavComponent } from '../admin/admin-nav.component';
 
 @Component({
     selector: 'app-my-recipes',
-    imports: [RouterModule, EmptyStateComponent, RecipeCardComponent, RecipeCardSkeletonComponent],
+    imports: [RouterModule, EmptyStateComponent, RecipeCardComponent, RecipeCardSkeletonComponent, AdminNavComponent],
     templateUrl: './my-recipes.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './my-recipes.component.css'

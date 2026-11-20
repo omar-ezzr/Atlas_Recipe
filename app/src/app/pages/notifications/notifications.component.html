@@ -1,33 +1,39 @@
-<section class="page-shell notifications-page">
-  <header class="notifications-header">
-    <div>
-      <p class="ui-label">Notifications</p>
-      <h1 class="display-title">Social activity</h1>
-    </div>
-    <button type="button" class="btn btn-secondary-app" (click)="markAllRead()" [disabled]="!notifications.length">Mark all as read</button>
+<section class="notification-panel" aria-label="Notifications">
+  <header class="notification-header">
+    <h2>Notifications</h2>
+    <button type="button" class="mark-all" (click)="markAllRead()" [disabled]="!unreadCount || isLoading || markingAll || pending.size > 0">{{ markingAll ? 'Marking…' : 'Mark all as read' }}</button>
   </header>
-
-  @if (!isLoading && notifications.length === 0) {
-    <app-empty-state
-      title="No notifications"
-      message="Like and comment activity will appear here.">
-    </app-empty-state>
-  }
-
-  @if (notifications.length) {
-    <div class="notification-list">
-      @for (notification of notifications; track trackNotification($index, notification)) {
-        <article class="notification-row" [class.unread]="!notification.isRead">
-          <a [routerLink]="link(notification)" (click)="markRead(notification)">
-            <span class="actor-avatar">{{ notification.actor.displayName.charAt(0) }}</span>
-            <span>
-              <strong>{{ message(notification) }}</strong>
-              <small>{{ notification.createdAt | date:'medium' }}</small>
-            </span>
-          </a>
-          <button type="button" class="btn btn-text-app btn-sm" (click)="delete(notification)">Delete</button>
-        </article>
+  <div class="notification-content">
+    @if (error) {
+      <div class="notification-error" role="alert">{{ error }} <button type="button" (click)="retry()" [disabled]="isLoading">Try again</button></div>
+    }
+    @if (isLoading && page === 0) {
+      <p class="notification-status" role="status">Loading notifications…</p>
+    } @else if (!notifications.length && !isLoading && !error) {
+      <div class="notification-empty">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 8h16c0-1-2-1-2-8ZM10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <strong>You're all caught up</strong>
+        <p>No new notifications right now.</p>
+      </div>
+    } @else {
+      <div class="notification-list">
+        @for (notification of notifications; track notification.id) {
+          <article class="notification-row" [class.unread]="!notification.isRead">
+            <a [routerLink]="link(notification)" (click)="select(notification)">
+              <span class="actor-avatar" aria-hidden="true">{{ notification.actor.displayName.charAt(0).toUpperCase() }}</span>
+              <span class="notification-copy"><span>{{ message(notification) }}</span><small>{{ notification.createdAt | date:'medium' }}</small></span>
+              @if (!notification.isRead) { <span class="unread-dot" aria-label="Unread"></span> }
+            </a>
+            <button type="button" class="notification-delete" aria-label="Delete notification" title="Delete notification" [disabled]="isLoading || markingAll || pending.has(notification.id)" (click)="delete(notification)">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </article>
+        }
+      </div>
+      @if (isLoading) { <p class="notification-status" role="status">Loading notifications…</p> }
+      @if (page < totalPages && !isLoading) {
+        <button type="button" class="load-more" [disabled]="pending.size > 0 || markingAll" (click)="loadMore()">Load more</button>
       }
-    </div>
-  }
+    }
+  </div>
 </section>

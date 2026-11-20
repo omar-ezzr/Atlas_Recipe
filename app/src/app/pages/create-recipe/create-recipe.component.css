@@ -4,6 +4,12 @@
   gap: var(--space-6);
 }
 
+.publish-page {
+  gap: var(--space-5);
+}
+
+.publish-page > app-admin-nav { min-width: 0; }
+
 .publish-header {
   display: grid;
   gap: var(--space-3);
@@ -14,6 +20,9 @@
   margin: 0;
   color: var(--color-ink-soft);
 }
+
+.publish-header :is(.ui-label, .page-title) { margin: 0; }
+.publish-header a { justify-self: start; }
 
 .publish-layout {
   display: grid;

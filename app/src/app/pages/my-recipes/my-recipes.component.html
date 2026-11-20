@@ -1,11 +1,12 @@
 <section class="page-shell library-page">
+  <app-admin-nav></app-admin-nav>
   <header class="library-header">
     <div>
       <p class="ui-label">Admin recipes</p>
       <h1 class="page-title">My recipes</h1>
-      <p class="body-copy">Published recipes attributed to your account.</p>
+      <p class="body-copy">Manage recipes published under your administrator account.</p>
     </div>
-    <a class="btn btn-primary-app" routerLink="/create-recipe">Create Recipe</a>
+    <a class="btn btn-primary-app" routerLink="/admin/create-recipe">Create Recipe</a>
   </header>
 
   @if (!isLoading && !error) {
@@ -31,8 +32,8 @@
     <app-empty-state
       title="Admin recipes is still quiet."
       message="Create a recipe or review a draft in publishing."
-      actionText="Create Recipe"
-      actionLink="/create-recipe">
+      actionLabel="Create Recipe"
+      actionLink="/admin/create-recipe">
     </app-empty-state>
   }
 

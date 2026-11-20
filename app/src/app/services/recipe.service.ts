@@ -1,8 +1,9 @@
 import { Injectable } from "@angular/core";
-import { HttpClient, HttpParams } from "@angular/common/http";
+import { HttpClient, HttpContext, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { CreateRecipe, Difficulty, Recipe, RecipeMedia } from "../models/recipe.model";
 import { API_BASE_URL } from '../app-api.config';
+import { HANDLE_ERROR_LOCALLY } from '../interceptors/error.interceptor';
 
 export interface RecipeQuery {
   search?: string;
@@ -63,9 +64,15 @@ return this.http.delete(
 );
     }
     saveDraft(recipe: CreateRecipe): Observable<Recipe> { return this.http.post<Recipe>(`${API_BASE_URL}/admin/recipes/drafts`, recipe); }
-    getAdminRecipes(status: 'Draft' | 'Published', page = 1): Observable<PagedRecipes> { return this.http.get<PagedRecipes>(`${API_BASE_URL}/admin/recipes`, { params: { status, page } }); }
-    publish(id: string): Observable<void> { return this.http.post<void>(`${API_BASE_URL}/admin/recipes/${id}/publish`, {}); }
-    unpublish(id: string): Observable<void> { return this.http.post<void>(`${API_BASE_URL}/admin/recipes/${id}/unpublish`, {}); }
+    getAdminRecipes(status: 'Draft' | 'Published', page = 1, pageSize?: number): Observable<PagedRecipes> {
+      let params = new HttpParams().set('status', status).set('page', page);
+      if (pageSize !== undefined) params = params.set('pageSize', pageSize);
+      return this.http.get<PagedRecipes>(`${API_BASE_URL}/admin/recipes/publication`, {
+        params, context: new HttpContext().set(HANDLE_ERROR_LOCALLY, true)
+      });
+    }
+    publish(id: string, handleErrorLocally = false): Observable<void> { return this.http.post<void>(`${API_BASE_URL}/admin/recipes/${id}/publish`, {}, { context: new HttpContext().set(HANDLE_ERROR_LOCALLY, handleErrorLocally) }); }
+    unpublish(id: string, handleErrorLocally = false): Observable<void> { return this.http.post<void>(`${API_BASE_URL}/admin/recipes/${id}/unpublish`, {}, { context: new HttpContext().set(HANDLE_ERROR_LOCALLY, handleErrorLocally) }); }
     getMine(query: RecipeQuery): Observable<PagedRecipes> {
       let params = this.buildParams(query);
 

@@ -25,7 +25,7 @@ export class AuthRequiredService {
   selector: 'app-auth-required-dialog',
   imports: [RouterLink],
   template: `<dialog #dialog aria-labelledby="auth-dialog-title" (close)="service.restoreFocus()">
-    <h2 id="auth-dialog-title">Join Recepie</h2>
+    <h2 id="auth-dialog-title">Join ATLAS CUISINE</h2>
     <p>Sign in to {{ service.action() }} and join the cooking community.</p>
     <div class="actions">
       <a class="btn btn-primary-app" routerLink="/login" [queryParams]="{ returnUrl: service.returnUrl(), action: service.action() }" (click)="service.close()">Log in</a>

@@ -47,7 +47,8 @@ export class PublicationComponent implements OnInit {
         this.loading = false;
       },
       error: err => {
-        this.error = err.error?.message || 'Unable to load recipes. Please try again.';
+        this.error = err.status >= 500 || err.status === 0 ? 'Unable to load recipes. Please try again.' : (err.error?.message || 'Unable to load recipes. Please try again.');
+        this.success = '';
         this.loading = false;
       }
     });
@@ -64,14 +65,14 @@ export class PublicationComponent implements OnInit {
     this.error = '';
     this.success = '';
     this.confirmingId = null;
-    const request = publishing ? this.service.publish(recipe.id) : this.service.unpublish(recipe.id);
+    const request = publishing ? this.service.publish(recipe.id, true) : this.service.unpublish(recipe.id, true);
     request.subscribe({
       next: () => {
         this.success = publishing ? `${recipe.title} was published.` : `${recipe.title} was moved to drafts.`;
         this.load();
       },
       error: err => {
-        this.error = err.error?.message || 'Unable to update publication status.';
+        this.error = err.status >= 500 || err.status === 0 ? 'Unable to update publication status.' : (err.error?.message || 'Unable to update publication status.');
         this.loading = false;
       }
     });

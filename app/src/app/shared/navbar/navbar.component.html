@@ -3,11 +3,23 @@
     <a class="brand-link" routerLink="/recipes" (click)="closeMenu()">
       <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20c2-6 5-10 13-14M9 14C4 14 4 9 5 7c4 0 7 2 7 5m-1-1c0-5 4-8 8-8 1 5-1 9-6 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="brand-copy">
-        <span class="brand-word">RECIPIE</span>
+        <span class="brand-word">ATLAS CUISINE</span>
         <span class="brand-subtitle">Explore cuisines, discover recipes</span>
       </span>
     </a>
 
+    <div class="nav-utility">
+    @if (isLoggedIn()) {
+      <div class="notification-wrap" #notificationWrap>
+        <button type="button" class="notification-bell" [attr.aria-label]="unreadCount ? 'Notifications, ' + unreadCount + ' unread' : 'Notifications'" aria-controls="notification-inbox" [attr.aria-expanded]="notificationsOpen" (click)="toggleNotifications()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 8h16c0-1-2-1-2-8ZM10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          @if (unreadCount > 0) { <span class="notification-badge" aria-hidden="true">{{ unreadCount }}</span> }
+        </button>
+        <div id="notification-inbox" class="notification-dropdown" [hidden]="!notificationsOpen">
+          <app-notifications [unreadCount]="unreadCount" (close)="notificationsOpen = false" (changed)="loadUnreadCount()"></app-notifications>
+        </div>
+      </div>
+    }
     <button
       type="button"
       class="menu-button"
@@ -19,6 +31,7 @@
       <span></span>
       <span></span>
     </button>
+    </div>
 
     <div id="primary-navigation" class="nav-panel" [class.is-open]="isMenuOpen">
       <div class="nav-links">
@@ -48,19 +61,6 @@
             routerLinkActive="active"
             (click)="closeMenu()">
             Saved
-          </a>
-        }
-
-        @if (isLoggedIn()) {
-          <a
-            class="nav-link"
-            routerLink="/notifications"
-            routerLinkActive="active"
-            (click)="closeMenu()">
-            Notifications
-            @if (unreadCount > 0) {
-              <span class="notification-badge">{{ unreadCount }}</span>
-            }
           </a>
         }
 

@@ -25,12 +25,24 @@ describe('adminGuard', () => {
     });
   });
 
-  for (const path of ['create-recipe', 'my-recipes', 'admin/ai/recipes', 'admin/publication']) {
+  for (const path of ['admin/create-recipe', 'admin/my-recipes', 'admin/ai/recipes', 'admin/publication']) {
     it(`protects the ${path} route with authentication and admin guards`, () => {
       const route = routes.find(candidate => candidate.path === path);
       expect(route?.canActivate).toEqual([authGuard, adminGuard]);
     });
   }
+
+  it('redirects the old create URL to the guarded admin route', () => {
+    const route = routes.find(candidate => candidate.path === 'create-recipe');
+    expect(route?.redirectTo).toBe('admin/create-recipe');
+    expect(route?.pathMatch).toBe('full');
+  });
+
+  it('redirects the old My Recipes URL to the guarded admin route', () => {
+    const route = routes.find(candidate => candidate.path === 'my-recipes');
+    expect(route?.redirectTo).toBe('admin/my-recipes');
+    expect(route?.pathMatch).toBe('full');
+  });
 
   it('allows valid admins', () => {
     auth.getAccessToken.and.returnValue('token');

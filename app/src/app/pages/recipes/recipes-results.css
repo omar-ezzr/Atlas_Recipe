@@ -53,3 +53,4 @@
 @media (min-width:1040px){.recipes-layout{grid-template-columns:280px minmax(0,1fr)}}
 .difficulty-fieldset{min-width:0;margin:0;padding:0;border:0}
 @media (min-width:600px){.recipe-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.recipe-grid.recipe-list{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1360px){.recipe-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

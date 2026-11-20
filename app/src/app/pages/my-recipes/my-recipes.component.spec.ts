@@ -39,7 +39,7 @@ describe('MyRecipesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [MyRecipesComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'admin/my-recipes', component: MyRecipesComponent }]),
         { provide: RecipeService, useValue: recipeService },
       ]
     }).compileComponents();
@@ -55,6 +55,37 @@ describe('MyRecipesComponent', () => {
   it('loads current user recipes', () => {
     expect(recipeService.getMine).toHaveBeenCalledWith({ page: 1, pageSize: 10 });
     expect(component.recipes.length).toBe(1);
+  });
+
+  it('shows the active admin navigation and create link', async () => {
+    await router.navigateByUrl('/admin/my-recipes');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('app-admin-nav a[routerLink="/admin/my-recipes"]')?.classList.contains('active')).toBeTrue();
+    expect(element.querySelector('.library-header a')?.getAttribute('href')).toBe('/admin/create-recipe');
+  });
+
+  it('links the empty state to create recipe', () => {
+    component.recipes = [];
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-empty-state a')?.getAttribute('href')).toBe('/admin/create-recipe');
+  });
+
+  it('requests the selected page rather than loading the whole collection', () => {
+    component.totalPages = 2;
+    component.goToPage(2);
+    expect(recipeService.getMine).toHaveBeenCalledWith({ page: 2, pageSize: 10 });
+  });
+
+  it('removes a recipe after the delete request succeeds', () => {
+    spyOn(window, 'confirm').and.returnValue(true);
+    recipeService.delete.and.returnValue(of({}));
+    component.deleteRecipe(component.recipes[0]);
+    expect(recipeService.delete).toHaveBeenCalledWith('recipe-1');
+    expect(component.recipes.length).toBe(0);
+    expect(component.totalItems).toBe(0);
   });
 
   it('navigates edit to recipe details edit mode', () => {

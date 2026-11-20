@@ -1,8 +1,8 @@
-import { HttpErrorResponse, HttpHandler, HttpRequest } from '@angular/common/http';
+import { HttpContext, HttpErrorResponse, HttpHandler, HttpRequest } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ToastrService } from '@openng/ngx-toastr';
 import { of, throwError } from 'rxjs';
-import { ErrorInterceptor } from './error.interceptor';
+import { ErrorInterceptor, HANDLE_ERROR_LOCALLY } from './error.interceptor';
 import { AuthService } from '../services/auth.service';
 
 describe('ErrorInterceptor', () => {
@@ -32,6 +32,32 @@ describe('ErrorInterceptor', () => {
       expect(retry.headers.get('Authorization')).toBe('Bearer new-access');
       done();
     });
+  });
+
+  it('does not duplicate locally handled server errors', (done) => {
+    const interceptor = new ErrorInterceptor(auth, router, toastr);
+    const next = jasmine.createSpyObj<HttpHandler>('HttpHandler', ['handle']);
+    next.handle.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+    const request = new HttpRequest('GET', '/api/admin/recipes/publication', {
+      context: new HttpContext().set(HANDLE_ERROR_LOCALLY, true)
+    });
+    interceptor.intercept(request, next).subscribe({ error: () => {
+      expect(toastr.error).not.toHaveBeenCalled();
+      done();
+    }});
+  });
+
+  it('does not duplicate locally handled permission errors', (done) => {
+    const interceptor = new ErrorInterceptor(auth, router, toastr);
+    const next = jasmine.createSpyObj<HttpHandler>('HttpHandler', ['handle']);
+    next.handle.and.returnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
+    const request = new HttpRequest('DELETE', '/api/comments/comment-1', {
+      context: new HttpContext().set(HANDLE_ERROR_LOCALLY, true)
+    });
+    interceptor.intercept(request, next).subscribe({ error: () => {
+      expect(toastr.error).not.toHaveBeenCalled();
+      done();
+    }});
   });
 
   it('does not recursively refresh the refresh endpoint', (done) => {

@@ -13,7 +13,7 @@ describe('PublicationComponent', () => {
     const fixture = TestBed.createComponent(PublicationComponent); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Soup');
     fixture.componentInstance.change(fixture.componentInstance.recipes[0]);
-    expect(service.publish).toHaveBeenCalledWith('1');
+    expect(service.publish).toHaveBeenCalledWith('1', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Soup was published.');
     service.publish.and.returnValue(throwError(() => ({ error: { message: 'Duplicate recipe' } })));
@@ -34,7 +34,7 @@ describe('PublicationComponent', () => {
     expect(service.unpublish).not.toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('no longer appear to readers');
     component.change(item); fixture.detectChanges();
-    expect(service.unpublish).toHaveBeenCalledWith('2');
+    expect(service.unpublish).toHaveBeenCalledWith('2', true);
     expect(fixture.nativeElement.textContent).toContain('Tagine was moved to drafts.');
     expect(fixture.nativeElement.querySelector('[aria-label="Recipe pagination"]')).not.toBeNull();
   });
@@ -46,6 +46,26 @@ describe('PublicationComponent', () => {
     const fixture = TestBed.createComponent(PublicationComponent); fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No drafts yet');
     expect(fixture.nativeElement.querySelector('a[routerLink="/admin/ai/recipes"]')).not.toBeNull();
+  });
+
+  it('hides stale results on failure and retries the selected status', () => {
+    const service = jasmine.createSpyObj<RecipeService>('RecipeService', ['getAdminRecipes']);
+    service.getAdminRecipes.and.returnValues(
+      of({ items: [{ id: '1', title: 'Old draft' } as any], page: 1, pageSize: 10, total: 1, totalPages: 1 }),
+      throwError(() => ({ status: 500, error: { message: 'technical details' } })),
+      of({ items: [], page: 1, pageSize: 10, total: 0, totalPages: 0 })
+    );
+    TestBed.configureTestingModule({ imports: [PublicationComponent], providers: [provideRouter([]), { provide: RecipeService, useValue: service }] });
+    const fixture = TestBed.createComponent(PublicationComponent); fixture.detectChanges();
+    fixture.componentInstance.status = 'Published';
+    fixture.componentInstance.filterChanged(); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Unable to load recipes');
+    expect(fixture.nativeElement.textContent).not.toContain('Old draft');
+    expect(fixture.nativeElement.textContent).not.toContain('technical details');
+    expect(fixture.nativeElement.textContent).not.toContain('No published recipes');
+    (fixture.nativeElement.querySelector('.notice-error button') as HTMLButtonElement).click(); fixture.detectChanges();
+    expect(service.getAdminRecipes).toHaveBeenCalledWith('Published', 1);
+    expect(fixture.nativeElement.textContent).toContain('No published recipes');
   });
 
 });

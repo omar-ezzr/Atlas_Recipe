@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { CreateRecipe, DifficultyLevel } from '../models/recipe.model';
 import { RecipeService } from './recipe.service';
+import { HANDLE_ERROR_LOCALLY } from '../interceptors/error.interceptor';
 
 describe('RecipeService', () => {
   let service: RecipeService;
@@ -42,6 +43,25 @@ describe('RecipeService', () => {
     const req = http.expectOne('/api/recipes/me?page=2&pageSize=5');
     expect(req.request.method).toBe('GET');
     req.flush({ items: [], total: 0, page: 2, pageSize: 5, totalPages: 0 });
+  });
+
+  it('requests the publication list with status and pagination', () => {
+    service.getAdminRecipes('Published', 2, 5).subscribe();
+    const req = http.expectOne('/api/admin/recipes/publication?status=Published&page=2&pageSize=5');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(HANDLE_ERROR_LOCALLY)).toBeTrue();
+    req.flush({ items: [], total: 0, page: 2, pageSize: 5, totalPages: 0 });
+  });
+
+  it('suppresses global server errors only when publication actions handle them locally', () => {
+    service.publish('recipe-1', true).subscribe();
+    const publish = http.expectOne('/api/admin/recipes/recipe-1/publish');
+    expect(publish.request.context.get(HANDLE_ERROR_LOCALLY)).toBeTrue();
+    publish.flush(null);
+    service.unpublish('recipe-1').subscribe();
+    const unpublish = http.expectOne('/api/admin/recipes/recipe-1/unpublish');
+    expect(unpublish.request.context.get(HANDLE_ERROR_LOCALLY)).toBeFalse();
+    unpublish.flush(null);
   });
 
   it('sends cultural filter query parameters', () => {
