@@ -184,19 +184,55 @@ describe('RecipesComponent', () => {
     component.scrollCuisines(rail, 1);
     expect(scroll.calls.count()).toBe(1);
     expect(scroll.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ left: 150 }));
+    component.scrollCuisines(rail, -1);
+    expect(scroll.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ left: -150 }));
     expect(component.selectedCuisine).toBe('');
   });
 
-  it('rotates every three seconds in order without changing filters or requesting recipes', fakeAsync(() => {
+  it('measures loaded cuisines and updates arrow buttons on scroll and resize', fakeAsync(() => {
+    const service = TestBed.inject(CuisineService);
+    const cuisine = { id: 'fr', name: 'French', slug: 'french', countryCode: 'FR', isActive: true };
+    spyOn(service, 'getAll').and.returnValue(of([cuisine, { ...cuisine, id: 'in' }]));
+    component.loadCuisines();
+    fixture.detectChanges();
+    const rail = fixture.nativeElement.querySelector('.culture-rail') as HTMLElement;
+    let width = 200;
+    let position = 0;
+    Object.defineProperties(rail, {
+      clientWidth: { get: () => width },
+      scrollWidth: { get: () => 400 },
+      scrollLeft: { get: () => position }
+    });
+    const scroll = spyOn(rail, 'scrollBy');
+    tick();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.culture-arrow-left')).toBeNull();
+    (fixture.nativeElement.querySelector('.culture-arrow-right') as HTMLButtonElement).click();
+    expect(scroll.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ left: 150 }));
+    position = 200;
+    rail.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.culture-arrow-right')).toBeNull();
+    (fixture.nativeElement.querySelector('.culture-arrow-left') as HTMLButtonElement).click();
+    expect(scroll.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ left: -150 }));
+    position = 0;
+    width = 400;
+    window.dispatchEvent(new Event('resize'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.culture-arrow').length).toBe(0);
+    fixture.destroy();
+  }));
+
+  it('rotates every six seconds in order without changing filters or requesting recipes', fakeAsync(() => {
     restartHero();
     component.selectedCuisine = 'cuisine-1';
     const recipeRequests = recipeService.getPaged.calls.count();
     expect(component.heroSlide.cuisine).toBe('Italian');
     const order = ['Japanese', 'Lebanese', 'Mexican', 'Moroccan', 'Turkish', 'French', 'Indian', 'International', 'Italian'];
-    tick(2999);
+    tick(5999);
     expect(component.heroSlide.cuisine).toBe('Italian');
     for (const cuisine of order) {
-      tick(cuisine === 'Japanese' ? 1 : 3000);
+      tick(cuisine === 'Japanese' ? 1 : 6000);
       expect(component.heroSlide.cuisine).toBe(cuisine);
     }
     expect(component.selectedCuisine).toBe('cuisine-1');
@@ -217,11 +253,11 @@ describe('RecipesComponent', () => {
       expect(hero.querySelector('.hero-flag')?.getAttribute('src')).toBe('/assets/flag-' + flag + '.svg');
     };
     assertSlide('Italian', 'Recipes carry places with them.', 'hero-italian.jpg', 'A Taste of Italy', 'it');
-    tick(3000);
+    tick(6000);
     assertSlide('Japanese', 'Discover the harmony of Japanese cuisine.', 'hero-japanese.jpg', 'A Taste of Japan', 'jp');
-    tick(3000);
+    tick(6000);
     assertSlide('Lebanese', 'Discover the warmth of Lebanese cuisine.', 'hero-lebanese.jpg', 'A Taste of Lebanon', 'lb');
-    tick(3000);
+    tick(6000);
     assertSlide('Mexican', 'Discover the bold flavors of Mexico.', 'hero-mexican.jpg', 'A Taste of Mexico', 'mx');
     expect(hero.querySelector('.hero-pagination, .hero-arrow, .hero-dot')).toBeNull();
     fixture.destroy();
@@ -234,12 +270,13 @@ describe('RecipesComponent', () => {
     const hero = fixture.nativeElement.querySelector('.recipes-hero') as HTMLElement;
     const input = hero.querySelector('input') as HTMLInputElement;
     hero.dispatchEvent(new Event('mouseenter'));
-    input.dispatchEvent(new Event('focus'));
+    input.focus();
     input.value = 'tomato';
     input.dispatchEvent(new Event('input'));
-    tick(3000);
+    tick(6000);
     expect(component.heroSlide.cuisine).toBe('Japanese');
     expect(component.searchTerm).toBe('tomato');
+    expect(document.activeElement).toBe(input);
     expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: jasmine.objectContaining({ search: 'tomato' }) }));
     fixture.destroy();
   }));
@@ -249,9 +286,9 @@ describe('RecipesComponent', () => {
     const slides = component.heroSlides as unknown as { image: string }[];
     const image = slides[4].image;
     slides[4].image = '/assets/missing-image.jpg';
-    tick(3000);
+    tick(6000);
     expect(component.heroSlide.cuisine).toBe('Japanese');
-    tick(3000);
+    tick(6000);
     expect(component.heroSlide.cuisine).toBe('Lebanese');
     slides[4].image = image;
     fixture.destroy();
@@ -259,16 +296,52 @@ describe('RecipesComponent', () => {
     expect(component.heroSlide.cuisine).toBe('Lebanese');
   }));
 
-  it('continues rotating when reduced motion is requested', fakeAsync(() => {
+  it('pauses rotation when reduced motion is requested', fakeAsync(() => {
     fixture.destroy();
     const media = { matches: true, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
     spyOn(window, 'matchMedia').and.returnValue(media);
     fixture = TestBed.createComponent(RecipesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    tick(12000);
+    expect(component.heroSlide.cuisine).toBe('Italian');
+    fixture.destroy();
+  }));
+
+  it('keeps a single timer when restarted', fakeAsync(() => {
+    restartHero();
+    const slideshow = component as unknown as { startHeroSlideshow(): void };
+    tick(3000);
+    slideshow.startHeroSlideshow();
+    tick(3000);
+    expect(component.heroSlide.cuisine).toBe('Italian');
     tick(3000);
     expect(component.heroSlide.cuisine).toBe('Japanese');
     fixture.destroy();
+  }));
+
+  it('pauses and resumes when the motion preference changes', fakeAsync(() => {
+    fixture.destroy();
+    let onChange: () => void = () => {};
+    const media = {
+      matches: false,
+      addEventListener: (_type: string, listener: () => void) => { onChange = listener; },
+      removeEventListener: jasmine.createSpy('removeEventListener')
+    };
+    spyOn(window, 'matchMedia').and.returnValue(media as unknown as MediaQueryList);
+    fixture = TestBed.createComponent(RecipesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    media.matches = true;
+    onChange();
+    tick(12000);
+    expect(component.heroSlide.cuisine).toBe('Italian');
+    media.matches = false;
+    onChange();
+    tick(6000);
+    expect(component.heroSlide.cuisine).toBe('Japanese');
+    fixture.destroy();
+    expect(media.removeEventListener).toHaveBeenCalled();
   }));
 
   it('sends difficulty filter as a string', () => {

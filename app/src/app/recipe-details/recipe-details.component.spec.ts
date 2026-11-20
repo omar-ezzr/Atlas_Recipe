@@ -117,7 +117,84 @@ describe('RecipeDetailsComponent', () => {
     auth.canManageRecipes.and.returnValue(true);
     fixture.detectChanges();
     expect(component.canManageRecipe()).toBeTrue();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.actions-trigger')!.click();
+    fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Edit');
+  });
+
+  it('renders compact like and save controls with state and accessible names', () => {
+    createComponent();
+    const root = fixture.nativeElement as HTMLElement;
+    const like = root.querySelector<HTMLButtonElement>('.like-action')!;
+    const save = root.querySelector<HTMLButtonElement>('.save-action')!;
+    expect(like.textContent!.trim()).toBe('♥ 2');
+    expect(like.getAttribute('aria-pressed')).toBe('true');
+    expect(save.textContent!.trim()).toBe('');
+    expect(save.querySelector('svg')!.getAttribute('fill')).toBe('none');
+    component.isLiked = false;
+    component.isFavorite = true;
+    fixture.detectChanges();
+    expect(like.textContent!.trim()).toBe('♡ 2');
+    expect(like.getAttribute('aria-label')).toBe('Like recipe');
+    expect(save.getAttribute('aria-label')).toBe('Remove saved recipe');
+    expect(save.getAttribute('aria-pressed')).toBe('true');
+    expect(save.querySelector('svg')!.getAttribute('fill')).toBe('currentColor');
+  });
+
+  it('opens and closes the actions disclosure on toggle, Escape and outside click', () => {
+    createComponent();
+    const root = fixture.nativeElement as HTMLElement;
+    const trigger = root.querySelector<HTMLButtonElement>('.actions-trigger')!;
+    const menu = root.querySelector<HTMLElement>('.actions-menu')!;
+    trigger.click(); fixture.detectChanges();
+    expect(menu.hidden).toBeFalse();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    trigger.click(); fixture.detectChanges();
+    expect(menu.hidden).toBeTrue();
+    trigger.click(); fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(menu.hidden).toBeTrue();
+    expect(document.activeElement).toBe(trigger);
+    trigger.click(); fixture.detectChanges();
+    document.body.click(); fixture.detectChanges();
+    expect(menu.hidden).toBeTrue();
+  });
+
+  it('always exposes Share and limits management actions to authorized users', () => {
+    auth.hasStoredSession.and.returnValue(false);
+    auth.canManageRecipes.and.returnValue(false);
+    createComponent();
+    const root = fixture.nativeElement as HTMLElement;
+    const trigger = root.querySelector<HTMLButtonElement>('.actions-trigger')!;
+    trigger.click(); fixture.detectChanges();
+    expect(root.querySelectorAll('.actions-menu button').length).toBe(1);
+    expect(root.querySelector('.actions-menu')!.textContent).toContain('Share');
+    auth.hasStoredSession.and.returnValue(true);
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.actions-menu button').length).toBe(1);
+    auth.canManageRecipes.and.returnValue(true);
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.actions-menu button').length).toBe(3);
+  });
+
+  it('closes the disclosure and invokes each existing action', () => {
+    createComponent();
+    const root = fixture.nativeElement as HTMLElement;
+    const trigger = root.querySelector<HTMLButtonElement>('.actions-trigger')!;
+    const share = spyOn(component, 'share').and.resolveTo();
+    const edit = spyOn(component, 'editRecipe');
+    const confirmDelete = spyOn(window, 'confirm').and.returnValue(false);
+    for (let index = 0; index < 3; index++) {
+      trigger.click(); fixture.detectChanges();
+      root.querySelectorAll<HTMLButtonElement>('.actions-menu button')[index].click();
+      fixture.detectChanges();
+      expect(component.actionsOpen).toBeFalse();
+    }
+    expect(share).toHaveBeenCalled();
+    expect(edit).toHaveBeenCalled();
+    expect(confirmDelete).toHaveBeenCalledWith('Delete Soup?');
+    expect(recipeService.delete).not.toHaveBeenCalled();
   });
 
   it('loads the recipe and reviews', () => {
@@ -186,6 +263,67 @@ describe('RecipeDetailsComponent', () => {
 
     expect(component.reviewError).toBe('Rating must be between 1 and 5.');
     expect(reviewService.create).not.toHaveBeenCalled();
+  });
+
+  it('renders five labeled native radios with the existing default and no rating dropdown', async () => {
+    createComponent();
+    await fixture.whenStable(); fixture.detectChanges();
+    const form = fixture.nativeElement.querySelector('.review-form') as HTMLFormElement;
+    const radios = Array.from(form.querySelectorAll<HTMLInputElement>('input[type=radio][name=rating]'));
+    expect(radios.length).toBe(5);
+    expect(form.querySelector('select[name=rating]')).toBeNull();
+    expect(radios.map(radio => radio.getAttribute('aria-label'))).toEqual(['1 out of 5 stars', '2 out of 5 stars', '3 out of 5 stars', '4 out of 5 stars', '5 out of 5 stars']);
+    expect(radios[4].checked).toBeTrue();
+    expect(component.newReview.rating).toBe(5);
+  });
+
+  it('selects 1, 3, and 5 using the native radios', async () => {
+    createComponent();
+    await fixture.whenStable(); fixture.detectChanges();
+    const radios = fixture.nativeElement.querySelectorAll('input[type=radio][name=rating]') as NodeListOf<HTMLInputElement>;
+    for (const value of [1, 3, 5]) {
+      radios[value - 1].click(); fixture.detectChanges();
+      expect(component.newReview.rating).toBe(value);
+      expect(radios[value - 1].checked).toBeTrue();
+      expect(fixture.nativeElement.querySelector('.rating-value').textContent).toContain(`${value} out of 5 stars`);
+    }
+  });
+
+  it('previews hovered stars without changing the selected rating', async () => {
+    createComponent();
+    await fixture.whenStable(); fixture.detectChanges();
+    const options = fixture.nativeElement.querySelectorAll('.rating-option') as NodeListOf<HTMLElement>;
+    options[1].dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(component.newReview.rating).toBe(5);
+    expect(fixture.nativeElement.querySelectorAll('.rating-option svg.filled').length).toBe(2);
+    fixture.nativeElement.querySelector('.rating-options').dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.rating-option svg.filled').length).toBe(5);
+  });
+
+  it('uses focusable native radios and submits the selected numeric rating', async () => {
+    reviewService.create.and.returnValue(of(void 0));
+    createComponent();
+    await fixture.whenStable(); fixture.detectChanges();
+    const radio = fixture.nativeElement.querySelector('input[aria-label="3 out of 5 stars"]') as HTMLInputElement;
+    document.body.appendChild(fixture.nativeElement);
+    radio.focus();
+    expect(document.activeElement).toBe(radio);
+    radio.click(); fixture.detectChanges();
+    component.newReview.comment = 'Delicious';
+    (fixture.nativeElement.querySelector('.review-form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    expect(reviewService.create).toHaveBeenCalledWith({ recipeId: 'recipe-1', rating: 3, comment: 'Delicious' });
+    fixture.nativeElement.remove();
+  });
+
+  it('renders a read-only star rating with an accessible numeric label', () => {
+    reviewService.getByRecipe.and.returnValue(of([{ id: 'review-1', recipeId: 'recipe-1', userId: 'user-1', author: { id: 'user-1', displayName: 'Cook' }, rating: 4, comment: 'Nice', createdAt: '2025-01-01' }]));
+    createComponent();
+    const rating = fixture.nativeElement.querySelector('.review-rating') as HTMLElement;
+    expect(rating.getAttribute('aria-label')).toBe('4 out of 5 stars');
+    expect(rating.textContent?.replace(/\s/g, '')).toBe('★★★★☆');
+    expect(rating.querySelector('input,button')).toBeNull();
   });
 
   it('enters edit mode from edit query for an admin', () => {

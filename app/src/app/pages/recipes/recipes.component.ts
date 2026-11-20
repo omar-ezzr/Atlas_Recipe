@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ElementRef, ViewChild, signal, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -56,19 +56,22 @@ export class RecipesComponent implements OnInit, OnDestroy {
   readonly heroSlideIndex = signal(3);
   loadedHeroSlides = new Set<number>([3]);
   private heroTimer?: ReturnType<typeof setInterval>;
+  private motionPreference?: MediaQueryList;
+  private readonly onMotionPreferenceChange = (): void => this.startHeroSlideshow();
 
   get heroSlide(): HeroSlide { return this.heroSlides[this.heroSlideIndex()]; }
 
   private startHeroSlideshow(): void {
     clearInterval(this.heroTimer);
     this.heroTimer = undefined;
+    if (this.motionPreference?.matches) return;
     this.preloadNextHeroImage();
     this.heroTimer = setInterval(() => {
       const nextIndex = (this.heroSlideIndex() + 1) % this.heroSlides.length;
       this.loadedHeroSlides.add(nextIndex);
       this.heroSlideIndex.set(nextIndex);
       this.preloadNextHeroImage();
-    }, 3000);
+    }, 6000);
   }
 
   private preloadNextHeroImage(): void {
@@ -79,6 +82,8 @@ export class RecipesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.heroTimer);
+    clearTimeout(this.cuisineMeasureTimer);
+    this.motionPreference?.removeEventListener('change', this.onMotionPreferenceChange);
   }
 
 
@@ -95,6 +100,8 @@ export class RecipesComponent implements OnInit, OnDestroy {
   followingLoadFailed = false;
   cuisineCanScrollLeft = false;
   cuisineCanScrollRight = false;
+  @ViewChild('cuisineRail') private cuisineRail?: ElementRef<HTMLElement>;
+  private cuisineMeasureTimer?: ReturnType<typeof setTimeout>;
   regions: Region[] = [];
   isLoading: boolean = false;
   favoriteRecipeIds = new Set<string>();
@@ -144,6 +151,8 @@ constructor(
   // INIT
   // ========================
 ngOnInit() {
+  this.motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  this.motionPreference?.addEventListener('change', this.onMotionPreferenceChange);
   this.startHeroSlideshow();
 
   this.loadCategories();
@@ -336,7 +345,14 @@ error: () => {
 
   loadCuisines() {
     this.cuisineService.getAll().subscribe({
-      next: (data) => this.cuisines = data,
+      next: (data) => {
+        this.cuisines = data;
+        clearTimeout(this.cuisineMeasureTimer);
+        this.cuisineMeasureTimer = setTimeout(() => {
+          if (this.cuisineRail) this.updateCuisineArrows(this.cuisineRail.nativeElement);
+          else this.cuisineCanScrollLeft = this.cuisineCanScrollRight = false;
+        });
+      },
       error: () => {
         this.toastr.error('Failed to load cuisines');
       }

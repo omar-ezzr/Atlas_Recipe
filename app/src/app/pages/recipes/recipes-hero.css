@@ -14,7 +14,7 @@
   background-size:cover;
   background-repeat:no-repeat;
   opacity:0;
-  transition:opacity 700ms ease;
+  transition:opacity 1000ms ease-in-out;
 }
 .hero-background.is-active { opacity:1; }
 .recipes-hero::after {

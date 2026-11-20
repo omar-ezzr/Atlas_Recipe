@@ -1,6 +1,6 @@
 import { shareRecipe } from '../core/utils/share-recipe.util';
 import { AuthRequiredService } from '../shared/components/auth-required-dialog/auth-required-dialog.component';
-import { inject, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { inject, Component, OnInit, ChangeDetectionStrategy, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
@@ -29,16 +29,19 @@ import { RecipeFormMapper } from '../core/recipes/recipe-form.mapper';
     imports: [CommonModule, FormsModule, RouterModule],
     templateUrl: './recipe-details.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './recipe-details.component.css'
+    styleUrls: ['./recipe-details.component.css', './recipe-rating.css', './recipe-actions.css']
 })
 export class RecipeDetailsComponent implements OnInit {
   private authRequired = inject(AuthRequiredService);
+  private element = inject(ElementRef) as ElementRef<HTMLElement>;
   recipe?: Recipe;
   isLoading = true;
   isFavorite = false;
   isLiked = false;
   likeCount = 0;
   isLikeBusy = false;
+  isFavoriteBusy = false;
+  actionsOpen = false;
   isDeleting = false;
   isEditMode = false;
   isSaving = false;
@@ -50,6 +53,8 @@ export class RecipeDetailsComponent implements OnInit {
   cuisines: Cuisine[] = [];
   regions: Region[] = [];
   readonly DifficultyLevel = DifficultyLevel;
+  readonly ratingStars = [1, 2, 3, 4, 5];
+  hoveredRating = 0;
 
   reviews: Review[] = [];
   comments: RecipeComment[] = [];
@@ -332,13 +337,31 @@ export class RecipeDetailsComponent implements OnInit {
     });
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.actionsOpen && !this.element.nativeElement.querySelector('.actions-menu-wrapper')?.contains(event.target as Node)) {
+      this.actionsOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: Event): void {
+    if (this.actionsOpen) {
+      event.preventDefault();
+      this.actionsOpen = false;
+      this.element.nativeElement.querySelector<HTMLButtonElement>('.actions-trigger')?.focus();
+    }
+  }
+
   toggleFavorite(): void {
+    if (this.isFavoriteBusy) return;
     if (!this.recipe || !this.auth.hasStoredSession()) {
       if (this.recipe) this.authRequired.open('save recipes');
       return;
     }
 
     const recipeId = this.recipe.id;
+    this.isFavoriteBusy = true;
     const wasFavorite = this.isFavorite;
     this.isFavorite = !wasFavorite;
 
@@ -347,8 +370,10 @@ export class RecipeDetailsComponent implements OnInit {
       : this.favoriteService.add(recipeId);
 
     request.subscribe({
+      next: () => { this.isFavoriteBusy = false; },
       error: () => {
         this.isFavorite = wasFavorite;
+        this.isFavoriteBusy = false;
         if (this.auth.hasStoredSession()) this.toastr.error('Failed to update favorite');
       }
     });

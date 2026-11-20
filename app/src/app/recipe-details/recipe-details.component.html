@@ -24,21 +24,24 @@
             </p>
           }
           <div class="hero-actions">
-            <button type="button" class="btn btn-secondary-app" [disabled]="isLikeBusy" [attr.aria-pressed]="isLiked" (click)="toggleLike()">
-              {{ isLiked ? '♥ Liked' : '♡ Like' }} ({{ likeCount }})
+            <button type="button" class="btn btn-secondary-app compact-action like-action" [disabled]="isLikeBusy" [attr.aria-pressed]="isLiked" [attr.aria-label]="isLiked ? 'Unlike recipe' : 'Like recipe'" (click)="toggleLike()">
+              <span aria-hidden="true">{{ isLiked ? '♥' : '♡' }}</span> {{ likeCount }}
             </button>
-            <button type="button" class="btn btn-secondary-app" [attr.aria-pressed]="isFavorite" (click)="toggleFavorite()">
-              <svg aria-hidden="true" width="18" height="20" viewBox="0 0 24 24" [attr.fill]="isFavorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg> {{ isFavorite ? 'Saved' : 'Save recipe' }}
+            <button type="button" class="btn btn-secondary-app compact-action save-action" [disabled]="isFavoriteBusy" [attr.aria-pressed]="isFavorite" [attr.aria-label]="isFavorite ? 'Remove saved recipe' : 'Save recipe'" (click)="toggleFavorite()">
+              <svg aria-hidden="true" width="18" height="20" viewBox="0 0 24 24" [attr.fill]="isFavorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
             </button>
-            <button type="button" class="btn btn-secondary-app" (click)="share()">Share</button>
-            @if (canManageRecipe()) {
-              <button type="button" class="btn btn-secondary-app" (click)="editRecipe()">Edit</button>
-            }
-            @if (canManageRecipe()) {
-              <button type="button" class="btn btn-danger-app" [disabled]="isDeleting" (click)="deleteRecipe()">
-                {{ isDeleting ? 'Deleting...' : 'Delete' }}
+            <div class="actions-menu-wrapper">
+              <button type="button" class="btn btn-secondary-app compact-action actions-trigger" aria-label="More actions" [attr.aria-expanded]="actionsOpen" aria-controls="recipe-actions-menu" (click)="actionsOpen = !actionsOpen">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
               </button>
-            }
+              <div id="recipe-actions-menu" class="actions-menu" [hidden]="!actionsOpen">
+                <button type="button" (click)="actionsOpen = false; share()"><span aria-hidden="true">↗</span> Share</button>
+                @if (canManageRecipe()) {
+                  <button type="button" (click)="actionsOpen = false; editRecipe()"><span aria-hidden="true">✎</span> Edit</button>
+                  <button type="button" class="danger-action" [disabled]="isDeleting" (click)="actionsOpen = false; deleteRecipe()"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6"/></svg> {{ isDeleting ? 'Deleting...' : 'Delete' }}</button>
+                }
+              </div>
+            </div>
           </div>
         </div>
         <img (error)="onImageError($event)" class="hero-image" [src]="resolveImageUrl(activeMedia?.url || recipe.imageUrl)" [alt]="recipe.title" width="900" height="675" loading="eager">
@@ -254,16 +257,18 @@
         <p class="ui-label">Community reviews</p>
         <h2 class="section-title">What cooks are saying</h2>
         <form (ngSubmit)="submitReview()" class="review-form">
-          <label>
-            <span class="form-label">Rating</span>
-            <select class="form-select" [(ngModel)]="newReview.rating" name="rating">
-              <option [ngValue]="1">1 star</option>
-              <option [ngValue]="2">2 stars</option>
-              <option [ngValue]="3">3 stars</option>
-              <option [ngValue]="4">4 stars</option>
-              <option [ngValue]="5">5 stars</option>
-            </select>
-          </label>
+          <fieldset class="rating-field">
+            <legend class="form-label">Rating</legend>
+            <div class="rating-options" (mouseleave)="hoveredRating = 0">
+              @for (star of ratingStars; track star) {
+                <label class="rating-option" (mouseenter)="hoveredRating = star">
+                  <input type="radio" name="rating" [value]="star" [(ngModel)]="newReview.rating" (change)="hoveredRating = 0" [attr.aria-label]="star + ' out of 5 stars'">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" [class.filled]="star <= (hoveredRating || newReview.rating)"><path d="m12 2 3.1 6.3 7 .99-5.05 4.92 1.2 6.96L12 17.9l-6.25 3.27 1.2-6.96L1.9 9.29l7-.99z"/></svg>
+                </label>
+              }
+            </div>
+            <p class="rating-value">{{ newReview.rating }} out of 5 stars</p>
+          </fieldset>
           <label>
             <span class="form-label">Comment</span>
             <textarea class="form-control" rows="4" [(ngModel)]="newReview.comment" name="comment"></textarea>
@@ -283,7 +288,7 @@
           <article class="review-card">
             <div>
               <strong>{{ displayReviewAuthor(review) }}</strong>
-              <span>{{ review.rating }}/5</span>
+              <span class="review-rating" role="img" [attr.aria-label]="review.rating + ' out of 5 stars'"><span aria-hidden="true">@for (star of ratingStars; track star) { {{ star <= review.rating ? '★' : '☆' }} }</span></span>
             </div>
             <p>{{ review.comment }}</p>
             <small>{{ review.createdAt | date:'mediumDate' }}</small>
