@@ -20,6 +20,7 @@ namespace Infrastructure.Seed
             await SeedSystemUserAsync(context, cancellationToken);
             await SeedCategoriesAsync(context, cancellationToken);
             await SeedCuisinesAsync(context, cancellationToken);
+            await SeedCuisineOperatorsAsync(context, configuration, passwordService, cancellationToken);
             await SeedRegionsAsync(context, cancellationToken);
             await BackfillRecipeCuisineAsync(context, cancellationToken);
             await RecipeSeeder.SeedAsync(context, configuration, isDevelopment, SystemUserId, cancellationToken);
@@ -79,6 +80,50 @@ namespace Infrastructure.Seed
                 await context.Cuisines.AddRangeAsync(cuisines, cancellationToken);
                 await context.SaveChangesAsync(cancellationToken);
             }
+        }
+
+        public static async Task SeedCuisineOperatorsAsync(AppDbContext context, IConfiguration configuration, IPasswordService passwords, CancellationToken cancellationToken = default)
+        {
+            var options = configuration.GetSection("CuisineOperatorSeed").Get<CuisineOperatorSeedOptions>();
+            if (options?.Enabled != true) return;
+            string[] slugs = ["moroccan", "italian", "french", "japanese", "indian", "lebanese", "mexican", "turkish"];
+            if (options.Accounts.Count != slugs.Length || options.Accounts.Any(a => !slugs.Contains(a.CuisineSlug, StringComparer.OrdinalIgnoreCase)) ||
+                options.Accounts.Select(a => a.CuisineSlug).Distinct(StringComparer.OrdinalIgnoreCase).Count() != slugs.Length ||
+                options.Accounts.Any(a => !a.Email.Equals($"{a.CuisineSlug}@atlascuisine.example", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(a.DisplayName) || a.DisplayName.Length > 100) ||
+                options.Accounts.Select(a => a.Email).Distinct(StringComparer.OrdinalIgnoreCase).Count() != slugs.Length)
+                throw new InvalidOperationException("Cuisine operator seed configuration must contain the eight distinct configured cuisine accounts.");
+
+            if (options.Accounts.Any(a => string.IsNullOrWhiteSpace(a.Password)))
+            {
+                Console.WriteLine("Cuisine operator seeding skipped: supply all eight passwords in configuration.");
+                return;
+            }
+            if (options.Accounts.Any(a => a.Password.Length is < 8 or > 128 || !a.Password.Any(char.IsUpper) || !a.Password.Any(char.IsLower) || !a.Password.Any(char.IsDigit) ||
+                a.Password.Contains("changeme", StringComparison.OrdinalIgnoreCase) || a.Password.Contains("replace", StringComparison.OrdinalIgnoreCase) || a.Password.Contains("placeholder", StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException("Cuisine operator passwords must be 8–128 characters with uppercase, lowercase and a number.");
+
+            var cuisines = await context.Cuisines.ToListAsync(cancellationToken);
+            var users = await context.Users.ToListAsync(cancellationToken);
+            foreach (var account in options.Accounts)
+            {
+                var cuisine = cuisines.SingleOrDefault(c => c.Slug.Equals(account.CuisineSlug, StringComparison.OrdinalIgnoreCase) && c.IsActive)
+                    ?? throw new InvalidOperationException($"Cuisine operator seed cuisine '{account.CuisineSlug}' is missing or inactive.");
+                var user = users.SingleOrDefault(u => u.Email.Equals(account.Email, StringComparison.OrdinalIgnoreCase));
+                if (user != null)
+                {
+                    if (user.Role != AppRoles.Operator || user.AssignedCuisineId != cuisine.Id || !user.IsCuisineOperatorSeed)
+                        throw new InvalidOperationException($"Cuisine operator account '{account.Email}' conflicts with an existing account.");
+                    continue;
+                }
+                if (users.Any(u => u.IsCuisineOperatorSeed && u.AssignedCuisineId == cuisine.Id))
+                    throw new InvalidOperationException($"Cuisine '{account.CuisineSlug}' already has a seeded operator.");
+                user = new Users { Id = Guid.NewGuid(), Email = account.Email.ToLowerInvariant(), DisplayName = account.DisplayName.Trim(),
+                    PasswordHash = passwords.Hash(account.Password), Role = AppRoles.Operator, IsActive = true,
+                    AssignedCuisineId = cuisine.Id, IsCuisineOperatorSeed = true };
+                users.Add(user);
+                context.Users.Add(user);
+            }
+            await context.SaveChangesAsync(cancellationToken);
         }
 
         private static async Task SeedRegionsAsync(AppDbContext context, CancellationToken cancellationToken)

@@ -21,6 +21,10 @@ describe('RecipesComponent', () => {
   let favoriteService: jasmine.SpyObj<FavoriteService>;
   let router: Router;
 
+  const heroCuisines = ['moroccan', 'italian', 'french', 'japanese', 'indian', 'lebanese', 'mexican', 'turkish'].map((slug, index) => ({
+    id: index === 0 ? 'cuisine-1' : slug, name: slug, slug, countryCode: 'MA', isActive: true
+  }));
+
   const recipe: Recipe = {
     id: 'recipe-1',
     title: 'Soup',
@@ -76,7 +80,7 @@ describe('RecipesComponent', () => {
         provideRouter([]),
         { provide: RecipeService, useValue: recipeService },
         { provide: CategoryService, useValue: { getAll: () => of([]) } },
-        { provide: CuisineService, useValue: { getFollowing: () => of([]), follow: () => of(void 0), unfollow: () => of(void 0), getAll: () => of([{ id: 'cuisine-1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true }]), getRegions: () => of([{ id: 'region-1', name: 'Souss-Massa', slug: 'souss-massa', cuisineId: 'cuisine-1', cuisineName: 'Moroccan', isActive: true }]) } },
+        { provide: CuisineService, useValue: { getFollowing: () => of([]), follow: () => of(void 0), unfollow: () => of(void 0), getAll: () => of(heroCuisines), getRegions: () => of([{ id: 'region-1', name: 'Souss-Massa', slug: 'souss-massa', cuisineId: 'cuisine-1', cuisineName: 'Moroccan', isActive: true }]) } },
         { provide: AuthService, useValue: auth },
         { provide: FavoriteService, useValue: favoriteService },
         { provide: LikeService, useValue: { like: () => of(void 0), unlike: () => of(void 0) } },
@@ -223,80 +227,65 @@ describe('RecipesComponent', () => {
     fixture.destroy();
   }));
 
-  it('rotates every six seconds in order without changing filters or requesting recipes', fakeAsync(() => {
+  it('displays all active cuisines in order every six seconds and wraps', fakeAsync(() => {
     restartHero();
     component.selectedCuisine = 'cuisine-1';
-    const recipeRequests = recipeService.getPaged.calls.count();
-    expect(component.heroSlide.cuisine).toBe('Italian');
-    const order = ['Japanese', 'Lebanese', 'Mexican', 'Moroccan', 'Turkish', 'French', 'Indian', 'International', 'Italian'];
+    const requests = recipeService.getPaged.calls.count();
+    const order = ['Moroccan', 'Italian', 'French', 'Japanese', 'Indian', 'Lebanese', 'Mexican', 'Turkish', 'Moroccan'];
+    expect(component.heroSlide?.cuisine).toBe(order[0]);
     tick(5999);
-    expect(component.heroSlide.cuisine).toBe('Italian');
-    for (const cuisine of order) {
-      tick(cuisine === 'Japanese' ? 1 : 6000);
-      expect(component.heroSlide.cuisine).toBe(cuisine);
+    expect(component.heroSlide?.cuisine).toBe(order[0]);
+    for (let i = 1; i < order.length; i++) {
+      tick(i === 1 ? 1 : 6000);
+      expect(component.heroSlide?.cuisine).toBe(order[i]);
     }
     expect(component.selectedCuisine).toBe('cuisine-1');
-    expect(recipeService.getPaged.calls.count()).toBe(recipeRequests);
+    expect(recipeService.getPaged.calls.count()).toBe(requests);
     fixture.destroy();
   }));
 
-  it('renders the headline, photo, description, badge and flag for each timed slide', fakeAsync(() => {
+  it('renders matching background, text, flag and badge for each slide', fakeAsync(() => {
     restartHero();
     const hero = fixture.nativeElement.querySelector('.recipes-hero') as HTMLElement;
-    const assertSlide = (cuisine: string, headline: string, photo: string, badge: string, flag: string) => {
+    for (let i = 0; i < 8; i++) {
       fixture.detectChanges();
-      expect(component.heroSlide.cuisine).toBe(cuisine);
-      expect(hero.querySelector('h1')?.textContent).toContain(headline);
-      expect(hero.querySelector('.body-copy')?.textContent).toContain(component.heroSlide.description);
-      expect((hero.querySelector('.hero-background.is-active') as HTMLElement).style.getPropertyValue('--hero-image')).toContain(photo);
-      expect(hero.querySelector('.hero-badge strong')?.textContent).toContain(badge);
-      expect(hero.querySelector('.hero-flag')?.getAttribute('src')).toBe('/assets/flag-' + flag + '.svg');
-    };
-    assertSlide('Italian', 'Recipes carry places with them.', 'hero-italian.jpg', 'A Taste of Italy', 'it');
-    tick(6000);
-    assertSlide('Japanese', 'Discover the harmony of Japanese cuisine.', 'hero-japanese.jpg', 'A Taste of Japan', 'jp');
-    tick(6000);
-    assertSlide('Lebanese', 'Discover the warmth of Lebanese cuisine.', 'hero-lebanese.jpg', 'A Taste of Lebanon', 'lb');
-    tick(6000);
-    assertSlide('Mexican', 'Discover the bold flavors of Mexico.', 'hero-mexican.jpg', 'A Taste of Mexico', 'mx');
-    expect(hero.querySelector('.hero-pagination, .hero-arrow, .hero-dot')).toBeNull();
+      const slide = component.heroSlide!;
+      expect(hero.querySelector('h1')?.textContent).toContain(slide.headline);
+      expect(hero.querySelector('.body-copy')?.textContent).toContain(slide.description);
+      expect((hero.querySelector('.hero-background.is-active') as HTMLElement).style.getPropertyValue('--hero-image')).toContain(slide.image);
+      expect(hero.querySelector('.hero-badge strong')?.textContent).toContain(slide.badge);
+      expect(hero.querySelector('.hero-badge small')?.textContent).toContain(slide.detail);
+      expect(hero.querySelector('.hero-flag')?.getAttribute('src')).toBe('/assets/flag-' + slide.flag + '.svg');
+      tick(6000);
+    }
     fixture.destroy();
   }));
 
-  it('continues while hovered and the search input is focused', fakeAsync(() => {
-    restartHero();
-    tick();
-    fixture.detectChanges();
-    const hero = fixture.nativeElement.querySelector('.recipes-hero') as HTMLElement;
-    const input = hero.querySelector('input') as HTMLInputElement;
-    hero.dispatchEvent(new Event('mouseenter'));
-    input.focus();
-    input.value = 'tomato';
-    input.dispatchEvent(new Event('input'));
-    tick(6000);
-    expect(component.heroSlide.cuisine).toBe('Japanese');
-    expect(component.searchTerm).toBe('tomato');
-    expect(document.activeElement).toBe(input);
-    expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: jasmine.objectContaining({ search: 'tomato' }) }));
-    fixture.destroy();
-  }));
+  it('uses distinct active slugs and excludes International', () => {
+    const service = TestBed.inject(CuisineService);
+    spyOn(service, 'getAll').and.returnValue(of([
+      heroCuisines[0], heroCuisines[0], { ...heroCuisines[1], isActive: false },
+      { ...heroCuisines[2], slug: 'international' }, heroCuisines[3]
+    ]));
+    component.loadCuisines();
+    expect(component.heroSlides.map(slide => slide.cuisine)).toEqual(['Moroccan', 'Japanese']);
+    expect(component.heroSlide?.cuisine).toBe('Moroccan');
+  });
 
-  it('continues if a slide image fails and stops its interval on destruction', fakeAsync(() => {
+  it('cleans up the interval and continues despite missing images', fakeAsync(() => {
     restartHero();
     const slides = component.heroSlides as unknown as { image: string }[];
-    const image = slides[4].image;
-    slides[4].image = '/assets/missing-image.jpg';
+    slides[1].image = '/assets/missing-image.jpg';
     tick(6000);
-    expect(component.heroSlide.cuisine).toBe('Japanese');
+    expect(component.heroSlide?.cuisine).toBe('Italian');
     tick(6000);
-    expect(component.heroSlide.cuisine).toBe('Lebanese');
-    slides[4].image = image;
+    expect(component.heroSlide?.cuisine).toBe('French');
     fixture.destroy();
     tick(6000);
-    expect(component.heroSlide.cuisine).toBe('Lebanese');
+    expect(component.heroSlide?.cuisine).toBe('French');
   }));
 
-  it('pauses rotation when reduced motion is requested', fakeAsync(() => {
+  it('provides manual navigation when reduced motion is requested', fakeAsync(() => {
     fixture.destroy();
     const media = { matches: true, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
     spyOn(window, 'matchMedia').and.returnValue(media);
@@ -304,7 +293,12 @@ describe('RecipesComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     tick(12000);
-    expect(component.heroSlide.cuisine).toBe('Italian');
+    expect(component.heroSlide?.cuisine).toBe('Moroccan');
+    (fixture.nativeElement.querySelector('[aria-label="Next cuisine"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.heroSlide?.cuisine).toBe('Italian');
+    (fixture.nativeElement.querySelector('[aria-label="Previous cuisine"]') as HTMLButtonElement).click();
+    expect(component.heroSlide?.cuisine).toBe('Moroccan');
     fixture.destroy();
   }));
 
@@ -314,20 +308,16 @@ describe('RecipesComponent', () => {
     tick(3000);
     slideshow.startHeroSlideshow();
     tick(3000);
-    expect(component.heroSlide.cuisine).toBe('Italian');
+    expect(component.heroSlide?.cuisine).toBe('Moroccan');
     tick(3000);
-    expect(component.heroSlide.cuisine).toBe('Japanese');
+    expect(component.heroSlide?.cuisine).toBe('Italian');
     fixture.destroy();
   }));
 
-  it('pauses and resumes when the motion preference changes', fakeAsync(() => {
+  it('pauses and resumes on motion preference changes', fakeAsync(() => {
     fixture.destroy();
     let onChange: () => void = () => {};
-    const media = {
-      matches: false,
-      addEventListener: (_type: string, listener: () => void) => { onChange = listener; },
-      removeEventListener: jasmine.createSpy('removeEventListener')
-    };
+    const media = { matches: false, addEventListener: (_type: string, listener: () => void) => { onChange = listener; }, removeEventListener: jasmine.createSpy('removeEventListener') };
     spyOn(window, 'matchMedia').and.returnValue(media as unknown as MediaQueryList);
     fixture = TestBed.createComponent(RecipesComponent);
     component = fixture.componentInstance;
@@ -335,11 +325,11 @@ describe('RecipesComponent', () => {
     media.matches = true;
     onChange();
     tick(12000);
-    expect(component.heroSlide.cuisine).toBe('Italian');
+    expect(component.heroSlide?.cuisine).toBe('Moroccan');
     media.matches = false;
     onChange();
     tick(6000);
-    expect(component.heroSlide.cuisine).toBe('Japanese');
+    expect(component.heroSlide?.cuisine).toBe('Italian');
     fixture.destroy();
     expect(media.removeEventListener).toHaveBeenCalled();
   }));

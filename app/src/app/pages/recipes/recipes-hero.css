@@ -9,7 +9,7 @@
 .hero-background {
   position:absolute;
   inset:0 0 0 35%;
-  background-image:var(--hero-image-large, none), url('/assets/hero-italian-large.jpg');
+  background-image:var(--hero-image-large, none);
   background-position:right center;
   background-size:cover;
   background-repeat:no-repeat;
@@ -38,7 +38,7 @@
 .hero-copy {
   width:min(520px,100%);
 }
-.hero-slide-copy { animation:hero-copy-in 450ms ease both; }
+.hero-slide-copy { animation:hero-copy-in 700ms ease both; }
 @keyframes hero-copy-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
 .hero-copy .ui-label {
   margin:0 0 8px;
@@ -191,7 +191,7 @@
     top:auto;
     left:0;
     height:250px;
-    background-image:var(--hero-image, none), url('/assets/hero-italian.jpg');
+    background-image:var(--hero-image, none);
     background-size:cover;
     background-position:center bottom;
   }
@@ -216,6 +216,7 @@
 }
 @media (max-width:700px) {
   .hero-copy .display-title {
+    min-height:3em;
     font-size:clamp(2.35rem,9vw,3rem);
   }
 }
@@ -223,3 +224,7 @@
   .hero-background { transition:none; }
   .hero-slide-copy { animation:none; }
 }
+
+.hero-controls { position:absolute; right:0; bottom:84px; display:flex; gap:.5rem; }
+.hero-controls button { min-width:40px; min-height:40px; border:1px solid #b8c6b8; border-radius:50%; background:#faf8f2; color:#193d32; font-size:1.5rem; cursor:pointer; }
+.hero-controls button:focus-visible { outline:2px solid #244e3a; outline-offset:2px; }

@@ -226,6 +226,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<ICuisineOperatorAccess, CuisineOperatorAccess>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 builder.Services.AddScoped<ICuisineService, CuisineService>();
 builder.Services.AddScoped<IAiRecipeGenerationService, AiRecipeGenerationService>();
@@ -344,6 +345,14 @@ if (!app.Environment.IsEnvironment("Testing") && app.Environment.IsDevelopment()
 
     var passwordService = scope.ServiceProvider.GetRequiredService<IPasswordService>();
     await DbSeeder.SeedAsync(db, builder.Configuration, passwordService, app.Environment.IsDevelopment());
+}
+
+else if (!app.Environment.IsEnvironment("Testing") && builder.Configuration.GetValue<bool>("CuisineOperatorSeed:Enabled"))
+{
+    using var scope = app.Services.CreateScope();
+    await DbSeeder.SeedCuisineOperatorsAsync(
+        scope.ServiceProvider.GetRequiredService<AppDbContext>(), builder.Configuration,
+        scope.ServiceProvider.GetRequiredService<IPasswordService>());
 }
 
 app.Run();

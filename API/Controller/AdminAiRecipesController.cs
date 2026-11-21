@@ -10,11 +10,17 @@ namespace API.Controllers;
 [ApiController]
 [Authorize(Roles = AppRoles.ContentStaff)]
 [Route("api/admin/ai/recipes")]
-public sealed class AdminAiRecipesController(IAiRecipeGenerationService service) : ControllerBase
+public sealed class AdminAiRecipesController(IAiRecipeGenerationService service, ICuisineOperatorAccess access) : ControllerBase
 {
     [HttpPost("generate")]
     public async Task<IActionResult> Generate([FromBody] GenerateRecipeRequest request, CancellationToken cancellationToken)
     {
+        if (User.IsInRole(AppRoles.Operator))
+        {
+            if (!User.TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem();
+            var cuisine = await access.GetCuisineIdAsync(userId, cancellationToken);
+            if (!cuisine.HasValue || cuisine != request.CuisineId) return Forbid();
+        }
         try
         {
             var result = await service.GenerateAsync(request, cancellationToken);

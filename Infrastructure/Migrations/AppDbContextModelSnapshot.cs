@@ -506,6 +506,9 @@ namespace Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("AssignedCuisineId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("AvatarUrl")
                         .HasMaxLength(2048)
                         .HasColumnType("nvarchar(2048)");
@@ -536,6 +539,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(true);
 
+                    b.Property<bool>("IsCuisineOperatorSeed")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -552,6 +558,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedCuisineId")
+                        .IsUnique()
+                        .HasFilter("[IsCuisineOperatorSeed] = 1 AND [AssignedCuisineId] IS NOT NULL");
 
                     b.HasIndex("Email")
                         .IsUnique();
@@ -745,6 +755,16 @@ namespace Infrastructure.Migrations
                     b.Navigation("Cuisine");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Core.Domain.Entities.Users", b =>
+                {
+                    b.HasOne("Core.Domain.Entities.Cuisine", "AssignedCuisine")
+                        .WithMany()
+                        .HasForeignKey("AssignedCuisineId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AssignedCuisine");
                 });
 
             modelBuilder.Entity("Core.Domain.Entities.Category", b =>

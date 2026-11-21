@@ -34,6 +34,7 @@ public sealed class AiRecipeGenerationTests : IClassFixture<RecipeApiFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsJsonAsync("/api/admin/ai/recipes/generate", input)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await user.PostAsJsonAsync("/api/admin/ai/recipes/generate", input)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await op.PostAsJsonAsync("/api/admin/ai/recipes/generate", input)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.PostAsJsonAsync("/api/admin/ai/recipes/generate", new { cuisineId = Guid.NewGuid() })).StatusCode);
         var before = await CountRecipes();
         var response = await admin.PostAsJsonAsync("/api/admin/ai/recipes/generate", input);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

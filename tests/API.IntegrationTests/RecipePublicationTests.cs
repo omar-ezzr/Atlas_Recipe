@@ -103,6 +103,8 @@ public sealed class RecipePublicationTests(RecipeApiFactory factory) : IClassFix
         using var op = factory.CreateClientForRole(AppRoles.Operator);
         var input = factory.CreateRecipeRequest();
         Assert.Equal(HttpStatusCode.Forbidden, (await user.PostAsJsonAsync("/api/admin/recipes/drafts", input)).StatusCode);
+        var forbiddenInput = factory.CreateRecipeRequest(); forbiddenInput.CuisineId = Guid.NewGuid();
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.PostAsJsonAsync("/api/admin/recipes/drafts", forbiddenInput)).StatusCode);
         var operatorDraft = await op.PostAsJsonAsync("/api/admin/recipes/drafts", factory.CreateRecipeRequest());
         Assert.Equal(HttpStatusCode.Created, operatorDraft.StatusCode);
         var operatorRecipe = (await operatorDraft.Content.ReadFromJsonAsync<RecipieDto>())!;

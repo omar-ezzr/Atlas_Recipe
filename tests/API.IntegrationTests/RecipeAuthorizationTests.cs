@@ -330,6 +330,21 @@ public sealed class AccountManagementTests : IClassFixture<RecipeApiFactory>
     }
 
     [Fact]
+    public async Task Seeded_cuisine_operator_cannot_be_deleted_or_demoted()
+    {
+        var id = await _factory.CreateUserAsync($"protected-{Guid.NewGuid():N}@example.com", AppRoles.Operator);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await db.Users.SingleAsync(u => u.Id == id)).IsCuisineOperatorSeed = true;
+            await db.SaveChangesAsync();
+        }
+        using var admin = _factory.CreateClientForRole(AppRoles.Admin);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.DeleteAsync($"/api/admin/users/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PutAsJsonAsync($"/api/admin/users/{id}/role", new UpdateUserRoleDto { Role = AppRoles.User })).StatusCode);
+    }
+
+    [Fact]
     public async Task Role_change_invalidates_previous_jwt()
     {
         var operatorId = await _factory.CreateUserAsync($"invalidate-role-{Guid.NewGuid():N}@example.com", AppRoles.Operator);
@@ -467,6 +482,7 @@ public sealed class RecipeApiFactory : WebApplicationFactory<Program>, IAsyncLif
             Email = email.Trim().ToLowerInvariant(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(KnownPassword),
             Role = role,
+            AssignedCuisineId = role == AppRoles.Operator ? CuisineId : null,
             IsActive = isActive,
             RefreshTokenHash = refreshToken is null ? null : RefreshTokenHasher.Hash(refreshToken),
             RefreshTokenExpiryTime = refreshToken is null ? null : DateTime.UtcNow.AddDays(7)
@@ -567,6 +583,8 @@ public sealed class RecipeApiFactory : WebApplicationFactory<Program>, IAsyncLif
             NewUser(OperatorId, "operator@example.com", AppRoles.Operator),
             NewUser(UserId, "user@example.com", AppRoles.User));
 
+        await context.SaveChangesAsync();
+        (await context.Users.SingleAsync(user => user.Id == OperatorId)).AssignedCuisineId = CuisineId;
         await context.SaveChangesAsync();
     }
 

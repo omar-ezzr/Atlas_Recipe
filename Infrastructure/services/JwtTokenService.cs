@@ -35,12 +35,14 @@ public sealed class JwtTokenService : ITokenService
         {
             throw new InvalidOperationException("JWT issuer and audience must be configured.");
         }
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.Email),
-            new Claim(ClaimTypes.Role, user.Role)
+            new Claim(ClaimTypes.Role, user.Role),
+            new Claim("displayName", user.DisplayName)
         };
+        if (user.AssignedCuisineId.HasValue) claims.Add(new Claim("assignedCuisineId", user.AssignedCuisineId.Value.ToString()));
 
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),

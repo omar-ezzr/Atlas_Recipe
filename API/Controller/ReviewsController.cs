@@ -12,10 +12,12 @@ namespace API.Controller
     public class ReviewsController : ControllerBase
     {
         private readonly IReviewService _reviewService;
+        private readonly ICuisineOperatorAccess _access;
 
-        public ReviewsController(IReviewService reviewService)
+        public ReviewsController(IReviewService reviewService, ICuisineOperatorAccess access)
         {
             _reviewService = reviewService;
+            _access = access;
         }
 
         [Authorize]
@@ -86,6 +88,7 @@ namespace API.Controller
 
             var role = User.FindFirstValue(ClaimTypes.Role) ?? AppRoles.User;
 
+            if (role == AppRoles.Operator && !await _access.CanModerateRatingAsync(userId.Value, id, cancellationToken)) role = AppRoles.User;
             var result = await _reviewService.DeleteReviewAsync(userId.Value, role, id, cancellationToken);
 
             if (!result.IsSuccess)

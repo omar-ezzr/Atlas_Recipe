@@ -18,7 +18,7 @@ describe('RecipeGenerationComponent', () => {
     ai = jasmine.createSpyObj<AiRecipeService>('AiRecipeService', ['generate']);
     await TestBed.configureTestingModule({ imports: [RecipeGenerationComponent], providers: [
       provideRouter([]),
-      { provide: AuthService, useValue: { isAdmin: () => false } },
+      { provide: AuthService, useValue: { isAdmin: () => false, isOperator: () => false, getAssignedCuisineId: () => null } },
       { provide: AiRecipeService, useValue: ai },
       { provide: CuisineService, useValue: { getAll: () => of([{ id: 'c1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true }]), getRegions: () => of([]) } },
       { provide: CategoryService, useValue: { getAll: () => of([]) } },
@@ -74,6 +74,16 @@ describe('RecipeGenerationComponent', () => {
     spyOn(TestBed.inject(RecipeService), 'saveDraft').and.returnValue(throwError(() => ({ error: { message: 'Duplicate recipe' } })));
     component.saveDraft(); fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Duplicate recipe');
+  });
+
+  it('preselects and locks the assigned cuisine for operators', () => {
+    const auth = TestBed.inject(AuthService);
+    spyOn(auth, 'isOperator').and.returnValue(true);
+    spyOn(auth, 'getAssignedCuisineId').and.returnValue('c1');
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.cuisineId).toBe('c1');
+    expect((fixture.nativeElement.querySelector('select[name="cuisine"]') as HTMLSelectElement).disabled).toBeTrue();
   });
 
   it('requires a cuisine', () => {

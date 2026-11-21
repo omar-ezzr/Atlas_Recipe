@@ -110,6 +110,11 @@ public sealed class UserManagementService : IUserManagementService
             return ServiceResult<UserAccountDto>.Failure("Account was not found.", ServiceErrorType.NotFound);
         }
 
+        if (user.IsCuisineOperatorSeed && role != AppRoles.Operator)
+        {
+            return ServiceResult<UserAccountDto>.Failure("Seeded cuisine operators cannot change role.", ServiceErrorType.Conflict);
+        }
+
         if (user.Role == AppRoles.Admin && user.IsActive && role != AppRoles.Admin &&
             await _repository.CountActiveAdminsAsync(cancellationToken) <= 1)
         {
@@ -177,6 +182,11 @@ public sealed class UserManagementService : IUserManagementService
         if (user is null)
         {
             return ServiceResult.Failure("Account was not found.", ServiceErrorType.NotFound);
+        }
+
+        if (user.IsCuisineOperatorSeed)
+        {
+            return ServiceResult.Failure("Seeded cuisine operators cannot be deleted. Deactivate the account instead.", ServiceErrorType.Conflict);
         }
 
         if (user.Role == AppRoles.Admin && user.IsActive &&

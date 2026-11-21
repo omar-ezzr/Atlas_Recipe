@@ -194,6 +194,10 @@ export class AuthService {
     return payload?.[roleClaim] ?? payload?.role ?? null;
   }
 
+  getAssignedCuisineId(): string | null {
+    return this.getTokenPayload()?.assignedCuisineId ?? null;
+  }
+
   getCurrentUserId(): string | null {
     const payload = this.getTokenPayload();
 

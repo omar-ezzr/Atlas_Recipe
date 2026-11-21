@@ -10,7 +10,7 @@
     <div><p class="ui-label">Step 1</p><h2 id="generation-heading">Generate a recipe</h2></div>
     <form class="generation-form" (ngSubmit)="generate()" #form="ngForm">
       <label>Cuisine <span class="required-note">Required</span>
-        <select class="form-select" name="cuisine" [(ngModel)]="cuisineId" required [disabled]="loadingCuisines || generating || saving">
+        <select class="form-select" name="cuisine" [(ngModel)]="cuisineId" required [disabled]="loadingCuisines || generating || saving || auth.isOperator?.()">
           <option value="">Select a cuisine</option>
           @for (cuisine of cuisines; track cuisine.id) { <option [value]="cuisine.id">{{ cuisine.name }}</option> }
         </select>

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 [ApiController, Route("api/admin/recipes")]
-public sealed class AdminRecipesController(IRecipeService recipes) : ControllerBase
+public sealed class AdminRecipesController(IRecipeService recipes, ICuisineOperatorAccess access) : ControllerBase
 {
     [Authorize(Roles = AppRoles.Admin)]
     [HttpGet("publication")]
@@ -24,6 +24,11 @@ public sealed class AdminRecipesController(IRecipeService recipes) : ControllerB
     public async Task<IActionResult> CreateDraft([FromBody] CreateRecipeDto dto, CancellationToken ct)
     {
         if (!User.TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem();
+        if (User.IsInRole(AppRoles.Operator))
+        {
+            var cuisine = await access.GetCuisineIdAsync(userId, ct);
+            if (!cuisine.HasValue || cuisine != dto.CuisineId) return Forbid();
+        }
         var result = await recipes.CreateDraftAsync(dto, userId, ct);
         return result.IsSuccess ? StatusCode(201, result.Value) : this.ToActionResult(result);
     }

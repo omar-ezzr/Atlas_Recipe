@@ -173,6 +173,12 @@ Jwt__Audience=Recepie.Web
 Cors__AllowedOrigins__0=http://localhost:4203
 ```
 
+### Cuisine operator accounts
+
+The eight cuisine operator accounts are configured in `API/.env`. Fill in all eight `CuisineOperatorSeed__Accounts__N__Password` values with passwords of 8–128 characters containing uppercase and lowercase letters and a digit. Incomplete passwords skip the entire operator batch. Startup creates missing accounts without changing existing passwords or reactivating accounts. Assigned cuisine is enforced by the API. International has no operator account.
+
+Apply the cuisine assignment migration through the normal migration process before starting against an existing database. Development can use the existing `Database__AutoMigrate` setting; production migrations require a controlled deployment. Seeding is not a substitute for SQL Server backups.
+
 ### Start the backend
 
 From the repository root:

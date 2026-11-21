@@ -118,6 +118,49 @@ public sealed class AdminSeedTests
         }
     }
 
+    [Fact]
+    public async Task Cuisine_operators_are_hashed_assigned_and_idempotent()
+    {
+        await using var context = await CreateContextAsync();
+        var config = OperatorConfiguration();
+        await DbSeeder.SeedAsync(context, config, new FakePasswordService(), true);
+        var users = await context.Users.Where(u => u.IsCuisineOperatorSeed).ToListAsync();
+        users.Should().HaveCount(8);
+        users.Should().OnlyContain(u => u.Role == AppRoles.Operator && u.AssignedCuisineId != null && u.PasswordHash == "HASHED:StrongPass123" && u.IsActive);
+        var ids = users.ToDictionary(u => u.Email, u => u.Id);
+        users[0].PasswordHash = "existing hash";
+        users[0].IsActive = false;
+        await context.SaveChangesAsync();
+        await DbSeeder.SeedAsync(context, OperatorConfiguration("DifferentPass456"), new FakePasswordService(), true);
+        var second = await context.Users.Where(u => u.IsCuisineOperatorSeed).ToListAsync();
+        second.Should().HaveCount(8);
+        second.Should().OnlyContain(u => u.Id == ids[u.Email]);
+        second.Should().ContainSingle(u => u.PasswordHash == "existing hash" && !u.IsActive);
+    }
+
+    [Fact]
+    public async Task Cuisine_operator_configuration_rejects_weak_password_without_creating_accounts()
+    {
+        await using var context = await CreateContextAsync();
+        var act = () => DbSeeder.SeedAsync(context, OperatorConfiguration("weak"), new FakePasswordService(), true);
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await context.Users.CountAsync(u => u.IsCuisineOperatorSeed)).Should().Be(0);
+    }
+
+    private static IConfiguration OperatorConfiguration(string password = "StrongPass123")
+    {
+        var values = new Dictionary<string, string?> { ["CuisineOperatorSeed:Enabled"] = "true" };
+        var slugs = new[] { "moroccan", "italian", "french", "japanese", "indian", "lebanese", "mexican", "turkish" };
+        for (var i = 0; i < slugs.Length; i++)
+        {
+            values[$"CuisineOperatorSeed:Accounts:{i}:CuisineSlug"] = slugs[i];
+            values[$"CuisineOperatorSeed:Accounts:{i}:Email"] = $"{slugs[i]}@atlascuisine.example";
+            values[$"CuisineOperatorSeed:Accounts:{i}:DisplayName"] = slugs[i];
+            values[$"CuisineOperatorSeed:Accounts:{i}:Password"] = password;
+        }
+        return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+    }
+
     private static IConfiguration NewConfiguration(bool enabled, string email, string password)
     {
         return new ConfigurationBuilder()

@@ -32,6 +32,15 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<Users>
         builder.Property(user => user.CreatedAt)
             .IsRequired();
 
+        builder.HasOne(user => user.AssignedCuisine)
+            .WithMany()
+            .HasForeignKey(user => user.AssignedCuisineId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(user => user.AssignedCuisineId)
+            .IsUnique()
+            .HasFilter("[IsCuisineOperatorSeed] = 1 AND [AssignedCuisineId] IS NOT NULL");
+
         builder.HasIndex(user => user.Email)
             .IsUnique();
 

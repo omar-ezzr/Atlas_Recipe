@@ -40,7 +40,15 @@ export class RecipeGenerationComponent implements OnInit {
     this.categoriesService.getAll().subscribe({ next: categories => this.categories = categories, error: () => this.error = 'Unable to load categories.' });
     this.loadingCuisines = true;
     this.cuisinesService.getAll().subscribe({
-      next: cuisines => { this.cuisines = cuisines; this.loadingCuisines = false; },
+      next: cuisines => {
+        this.cuisines = cuisines;
+        if (this.auth.isOperator?.()) {
+          const assigned = this.auth.getAssignedCuisineId();
+          if (assigned && cuisines.some(c => c.id === assigned)) this.cuisineId = assigned;
+          else this.error = 'No active cuisine is assigned to your account.';
+        }
+        this.loadingCuisines = false;
+      },
       error: () => { this.error = 'Unable to load cuisines.'; this.loadingCuisines = false; }
     });
   }

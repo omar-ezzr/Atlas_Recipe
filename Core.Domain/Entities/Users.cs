@@ -18,6 +18,9 @@ namespace Core.Domain.Entities
         public string? Bio { get; set; }
         public string? AvatarUrl { get; set; }
         public string? CountryCode { get; set; }
+        public Guid? AssignedCuisineId { get; set; }
+        public Cuisine? AssignedCuisine { get; set; }
+        public bool IsCuisineOperatorSeed { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string? RefreshTokenHash { get; set; }
         public DateTime? RefreshTokenExpiryTime { get; set; }

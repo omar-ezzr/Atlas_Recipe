@@ -11,10 +11,12 @@ namespace API.Controller;
 public sealed class RecipeCommentsController : ControllerBase
 {
     private readonly IRecipeCommentService _commentService;
+    private readonly ICuisineOperatorAccess _access;
 
-    public RecipeCommentsController(IRecipeCommentService commentService)
+    public RecipeCommentsController(IRecipeCommentService commentService, ICuisineOperatorAccess access)
     {
         _commentService = commentService;
+        _access = access;
     }
 
     [HttpGet("api/recipes/{recipeId:guid}/comments")]
@@ -59,7 +61,7 @@ public sealed class RecipeCommentsController : ControllerBase
             return this.UnauthorizedIdentityProblem();
         }
 
-        var result = await _commentService.DeleteAsync(currentUserId, (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Operator)), commentId, cancellationToken);
+        var result = await _commentService.DeleteAsync(currentUserId, (User.IsInRole(AppRoles.Admin) || (User.IsInRole(AppRoles.Operator) && await _access.CanModerateCommentAsync(currentUserId, commentId, cancellationToken))), commentId, cancellationToken);
         return result.IsSuccess ? NoContent() : this.ToActionResult(result);
     }
 

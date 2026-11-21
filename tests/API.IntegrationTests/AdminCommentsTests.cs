@@ -103,6 +103,34 @@ public sealed class AdminCommentsTests(RecipeApiFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task Operator_cannot_list_or_moderate_another_cuisine()
+    {
+        var recipeId = await factory.CreateRecipeAsync(factory.AdminId);
+        var italianId = Guid.NewGuid();
+        var commentId = Guid.NewGuid();
+        var ratingId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Cuisines.Add(new Cuisine { Id = italianId, Name = "Italian", Slug = $"italian-{italianId:N}", CountryCode = "IT" });
+            (await db.Recipies.SingleAsync(r => r.Id == recipeId)).CuisineId = italianId;
+            db.RecipeComments.Add(new RecipeComment { Id = commentId, RecipeId = recipeId, UserId = factory.UserId, Content = "Foreign cuisine", CreatedAt = DateTime.UtcNow });
+            db.RecipeReviews.Add(new RecipeReview { Id = ratingId, RecipeId = recipeId, UserId = factory.UserId, Rating = 4, CreatedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+        }
+        using var op = factory.CreateClientForRole(AppRoles.Operator);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.GetAsync($"/api/admin/comments?cuisineId={italianId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.GetAsync($"/api/admin/reviews?cuisineId={italianId}")).StatusCode);
+        var comments = await op.GetFromJsonAsync<PagedResult<AdminCommentListItemDto>>("/api/admin/comments?commentSearch=Foreign%20cuisine");
+        Assert.Empty(comments!.Items);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.DeleteAsync($"/api/comments/{commentId}")).StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, (await op.DeleteAsync($"/api/reviews/{ratingId}")).StatusCode);
+        using var admin = factory.CreateClientForRole(AppRoles.Admin);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/comments/{commentId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.DeleteAsync($"/api/reviews/{ratingId}")).StatusCode);
+    }
+
+    [Fact]
     public async Task Comments_validate_query_and_require_admin()
     {
         using var admin = factory.CreateClientForRole(AppRoles.Admin);
