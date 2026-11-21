@@ -1,36 +1,87 @@
 <section class="page-shell feed-page">
-  <header class="feed-header">
-    <p class="ui-label">Following feed</p>
-    <h1 class="display-title">Your cuisine feed</h1>
-    <p class="body-copy">The latest recipes from the cuisines you follow, gathered in one place.</p>
-    <a class="btn btn-secondary-app" routerLink="/recipes" fragment="cuisine-discovery">Explore cuisines</a>
-  </header>
+  <aside class="feed-sidebar following-sidebar" aria-labelledby="following-heading">
+    <div class="sidebar-card">
+      <p class="sidebar-eyebrow">Following</p>
+      <h2 id="following-heading">Your cuisines</h2>
+      @if (followingLoading) {
+        <p class="sidebar-message" role="status">Loading your cuisines…</p>
+      } @else if (followingError) {
+        <p class="sidebar-message" role="alert">Could not load your cuisines.</p>
+        <button type="button" class="sidebar-retry" (click)="loadFollowedCuisines()">Try again</button>
+      } @else if (!followedCuisines.length) {
+        <p class="sidebar-message">You aren't following any cuisines yet.</p>
+      } @else {
+        <ul class="cuisine-list">
+          @for (cuisine of followedCuisines; track cuisine.id) {
+            <li><a class="cuisine-link" routerLink="/recipes" [queryParams]="{ cuisineId: cuisine.id }" [attr.aria-label]="'Explore ' + cuisine.name + ' recipes'">
+              <img [src]="cuisineImage(cuisine)" (error)="onCuisineImageError($event)" alt="" width="44" height="44" loading="lazy">
+              <span>{{ cuisine.name }}</span><span class="cuisine-chevron" aria-hidden="true">›</span>
+            </a></li>
+          }
+        </ul>
+      }
+      <a class="sidebar-explore" routerLink="/recipes" fragment="cuisine-discovery">Explore cuisines <span aria-hidden="true">→</span></a>
+    </div>
+  </aside>
+  <section class="feed-main" aria-labelledby="feed-heading">
+    <header class="feed-header">
+      <p class="ui-label">Following feed</p>
+      <h1 id="feed-heading" class="display-title">Your cuisine feed</h1>
+      <p class="body-copy">The latest recipes from the cuisines you follow, gathered in one place.</p>
+      <a class="btn btn-secondary-app" routerLink="/recipes" fragment="cuisine-discovery">Explore cuisines</a>
+    </header>
 
-  @if (isLoading) {
-    <div class="feed-stack" role="status" aria-label="Loading feed">
-      @for (item of [1, 2]; track item) {
-        <div class="post-skeleton" aria-hidden="true"><div class="skeleton-header"></div><div class="skeleton-image"></div><div class="skeleton-caption"></div></div>
-      }
-    </div>
-  }
-  @if (!isLoading && loadError) {
-    <div class="feed-error" role="alert"><p>We couldn't load your feed. Please try again.</p><button type="button" class="btn btn-secondary-app" (click)="loadFeed()">Try again</button></div>
-  }
-  @if (!isLoading && !loadError && recipes.length === 0) {
-    <app-empty-state title="Your feed is empty" message="Follow cuisines to discover their latest recipes." actionLabel="Explore cuisines" actionLink="/recipes"></app-empty-state>
-  }
-  @if (!isLoading && !loadError && recipes.length) {
-    <div class="feed-stack">
-      @for (recipe of recipes; track trackRecipe($index, recipe)) {
-        <app-feed-post [recipe]="recipe" [isLikeBusy]="busyLikes.has(recipe.id)" [isFavoriteBusy]="busyFavorites.has(recipe.id)" (likeToggled)="toggleLike($event)" (favoriteToggled)="toggleFavorite($event)"></app-feed-post>
-      }
-    </div>
-    @if (currentPage < totalPages) {
-      <div class="feed-more">
-        @if (isLoadingMore) { <p role="status">Loading more recipes…</p> }
-        @else if (loadMoreError) { <p role="alert">Couldn't load more recipes.</p><button type="button" class="btn btn-secondary-app" (click)="retryMore()">Try again</button> }
-        @else { <div #sentinel class="sentinel" aria-hidden="true"></div><button type="button" class="btn btn-secondary-app" (click)="loadMore()">Load more</button> }
+    @if (isLoading) {
+      <div class="feed-stack" role="status" aria-label="Loading feed">
+        @for (item of [1, 2]; track item) {
+          <div class="post-skeleton" aria-hidden="true"><div class="skeleton-header"></div><div class="skeleton-image"></div><div class="skeleton-caption"></div></div>
+        }
       </div>
     }
-  }
+    @if (!isLoading && loadError) {
+      <div class="feed-error" role="alert"><p>We couldn't load your feed. Please try again.</p><button type="button" class="btn btn-secondary-app" (click)="loadFeed()">Try again</button></div>
+    }
+    @if (!isLoading && !loadError && recipes.length === 0) {
+      <app-empty-state title="Your feed is empty" message="Follow cuisines to discover their latest recipes." actionLabel="Explore cuisines" actionLink="/recipes"></app-empty-state>
+    }
+    @if (!isLoading && !loadError && recipes.length) {
+      <div class="feed-stack">
+        @for (recipe of recipes; track trackRecipe($index, recipe)) {
+          <app-feed-post [recipe]="recipe" [isLikeBusy]="busyLikes.has(recipe.id)" [isFavoriteBusy]="busyFavorites.has(recipe.id)" (likeToggled)="toggleLike($event)" (favoriteToggled)="toggleFavorite($event)"></app-feed-post>
+        }
+      </div>
+      @if (currentPage < totalPages) {
+        <div class="feed-more">
+          @if (isLoadingMore) { <p role="status">Loading more recipes…</p> }
+          @else if (loadMoreError) { <p role="alert">Couldn't load more recipes.</p><button type="button" class="btn btn-secondary-app" (click)="retryMore()">Try again</button> }
+          @else { <div #sentinel class="sentinel" aria-hidden="true"></div><button type="button" class="btn btn-secondary-app" (click)="loadMore()">Load more</button> }
+        </div>
+      }
+    }
+  </section>
+  <aside class="feed-sidebar discovery-sidebar" aria-labelledby="discovery-heading">
+    <div class="sidebar-card">
+      <p class="sidebar-eyebrow">Find your next favorite</p>
+      <h2 id="discovery-heading">Discover more</h2>
+      @if (followingLoading || cuisinesLoading) {
+        <p class="sidebar-message" role="status">Loading cuisines…</p>
+      } @else if (followingError || cuisinesError) {
+        <p class="sidebar-message" role="alert">Could not load cuisines to discover.</p>
+        @if (followingError) { <button type="button" class="sidebar-retry" (click)="loadFollowedCuisines()">Retry following</button> }
+        @if (cuisinesError) { <button type="button" class="sidebar-retry" (click)="loadAvailableCuisines()">Retry cuisines</button> }
+      } @else if (!discoverCuisines.length) {
+        <p class="sidebar-message">No more cuisines to discover right now.</p>
+      } @else {
+        <ul class="cuisine-list">
+          @for (cuisine of discoverCuisines; track cuisine.id) {
+            <li><a class="cuisine-link" routerLink="/recipes" [queryParams]="{ cuisineId: cuisine.id }" [attr.aria-label]="'Explore ' + cuisine.name + ' recipes'">
+              <img [src]="cuisineImage(cuisine)" (error)="onCuisineImageError($event)" alt="" width="44" height="44" loading="lazy">
+              <span>{{ cuisine.name }}</span><span class="cuisine-chevron" aria-hidden="true">›</span>
+            </a></li>
+          }
+        </ul>
+      }
+      <a class="sidebar-explore" routerLink="/recipes" fragment="cuisine-discovery">Explore recipes <span aria-hidden="true">→</span></a>
+    </div>
+  </aside>
 </section>

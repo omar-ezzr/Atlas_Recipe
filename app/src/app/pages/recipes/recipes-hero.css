@@ -224,7 +224,3 @@
   .hero-background { transition:none; }
   .hero-slide-copy { animation:none; }
 }
-
-.hero-controls { position:absolute; right:0; bottom:84px; display:flex; gap:.5rem; }
-.hero-controls button { min-width:40px; min-height:40px; border:1px solid #b8c6b8; border-radius:50%; background:#faf8f2; color:#193d32; font-size:1.5rem; cursor:pointer; }
-.hero-controls button:focus-visible { outline:2px solid #244e3a; outline-offset:2px; }

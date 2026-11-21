@@ -1,8 +1,13 @@
 
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy, DestroyRef, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastrService } from '@openng/ngx-toastr';
 import { FeedRecipe } from '../../models/feed.model';
+import { Cuisine } from '../../models/cuisine.model';
+import { CuisineService } from '../../services/cuisine.service';
+import { API_BASE_URL } from '../../app-api.config';
+import { resolveAssetUrl } from '../../core/utils/asset-url.util';
 import { DifficultyLevel, Recipe } from '../../models/recipe.model';
 import { FavoriteService } from '../../services/favorite.service';
 import { FeedService } from '../../services/feed.service';
@@ -21,6 +26,13 @@ import { AuthRequiredService } from '../../shared/components/auth-required-dialo
 })
 export class FeedComponent implements OnInit, OnDestroy {
   recipes: Recipe[] = [];
+  followedCuisines: Cuisine[] = [];
+  availableCuisines: Cuisine[] = [];
+  followingLoading = false;
+  cuisinesLoading = false;
+  followingError = false;
+  cuisinesError = false;
+  private readonly destroyRef = inject(DestroyRef);
   isLoading = false;
   loadError = false;
   currentPage = 1;
@@ -43,6 +55,7 @@ export class FeedComponent implements OnInit, OnDestroy {
 
   constructor(
     private feedService: FeedService,
+    private cuisineService: CuisineService,
     private likeService: LikeService,
     private favoriteService: FavoriteService,
     private toastr: ToastrService,
@@ -57,9 +70,55 @@ export class FeedComponent implements OnInit, OnDestroy {
       }, { rootMargin: '300px' });
     }
     this.loadFeed();
+    this.loadFollowedCuisines();
+    this.loadAvailableCuisines();
   }
 
   ngOnDestroy(): void { this.destroyed = true; this.observer?.disconnect(); }
+
+  loadFollowedCuisines(): void {
+    if (this.followingLoading) return;
+    this.followingLoading = true;
+    this.followingError = false;
+    this.cuisineService.getFollowing().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: cuisines => { this.followedCuisines = this.uniqueCuisines(cuisines); this.followingLoading = false; },
+      error: () => { this.followingError = true; this.followingLoading = false; }
+    });
+  }
+
+  loadAvailableCuisines(): void {
+    if (this.cuisinesLoading) return;
+    this.cuisinesLoading = true;
+    this.cuisinesError = false;
+    this.cuisineService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: cuisines => { this.availableCuisines = this.uniqueCuisines(cuisines.filter(cuisine => cuisine.isActive)); this.cuisinesLoading = false; },
+      error: () => { this.cuisinesError = true; this.cuisinesLoading = false; }
+    });
+  }
+
+  get discoverCuisines(): Cuisine[] {
+    if (this.followingLoading || this.followingError || this.cuisinesLoading || this.cuisinesError) return [];
+    const followedIds = new Set(this.followedCuisines.map(cuisine => cuisine.id));
+    return this.availableCuisines.filter(cuisine => !followedIds.has(cuisine.id)).slice(0, 5);
+  }
+
+  cuisineImage(cuisine: Cuisine): string {
+    return resolveAssetUrl(cuisine.imageUrl, API_BASE_URL);
+  }
+
+  onCuisineImageError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    if (!image.src.endsWith('/assets/recipe-placeholder.webp')) image.src = '/assets/recipe-placeholder.webp';
+  }
+
+  private uniqueCuisines(cuisines: Cuisine[]): Cuisine[] {
+    const ids = new Set<string>();
+    return cuisines.filter(cuisine => {
+      if (ids.has(cuisine.id)) return false;
+      ids.add(cuisine.id);
+      return true;
+    });
+  }
 
   loadFeed(): void {
     if (this.isLoading) return;

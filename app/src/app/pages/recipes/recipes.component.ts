@@ -62,24 +62,20 @@ export class RecipesComponent implements OnInit, OnDestroy {
   loadedHeroSlides = new Set<number>();
   private readonly preloadedHeroImages = new Set<string>();
   private heroTimer?: ReturnType<typeof setInterval>;
-  private motionPreference?: MediaQueryList;
-  private readonly onMotionPreferenceChange = (): void => this.startHeroSlideshow();
 
   get heroSlide(): HeroSlide | undefined { return this.heroSlides[this.heroSlideIndex()]; }
-  get reducedHeroMotion(): boolean { return this.motionPreference?.matches ?? false; }
 
   private startHeroSlideshow(): void {
     clearInterval(this.heroTimer);
     this.heroTimer = undefined;
     if (this.heroSlides.length < 2) return;
     this.preloadNextHeroImage();
-    if (this.reducedHeroMotion) return;
-    this.heroTimer = setInterval(() => this.moveHeroSlide(1), HERO_INTERVAL_MS);
+    this.heroTimer = setInterval(() => this.moveHeroSlide(), HERO_INTERVAL_MS);
   }
 
-  moveHeroSlide(direction: number): void {
+  private moveHeroSlide(): void {
     if (this.heroSlides.length < 2) return;
-    const nextIndex = (this.heroSlideIndex() + direction + this.heroSlides.length) % this.heroSlides.length;
+    const nextIndex = (this.heroSlideIndex() + 1) % this.heroSlides.length;
     this.loadedHeroSlides.add(nextIndex);
     this.heroSlideIndex.set(nextIndex);
     this.preloadNextHeroImage();
@@ -98,7 +94,6 @@ export class RecipesComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearInterval(this.heroTimer);
     clearTimeout(this.cuisineMeasureTimer);
-    this.motionPreference?.removeEventListener('change', this.onMotionPreferenceChange);
   }
 
 
@@ -166,8 +161,6 @@ constructor(
   // INIT
   // ========================
 ngOnInit() {
-  this.motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  this.motionPreference?.addEventListener('change', this.onMotionPreferenceChange);
   this.loadCategories();
   this.loadCuisines();
   this.loadFollowedCuisines();

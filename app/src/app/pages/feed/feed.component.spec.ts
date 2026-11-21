@@ -6,6 +6,7 @@ import { Subject, of, throwError } from 'rxjs';
 import { FeedComponent } from './feed.component';
 import { FavoriteService } from '../../services/favorite.service';
 import { FeedService } from '../../services/feed.service';
+import { CuisineService } from '../../services/cuisine.service';
 import { LikeService } from '../../services/like.service';
 import { ToastrService } from '@openng/ngx-toastr';
 import { DifficultyLevel } from '../../models/recipe.model';
@@ -15,6 +16,10 @@ import { AuthRequiredService } from '../../shared/components/auth-required-dialo
 describe('FeedComponent', () => {
   let fixture: ComponentFixture<FeedComponent>;
   let likeService: jasmine.SpyObj<LikeService>;
+  let cuisines: jasmine.SpyObj<CuisineService>;
+  const followed = { id: 'moroccan', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true };
+  const italian = { id: 'italian', name: 'Italian', slug: 'italian', countryCode: 'IT', isActive: true };
+  const inactive = { id: 'inactive', name: 'Inactive', slug: 'inactive', countryCode: 'XX', isActive: false };
 
   const feedRecipe = {
     id: 'recipe-1',
@@ -35,6 +40,9 @@ describe('FeedComponent', () => {
   };
 
   beforeEach(async () => {
+    cuisines = jasmine.createSpyObj<CuisineService>('CuisineService', ['getAll', 'getFollowing']);
+    cuisines.getFollowing.and.returnValue(of([followed]));
+    cuisines.getAll.and.returnValue(of([followed, italian, italian, inactive]));
     likeService = jasmine.createSpyObj<LikeService>('LikeService', ['like', 'unlike']);
     likeService.like.and.returnValue(of(void 0));
     likeService.unlike.and.returnValue(of(void 0));
@@ -46,6 +54,7 @@ describe('FeedComponent', () => {
         provideRouter([]),
         { provide: FeedService, useValue: { getFeed: () => of({ items: [feedRecipe], total: 1, page: 1, pageSize: 10, totalPages: 1 }) } },
         { provide: LikeService, useValue: likeService },
+        { provide: CuisineService, useValue: cuisines },
         { provide: FavoriteService, useValue: { add: () => of(void 0), remove: () => of(void 0) } },
         { provide: AuthService, useValue: { hasStoredSession: () => true } },
         { provide: AuthRequiredService, useValue: { open: jasmine.createSpy('open') } },
@@ -54,6 +63,52 @@ describe('FeedComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(FeedComponent);
+  });
+
+  it('loads the sidebars once and lists only distinct, active, unfollowed cuisines', () => {
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const following = element.querySelector('.following-sidebar')!;
+    const discovery = element.querySelector('.discovery-sidebar')!;
+    expect(cuisines.getFollowing).toHaveBeenCalledTimes(1);
+    expect(cuisines.getAll).toHaveBeenCalledTimes(1);
+    expect(following.textContent).toContain('Moroccan');
+    expect(following.querySelector('a[aria-label="Explore Moroccan recipes"]')?.getAttribute('href')).toContain('cuisineId=moroccan');
+    expect(discovery.textContent).toContain('Italian');
+    expect(discovery.textContent).not.toContain('Moroccan');
+    expect(discovery.textContent).not.toContain('Inactive');
+    expect(discovery.querySelectorAll('.cuisine-link').length).toBe(1);
+    expect(discovery.querySelector('img')?.getAttribute('loading')).toBe('lazy');
+    expect(element.querySelector('app-feed-post')).not.toBeNull();
+  });
+
+  it('handles empty following and no remaining discovery cuisines', () => {
+    cuisines.getFollowing.and.returnValue(of([]));
+    cuisines.getAll.and.returnValue(of([]));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain("You aren't following any cuisines yet.");
+    expect(fixture.nativeElement.textContent).toContain('No more cuisines to discover right now.');
+    expect(fixture.nativeElement.querySelector('.following-sidebar .sidebar-explore')).not.toBeNull();
+  });
+
+  it('does not suggest followed cuisines when following fails and allows retry', () => {
+    cuisines.getFollowing.and.returnValue(throwError(() => new Error('offline')));
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.following-sidebar [role=alert]')).not.toBeNull();
+    expect(element.querySelector('.discovery-sidebar .cuisine-link')).toBeNull();
+    cuisines.getFollowing.and.returnValue(of([followed]));
+    (element.querySelector('.following-sidebar button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(element.querySelector('.discovery-sidebar')?.textContent).toContain('Italian');
+  });
+
+  it('falls back to a placeholder if a sidebar image fails', () => {
+    fixture.detectChanges();
+    const image = fixture.nativeElement.querySelector('.cuisine-link img') as HTMLImageElement;
+    image.src = '/missing.jpg';
+    image.dispatchEvent(new Event('error'));
+    expect(image.src).toContain('/assets/recipe-placeholder.webp');
   });
 
   it('loads a following feed with like state', () => {

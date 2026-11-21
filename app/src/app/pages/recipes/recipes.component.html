@@ -54,12 +54,7 @@
         <span><strong>{{ slide.badge }}</strong><small>{{ slide.detail }}</small></span>
       </div>
     }
-    @if (reducedHeroMotion && heroSlides.length > 1) {
-      <div class="hero-controls" aria-label="Cuisine highlights navigation">
-        <button type="button" (click)="moveHeroSlide(-1)" aria-label="Previous cuisine">‹</button>
-        <button type="button" (click)="moveHeroSlide(1)" aria-label="Next cuisine">›</button>
-      </div>
-    }
+
   </div>
 </header>
 

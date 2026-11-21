@@ -285,20 +285,45 @@ describe('RecipesComponent', () => {
     expect(component.heroSlide?.cuisine).toBe('French');
   }));
 
-  it('provides manual navigation when reduced motion is requested', fakeAsync(() => {
+  it('rotates automatically with reduced motion enabled', fakeAsync(() => {
     fixture.destroy();
     const media = { matches: true, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
     spyOn(window, 'matchMedia').and.returnValue(media);
     fixture = TestBed.createComponent(RecipesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    tick(6000);
+    expect(component.heroSlide?.cuisine).toBe('Italian');
+    tick(6000);
+    expect(component.heroSlide?.cuisine).toBe('French');
+    fixture.destroy();
+  }));
+
+  it('retains the background fade when normal motion is enabled', () => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    const background = fixture.nativeElement.querySelector('.hero-background.is-active') as HTMLElement;
+    expect(getComputedStyle(background).transitionDuration).toBe('1s');
+    fixture.nativeElement.remove();
+  });
+
+  it('does not render slideshow navigation or playback controls', () => {
+    const hero = fixture.nativeElement.querySelector('.recipes-hero') as HTMLElement;
+    expect(hero.querySelector('.hero-controls')).toBeNull();
+    for (const label of ['Previous cuisine', 'Next cuisine', 'Pause slideshow', 'Play slideshow']) {
+      expect(hero.querySelector(`[aria-label="${label}"]`)).toBeNull();
+    }
+  });
+
+  it('does not rotate when only one active cuisine is available', fakeAsync(() => {
+    const service = TestBed.inject(CuisineService);
+    spyOn(service, 'getAll').and.returnValue(of([heroCuisines[0]]));
+    component.loadCuisines();
+    fixture.detectChanges();
     tick(12000);
     expect(component.heroSlide?.cuisine).toBe('Moroccan');
-    (fixture.nativeElement.querySelector('[aria-label="Next cuisine"]') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(component.heroSlide?.cuisine).toBe('Italian');
-    (fixture.nativeElement.querySelector('[aria-label="Previous cuisine"]') as HTMLButtonElement).click();
-    expect(component.heroSlide?.cuisine).toBe('Moroccan');
+    expect(fixture.nativeElement.querySelector('.hero-controls')).toBeNull();
     fixture.destroy();
   }));
 
@@ -312,26 +337,6 @@ describe('RecipesComponent', () => {
     tick(3000);
     expect(component.heroSlide?.cuisine).toBe('Italian');
     fixture.destroy();
-  }));
-
-  it('pauses and resumes on motion preference changes', fakeAsync(() => {
-    fixture.destroy();
-    let onChange: () => void = () => {};
-    const media = { matches: false, addEventListener: (_type: string, listener: () => void) => { onChange = listener; }, removeEventListener: jasmine.createSpy('removeEventListener') };
-    spyOn(window, 'matchMedia').and.returnValue(media as unknown as MediaQueryList);
-    fixture = TestBed.createComponent(RecipesComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    media.matches = true;
-    onChange();
-    tick(12000);
-    expect(component.heroSlide?.cuisine).toBe('Moroccan');
-    media.matches = false;
-    onChange();
-    tick(6000);
-    expect(component.heroSlide?.cuisine).toBe('Italian');
-    fixture.destroy();
-    expect(media.removeEventListener).toHaveBeenCalled();
   }));
 
   it('sends difficulty filter as a string', () => {
