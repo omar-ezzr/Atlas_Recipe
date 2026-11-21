@@ -581,7 +581,7 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
 
         (await follower.DeleteAsync($"/api/cuisines/{_factory.CuisineId}/follow")).StatusCode.Should().Be(HttpStatusCode.NoContent);
         var emptyFeed = await follower.GetStringAsync("/api/feed?page=1&pageSize=10");
-        emptyFeed.Should().NotContain(recipeId.ToString());
+        emptyFeed.Should().Contain(recipeId.ToString());
     }
 
     [Fact]
@@ -616,7 +616,7 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
         (await anonymous.DeleteAsync($"/api/cuisines/{followed}/follow")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await client.PostAsync($"/api/cuisines/{inactive}/follow", null)).StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await client.PostAsync($"/api/cuisines/{Guid.NewGuid()}/follow", null)).StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await client.GetStringAsync("/api/feed")).Should().Contain("\"total\":0");
+        (await client.GetStringAsync("/api/feed")).Should().Contain(excludedRecipe.ToString());
         (await client.PostAsync($"/api/cuisines/{followed}/follow", null)).EnsureSuccessStatusCode();
         (await client.PostAsync($"/api/cuisines/{followed}/follow", null)).EnsureSuccessStatusCode();
         using (var scope = _factory.Services.CreateScope())
@@ -633,7 +633,7 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
         (await client.GetStringAsync($"/api/cuisines/{followed}/follow-status")).Should().Contain("\"isFollowing\":true");
         (await client.DeleteAsync($"/api/cuisines/{followed}/follow")).EnsureSuccessStatusCode();
         (await client.DeleteAsync($"/api/cuisines/{followed}/follow")).EnsureSuccessStatusCode();
-        (await client.GetStringAsync("/api/feed")).Should().Contain("\"total\":0");
+        (await client.GetStringAsync("/api/feed")).Should().Contain(excludedRecipe.ToString());
     }
 
     [Fact]

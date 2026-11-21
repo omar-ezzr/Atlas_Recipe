@@ -25,6 +25,6 @@ public sealed class FeedController : ControllerBase
             return this.UnauthorizedIdentityProblem();
         }
 
-        return Ok(await _feedService.GetFollowingFeedAsync(currentUserId, page, pageSize, cancellationToken));
+        return Ok(await _feedService.GetPersonalizedFeedAsync(currentUserId, page, pageSize, cancellationToken));
     }
 }

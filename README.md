@@ -18,7 +18,7 @@ Recepie is a full-stack social cooking platform where people publish recipes, sh
 ### Social features
 
 - Public user profiles with recipe grids and follower/following information.
-- Follow and unfollow cooks, then browse a personalized feed of their recipes.
+- Follow and unfollow cuisines, then browse a personalized feed ranked by recent interests, freshness, and capped community engagement.
 - Like recipes, save private favorites, comment, and submit ratings/reviews.
 - Receive database-backed notifications for follows, likes, and comments.
 
@@ -287,6 +287,8 @@ The current deployment model separates the static frontend, API, SQL Server, and
 Production requires persistent SQL Server and media storage, TLS/reverse-proxy or platform routing, environment-based configuration and secrets, and explicit migrations. See the [production runbook](docs/PRODUCTION_RUNBOOK.md) for release sequencing, backups, health checks, smoke testing, and rollback guidance.
 
 Useful API entry points include `GET /health/live`, `GET /health/ready`, `/api/Auth`, `/api/Recipes`, `/api/recipes/{recipeId}/likes`, `/api/recipes/{recipeId}/comments`, `/api/feed`, `/api/notifications`, and `/api/users`.
+
+The personalized feed ranks published recipes by the top three categories from the last 180 days of saves (5), positive ratings (4), likes (3), and distinct commented recipes (1). Category ranks add 40, 25, or 12 points; followed cuisines add 20; freshness adds up to 25. Distinct-user likes, commenters, saves, and positive ratings each add up to 5 points. The feed uses offset pagination; changing engagement or preferences between page requests can shift rankings and cause items to be repeated or missed. Refresh to see updated recommendations.
 
 ## Known Limitations / Roadmap
 

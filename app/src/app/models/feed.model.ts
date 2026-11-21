@@ -15,6 +15,8 @@ export interface FeedRecipe {
   createdAt: string;
   author: RecipeAuthor;
   cuisine: NamedSummary;
+  category: NamedSummary;
+  isFollowingCuisine: boolean;
   region?: NamedSummary | null;
   isTraditional: boolean;
   likeCount: number;

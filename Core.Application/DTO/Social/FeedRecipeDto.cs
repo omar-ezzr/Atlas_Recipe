@@ -14,6 +14,8 @@ public sealed class FeedRecipeDto
     public DateTime CreatedAt { get; init; }
     public required AuthorDto Author { get; init; }
     public required NamedSummaryDto Cuisine { get; init; }
+    public required NamedSummaryDto Category { get; init; }
+    public bool IsFollowingCuisine { get; init; }
     public NamedSummaryDto? Region { get; init; }
     public bool IsTraditional { get; init; }
     public int LikeCount { get; init; }

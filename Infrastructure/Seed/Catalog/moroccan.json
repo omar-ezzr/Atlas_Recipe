@@ -1,0 +1,74 @@
+[
+  {
+    "title": "Chicken Tagine with Preserved Lemon and Olives",
+    "description": "Chicken simmered with onions, warming spices, preserved lemon and green olives in a fragrant sauce.",
+    "cuisine": "moroccan", "category": "Hot Dishes", "image": "moroccan-chicken-tagine-lemon-olives.jpg", "minutes": 100, "difficulty": "Medium",
+    "traditionalName": "Djaj mqualli", "origin": "A Moroccan chicken tagine traditionally flavored with preserved lemon and olives.", "traditional": true, "occasion": "Family meal",
+    "ingredients": [ ["Chicken pieces", "1.5 kg"], ["Onions", "2, finely chopped"], ["Garlic", "3 cloves, crushed"], ["Preserved lemon", "1"], ["Green olives", "120 g"], ["Ground ginger", "1 tsp"], ["Ground turmeric", "1 tsp"], ["Parsley and cilantro", "1 small bunch, chopped"], ["Olive oil", "3 tbsp"], ["Water", "250 ml"], ["Salt and black pepper", "to taste"] ],
+    "steps": ["Mix the chicken with garlic, ginger, turmeric, pepper, herbs and a little salt; preserved lemon and olives add salt later.", "Soften the onions in olive oil in a heavy covered pot. Add the chicken and turn to coat, then add the water.", "Cover and simmer gently, turning the pieces occasionally, until the chicken is cooked through and tender, about 45–60 minutes.", "Rinse the olives if very salty. Add them and the preserved lemon, cut into strips; simmer for 10 minutes and reduce the sauce uncovered. Taste for seasoning and serve with bread."]
+  },
+  {
+    "title": "Seven-Vegetable Couscous",
+    "description": "Steamed couscous topped with chickpeas and a generous selection of vegetables in a ginger-scented broth.",
+    "cuisine": "moroccan", "category": "Pasta & Grains", "image": "moroccan-couscous-seven-vegetables.jpg", "minutes": 120, "difficulty": "Hard",
+    "traditionalName": "Seksu b'sba khodra", "origin": "Moroccan couscous with vegetables is often shared as a family meal, especially on Fridays.", "traditional": true, "occasion": "Friday family lunch",
+    "ingredients": [ ["Couscous", "500 g"], ["Cooked chickpeas", "250 g"], ["Carrots", "3"], ["Turnips", "2"], ["Zucchini", "2"], ["Pumpkin", "400 g"], ["Cabbage", "300 g"], ["Tomatoes", "3"], ["Onion", "1"], ["Ground ginger", "1 tsp"], ["Turmeric", "1 tsp"], ["Olive oil", "3 tbsp"], ["Water", "1.5 litres"], ["Salt and pepper", "to taste"] ],
+    "steps": ["Cut the vegetables into large pieces. Soften the onion in oil in the bottom of a couscoussier or a large pot, then add tomatoes, spices and water.", "Simmer the carrots, turnips and cabbage until beginning to soften. Add pumpkin, zucchini and cooked chickpeas and simmer until the vegetables are tender but retain their shape.", "Moisten and separate the couscous with your fingers, then steam over the broth in a lined steamer. Break up the grains with a little salted water and repeat until fluffy and tender.", "Mound the couscous on a platter, arrange the vegetables and chickpeas over it, and ladle on some broth. Serve the remaining broth separately."]
+  },
+  {
+    "title": "Harira", "description": "A tomato, chickpea and lentil soup scented with herbs and warm spices, traditionally served during Ramadan.",
+    "cuisine": "moroccan", "category": "Soups", "image": "moroccan-harira.jpg", "minutes": 100, "difficulty": "Medium",
+    "traditionalName": "Harira", "origin": "Harira is a Moroccan soup with many regional and household variations.", "traditional": true, "occasion": "Ramadan iftar",
+    "ingredients": [ ["Tomatoes", "600 g, grated or puréed"], ["Cooked chickpeas", "250 g"], ["Brown lentils", "100 g"], ["Onion", "1, finely chopped"], ["Celery", "2 stalks, chopped"], ["Parsley and cilantro", "1 bunch, chopped"], ["Ground ginger", "1 tsp"], ["Turmeric", "1/2 tsp"], ["Ground cinnamon", "1/4 tsp"], ["Vermicelli", "50 g"], ["Flour", "2 tbsp"], ["Olive oil", "2 tbsp"], ["Water", "1.5 litres"], ["Salt and pepper", "to taste"] ],
+    "steps": ["Soften the onion and celery in oil in a large pot. Stir in ginger, turmeric and cinnamon.", "Add tomatoes, lentils, herbs and water. Simmer until the lentils are tender, about 35 minutes.", "Add cooked chickpeas and vermicelli and simmer until the pasta is cooked.", "Whisk the flour with cold water until smooth and gradually stir into the simmering soup. Cook for another 10 minutes, stirring, and season to taste."]
+  },
+  {
+    "title": "Chicken Pastilla", "description": "A crisp layered pastry filled with saffron chicken, onion, eggs and cinnamon-scented almonds.",
+    "cuisine": "moroccan", "category": "Pastries", "image": "moroccan-chicken-pastilla.jpg", "minutes": 150, "difficulty": "Hard",
+    "traditionalName": "Bastilla b'djaj", "origin": "Moroccan pastilla is a festive sweet-savory pastry, with fillings that vary by household and region.", "traditional": true, "occasion": "Celebration",
+    "ingredients": [ ["Chicken thighs", "1 kg"], ["Onions", "3, chopped"], ["Eggs", "4"], ["Almonds", "200 g"], ["Warqa or filo pastry", "10 sheets"], ["Butter", "80 g, melted"], ["Ground ginger", "1 tsp"], ["Saffron", "1 pinch"], ["Cinnamon", "1 tsp"], ["Powdered sugar", "2 tbsp"], ["Parsley and cilantro", "1 bunch, chopped"], ["Salt and pepper", "to taste"] ],
+    "steps": ["Simmer the chicken and onions with ginger, saffron, herbs, seasoning and enough water to prevent sticking until the chicken is tender. Remove the meat, discard bones and shred it.", "Reduce the onion sauce until thick. Beat in the eggs and stir gently over low heat until set; cool. Toast the almonds, chop them and mix with cinnamon and sugar.", "Brush pastry sheets with melted butter and overlap them in a round pan, leaving an overhang. Layer the chicken, onion and egg mixture, then almonds.", "Fold the overhanging pastry over the filling, cover with another buttered sheet, and bake at 190°C until crisp and golden, about 30–40 minutes. Rest briefly before serving."]
+  },
+  {
+    "title": "Rfissa with Chicken and Lentils", "description": "Tender spiced chicken and lentils served over torn, layered flatbread and moistened with aromatic broth.",
+    "cuisine": "moroccan", "category": "Hot Dishes", "image": "moroccan-rfissa.jpg", "minutes": 150, "difficulty": "Hard",
+    "traditionalName": "Rfissa", "origin": "Rfissa is a Moroccan dish often prepared for family gatherings and after childbirth.", "traditional": true, "occasion": "Family gathering",
+    "ingredients": [ ["Chicken pieces", "1.5 kg"], ["Brown lentils", "200 g"], ["Onions", "3, sliced"], ["Msemen or trid flatbread", "6 pieces"], ["Fenugreek seeds", "1 tbsp"], ["Ground ginger", "1 tsp"], ["Turmeric", "1 tsp"], ["Ras el hanout", "1 tsp"], ["Saffron", "1 pinch"], ["Olive oil", "3 tbsp"], ["Water", "1.5 litres"], ["Salt and pepper", "to taste"] ],
+    "steps": ["Rinse the lentils and soak the fenugreek seeds in water while preparing the remaining ingredients.", "Cook onions in oil with ginger, turmeric, ras el hanout and saffron. Add chicken and turn to coat; add water and simmer covered.", "Add lentils and drained fenugreek; cook until the lentils and chicken are tender, adding water as needed for a generous broth. Check the chicken is fully cooked and season.", "Warm and tear the flatbread into a large serving dish. Ladle broth and lentils over it, arrange chicken on top and serve immediately."]
+  },
+  {
+    "title": "Msemen", "description": "Layered Moroccan pan-fried flatbreads with a crisp exterior and tender, chewy layers.",
+    "cuisine": "moroccan", "category": "Breads", "image": "moroccan-msemen.jpg", "minutes": 90, "difficulty": "Medium",
+    "traditionalName": "Msemen", "origin": "Msemen is a folded Moroccan flatbread commonly served with tea.", "traditional": true, "occasion": "Tea time",
+    "ingredients": [ ["Plain flour", "400 g"], ["Fine semolina", "150 g, plus extra for folding"], ["Salt", "1 tsp"], ["Water", "about 340 ml"], ["Neutral oil", "4 tbsp"], ["Butter", "60 g, melted"], ["Honey", "to serve"] ],
+    "steps": ["Mix flour, semolina and salt. Add water gradually and knead until smooth and pliable; rest the dough covered for 20 minutes.", "Divide into balls and coat lightly with oil. Flatten each ball on an oiled surface until very thin, brush with butter and sprinkle lightly with semolina.", "Fold opposite sides inward, then fold the ends to make a layered square. Rest briefly and flatten each square gently.", "Cook on a hot, lightly oiled griddle over medium heat, turning several times, until golden and cooked through. Serve warm with honey if desired."]
+  },
+  {
+    "title": "Baghrir", "description": "Soft semolina pancakes with a characteristic honeycomb surface, served warm with butter and honey.",
+    "cuisine": "moroccan", "category": "Breads", "image": "moroccan-baghrir.jpg", "minutes": 50, "difficulty": "Medium",
+    "traditionalName": "Baghrir", "origin": "Baghrir is a North African semolina pancake enjoyed in Morocco and neighboring countries.", "traditional": true, "occasion": "Tea time",
+    "ingredients": [ ["Fine semolina", "250 g"], ["Plain flour", "50 g"], ["Instant yeast", "1 tsp"], ["Baking powder", "2 tsp"], ["Sugar", "1 tsp"], ["Salt", "1/2 tsp"], ["Lukewarm water", "500 ml"], ["Butter", "40 g"], ["Honey", "3 tbsp"] ],
+    "steps": ["Blend semolina, flour, yeast, baking powder, sugar, salt and water until smooth and pourable.", "Rest the batter for 20–30 minutes until lightly bubbly; stir gently before cooking.", "Pour a small ladleful into a warm nonstick pan. Cook over medium-low heat on one side only until the surface is covered in holes and no wet batter remains.", "Transfer to a plate without stacking until cool enough not to stick. Warm butter and honey together and spoon over the pancakes to serve."]
+  },
+  {
+    "title": "Zaalouk", "description": "A smoky eggplant and tomato salad cooked with garlic, paprika, cumin and olive oil.",
+    "cuisine": "moroccan", "category": "Salads & Starters", "image": "moroccan-zaalouk.jpg", "minutes": 55, "difficulty": "Easy",
+    "traditionalName": "Zaalouk", "origin": "Zaalouk is a Moroccan cooked vegetable salad, often served with bread.", "traditional": true, "occasion": "Starter or side dish",
+    "ingredients": [ ["Eggplants", "2 medium"], ["Tomatoes", "3, grated"], ["Garlic", "3 cloves, minced"], ["Olive oil", "3 tbsp"], ["Ground cumin", "1 tsp"], ["Paprika", "1 tsp"], ["Parsley and cilantro", "2 tbsp, chopped"], ["Lemon juice", "1 tbsp"], ["Salt and pepper", "to taste"] ],
+    "steps": ["Roast the eggplants at 220°C until collapsed and tender, about 30–40 minutes. Cool, peel and chop the flesh.", "Simmer the tomatoes, garlic, oil, cumin and paprika in a wide pan for 10 minutes.", "Add the eggplant and mash roughly. Cook uncovered, stirring, until excess moisture has evaporated and the mixture is thick.", "Stir in herbs and lemon juice, season and serve warm or at room temperature with bread."]
+  },
+  {
+    "title": "Bissara", "description": "A comforting purée of dried split fava beans, garlic and olive oil finished with cumin and paprika.",
+    "cuisine": "moroccan", "category": "Soups", "image": "moroccan-bissara.jpg", "minutes": 90, "difficulty": "Easy",
+    "traditionalName": "Bissara", "origin": "Bissara is a Moroccan dried-legume purée, particularly welcome in cool weather.", "traditional": true, "occasion": "Everyday meal",
+    "ingredients": [ ["Dried split fava beans", "350 g"], ["Garlic", "4 cloves"], ["Olive oil", "3 tbsp, plus extra to finish"], ["Ground cumin", "1 tsp"], ["Paprika", "1 tsp"], ["Water", "1.5 litres, plus more as needed"], ["Salt", "to taste"], ["Lemon", "1, cut into wedges"] ],
+    "steps": ["Rinse the split fava beans and check for debris. Put them in a pot with garlic and water.", "Bring to a boil, skim any foam, and simmer until the beans are completely tender, adding water if needed.", "Blend until smooth, then stir in olive oil and salt. Add hot water to reach a thick soup consistency and heat through.", "Serve with cumin, paprika, a drizzle of olive oil and lemon wedges."]
+  },
+  {
+    "title": "Chebakia", "description": "Flower-shaped sesame pastries fried until crisp, dipped in honey and sprinkled with sesame seeds.",
+    "cuisine": "moroccan", "category": "Pastries", "image": "moroccan-chebakia.jpg", "minutes": 150, "difficulty": "Hard",
+    "traditionalName": "Chebakia", "origin": "Chebakia is a Moroccan honey-and-sesame pastry often served with harira during Ramadan.", "traditional": true, "occasion": "Ramadan iftar",
+    "ingredients": [ ["Plain flour", "500 g"], ["Sesame seeds", "150 g, toasted and ground, plus extra to finish"], ["Ground anise", "1 tsp"], ["Ground cinnamon", "1 tsp"], ["Butter", "50 g, melted"], ["Orange blossom water", "2 tbsp"], ["Vinegar", "1 tbsp"], ["Water", "about 150 ml"], ["Honey", "500 g"], ["Neutral oil", "for frying"], ["Salt", "1 pinch"] ],
+    "steps": ["Mix flour, ground sesame, anise, cinnamon and salt. Work in butter, orange blossom water and vinegar; add enough water to make a firm, smooth dough and rest it covered.", "Roll portions of dough thinly and cut into rectangles. Make several parallel cuts inside each rectangle, leaving the ends joined, then weave and turn the strips into a flower shape.", "Warm the honey gently. Fry the pastries in batches in moderately hot oil, turning until golden, then drain briefly.", "Soak the warm pastries in honey for several minutes, lift into a strainer and sprinkle with toasted sesame. Cool completely before storing."]
+  }
+]

@@ -14,8 +14,8 @@ public sealed class FeedService : IFeedService
         _repository = repository;
     }
 
-    public Task<PagedResult<FeedRecipeDto>> GetFollowingFeedAsync(Guid currentUserId, int page, int pageSize, CancellationToken cancellationToken = default)
+    public Task<PagedResult<FeedRecipeDto>> GetPersonalizedFeedAsync(Guid currentUserId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
-        return _repository.GetFollowingFeedAsync(currentUserId, page, pageSize, cancellationToken);
+        return _repository.GetPersonalizedFeedAsync(currentUserId, page, pageSize, cancellationToken);
     }
 }

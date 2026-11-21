@@ -28,7 +28,8 @@ public static class RecipeSeeder
                 throw new InvalidOperationException("Recipe reset is allowed only in Development.");
             }
 
-            await ResetRecipeDataAsync(context, cancellationToken);
+            throw new InvalidOperationException(
+                "Recipe reset is disabled until the replacement catalog, images, target database, and backup have been validated.");
         }
 
         if (!options.SeedRealRecipes)
@@ -160,25 +161,6 @@ public static class RecipeSeeder
 
         Console.WriteLine(
             $"Recipe seed inserted: recipes={recipes.Count}, ingredients={recipes.Sum(recipe => recipe.Ingredients.Count)}, steps={recipes.Sum(recipe => recipe.Steps.Count)}");
-    }
-
-    private static async Task ResetRecipeDataAsync(AppDbContext context, CancellationToken cancellationToken)
-    {
-        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-
-        var reviewsDeleted = await context.RecipeReviews.ExecuteDeleteAsync(cancellationToken);
-        var favoritesDeleted = await context.FavoriteRecipes.ExecuteDeleteAsync(cancellationToken);
-        var imagesDeleted = await context.Set<RecipeImage>().ExecuteDeleteAsync(cancellationToken);
-        var stepsDeleted = await context.RecipeSteps.ExecuteDeleteAsync(cancellationToken);
-        var ingredientsDeleted = await context.Ingredients.ExecuteDeleteAsync(cancellationToken);
-        var recipesDeleted = await context.Recipies.ExecuteDeleteAsync(cancellationToken);
-
-        await transaction.CommitAsync(cancellationToken);
-
-        Console.WriteLine(
-            "Recipe seed reset removed: " +
-            $"recipes={recipesDeleted}, reviews={reviewsDeleted}, favorites={favoritesDeleted}, " +
-            $"recipeImages={imagesDeleted}, steps={stepsDeleted}, ingredients={ingredientsDeleted}");
     }
 
     private static string NormalizeKey(string value) => value.Trim().ToUpperInvariant();

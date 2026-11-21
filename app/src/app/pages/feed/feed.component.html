@@ -25,9 +25,9 @@
   </aside>
   <section class="feed-main" aria-labelledby="feed-heading">
     <header class="feed-header">
-      <p class="ui-label">Following feed</p>
-      <h1 id="feed-heading" class="display-title">Your cuisine feed</h1>
-      <p class="body-copy">The latest recipes from the cuisines you follow, gathered in one place.</p>
+      <p class="ui-label">Your feed</p>
+      <h1 id="feed-heading" class="display-title">For you</h1>
+      <p class="body-copy">Fresh recipes, popular dishes, and recommendations based on your interests.</p>
       <a class="btn btn-secondary-app" routerLink="/recipes" fragment="cuisine-discovery">Explore cuisines</a>
     </header>
 
@@ -42,12 +42,15 @@
       <div class="feed-error" role="alert"><p>We couldn't load your feed. Please try again.</p><button type="button" class="btn btn-secondary-app" (click)="loadFeed()">Try again</button></div>
     }
     @if (!isLoading && !loadError && recipes.length === 0) {
-      <app-empty-state title="Your feed is empty" message="Follow cuisines to discover their latest recipes." actionLabel="Explore cuisines" actionLink="/recipes"></app-empty-state>
+      <app-empty-state title="Your feed is empty" message="Explore cuisines while we find recipes for you." actionLabel="Explore cuisines" actionLink="/recipes"></app-empty-state>
     }
     @if (!isLoading && !loadError && recipes.length) {
       <div class="feed-stack">
         @for (recipe of recipes; track trackRecipe($index, recipe)) {
-          <app-feed-post [recipe]="recipe" [isLikeBusy]="busyLikes.has(recipe.id)" [isFavoriteBusy]="busyFavorites.has(recipe.id)" (likeToggled)="toggleLike($event)" (favoriteToggled)="toggleFavorite($event)"></app-feed-post>
+          <div class="feed-item">
+            <p class="feed-reason">{{ recipe.isFollowingCuisine ? 'Following cuisine' : 'Recommended for you' }}</p>
+            <app-feed-post [recipe]="recipe" [isLikeBusy]="busyLikes.has(recipe.id)" [isFavoriteBusy]="busyFavorites.has(recipe.id)" (likeToggled)="toggleLike($event)" (favoriteToggled)="toggleFavorite($event)"></app-feed-post>
+          </div>
         }
       </div>
       @if (currentPage < totalPages) {

@@ -53,6 +53,7 @@ export interface Recipe {
   commentCount?: number;
   isLikedByCurrentUser?: boolean;
   isFavoriteByCurrentUser?: boolean;
+  isFollowingCuisine?: boolean;
 }
 
 export interface CreateRecipe {

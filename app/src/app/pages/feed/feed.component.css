@@ -26,3 +26,6 @@
 .post-skeleton { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-paper-light); }
 .skeleton-header, .skeleton-caption { height: 4.5rem; background: var(--color-paper-light); }
 .skeleton-image { aspect-ratio: 1; background: var(--color-sage-100); }
+
+.feed-item { display: grid; gap: .45rem; min-width: 0; }
+.feed-reason { margin: 0; padding-inline: .25rem; color: var(--color-forest-700); font: 700 .7rem var(--font-ui); letter-spacing: .04em; }

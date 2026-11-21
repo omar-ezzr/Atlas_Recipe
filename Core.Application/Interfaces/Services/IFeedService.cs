@@ -5,5 +5,5 @@ namespace Core.Application.Interfaces.Services;
 
 public interface IFeedService
 {
-    Task<PagedResult<FeedRecipeDto>> GetFollowingFeedAsync(Guid currentUserId, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<PagedResult<FeedRecipeDto>> GetPersonalizedFeedAsync(Guid currentUserId, int page, int pageSize, CancellationToken cancellationToken = default);
 }

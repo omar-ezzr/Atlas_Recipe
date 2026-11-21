@@ -31,6 +31,8 @@ describe('FeedComponent', () => {
     createdAt: '',
     author: { id: 'user-2', displayName: 'Cook' },
     cuisine: { id: 'cuisine-1', name: 'Moroccan' },
+    category: { id: 'cat-1', name: 'Soups' },
+    isFollowingCuisine: true,
     region: null,
     isTraditional: true,
     likeCount: 1,
@@ -111,6 +113,18 @@ describe('FeedComponent', () => {
     expect(image.src).toContain('/assets/recipe-placeholder.webp');
   });
 
+  it('maps category and labels followed and discovery recipes', () => {
+    const discovery = { ...feedRecipe, id: 'recipe-2', isFollowingCuisine: false, category: { id: 'cat-2', name: 'Pastries' } };
+    spyOn(TestBed.inject(FeedService), 'getFeed').and.returnValue(of({ items: [feedRecipe, discovery], total: 2, page: 1, pageSize: 10, totalPages: 1 }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.recipes[0].category).toBe('Soups');
+    expect(fixture.componentInstance.recipes[1].categoryId).toBe('cat-2');
+    const labels = fixture.nativeElement.querySelectorAll('.feed-reason') as NodeListOf<HTMLElement>;
+    expect(labels[0].textContent).toContain('Following cuisine');
+    expect(labels[1].textContent).toContain('Recommended for you');
+    expect(fixture.nativeElement.textContent).toContain('For you');
+  });
+
   it('loads a following feed with like state', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.recipes[0].likeCount).toBe(1);
@@ -140,7 +154,7 @@ describe('FeedComponent', () => {
     spyOn(TestBed.inject(FeedService), 'getFeed').and.returnValue(of({ items: [], total: 0, page: 1, pageSize: 10, totalPages: 0 }));
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.textContent).toContain('Follow cuisines');
+    expect(element.textContent).toContain('Explore cuisines');
     expect(element.querySelector('a[href="/recipes"]')).not.toBeNull();
   });
 
