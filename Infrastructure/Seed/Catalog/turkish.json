@@ -1,0 +1,564 @@
+[
+  {
+    "title": "Menemen",
+    "description": "Soft eggs cooked with tomatoes and green peppers.",
+    "cuisine": "turkish",
+    "category": "Hot Dishes",
+    "image": "turkish-menemen.jpg",
+    "minutes": 25,
+    "difficulty": "Easy",
+    "traditionalName": "Menemen",
+    "origin": "A Turkish pan dish of eggs, peppers and tomatoes.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Eggs",
+        "4"
+      ],
+      [
+        "Tomatoes",
+        "3, grated"
+      ],
+      [
+        "Green peppers",
+        "2, sliced"
+      ],
+      [
+        "Olive oil",
+        "2 tbsp"
+      ],
+      [
+        "Butter",
+        "1 tbsp"
+      ],
+      [
+        "Aleppo pepper",
+        "1/2 tsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ],
+      [
+        "Bread",
+        "to serve"
+      ]
+    ],
+    "steps": [
+      "Soften peppers in olive oil and butter in a wide pan.",
+      "Add grated tomatoes and simmer until the mixture thickens; season with salt and pepper flakes.",
+      "Beat the eggs lightly and pour into the tomato mixture. Stir gently over low heat until set to your liking.",
+      "Serve immediately in the pan with bread."
+    ]
+  },
+  {
+    "title": "Mercimek Çorbası",
+    "description": "A smooth red lentil soup with lemon and a paprika butter finish.",
+    "cuisine": "turkish",
+    "category": "Soups",
+    "image": "turkish-mercimek-corbasi.jpg",
+    "minutes": 45,
+    "difficulty": "Easy",
+    "traditionalName": "Mercimek çorbası",
+    "origin": "Red lentil soup is a familiar dish across Turkey.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Red lentils",
+        "250 g"
+      ],
+      [
+        "Onion",
+        "1, chopped"
+      ],
+      [
+        "Carrot",
+        "1, chopped"
+      ],
+      [
+        "Potato",
+        "1, chopped"
+      ],
+      [
+        "Water or stock",
+        "1.2 litres"
+      ],
+      [
+        "Butter",
+        "2 tbsp"
+      ],
+      [
+        "Paprika",
+        "1 tsp"
+      ],
+      [
+        "Lemon",
+        "1"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Rinse lentils and put them in a pot with onion, carrot, potato and stock.",
+      "Simmer until the lentils and vegetables are soft, about 25 minutes.",
+      "Blend until smooth, thin with hot water if needed and season.",
+      "Melt butter with paprika briefly and drizzle over the soup. Serve with lemon wedges."
+    ]
+  },
+  {
+    "title": "İmam Bayıldı",
+    "description": "Olive-oil-braised eggplants filled with onions, garlic and tomatoes.",
+    "cuisine": "turkish",
+    "category": "Hot Dishes",
+    "image": "turkish-imam-bayildi.jpg",
+    "minutes": 90,
+    "difficulty": "Medium",
+    "traditionalName": "İmam bayıldı",
+    "origin": "A Turkish olive-oil vegetable dish served warm or at room temperature.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Eggplants",
+        "4 small"
+      ],
+      [
+        "Onions",
+        "2, sliced"
+      ],
+      [
+        "Tomatoes",
+        "3, chopped"
+      ],
+      [
+        "Garlic",
+        "4 cloves"
+      ],
+      [
+        "Olive oil",
+        "100 ml"
+      ],
+      [
+        "Parsley",
+        "1 handful"
+      ],
+      [
+        "Water",
+        "150 ml"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Cut a lengthwise slit in each eggplant without cutting through. Salt briefly and pat dry.",
+      "Soften onions and garlic in olive oil, add tomatoes and parsley and cook until thick.",
+      "Brown or roast eggplants until softened, open the slits and fill with the onion mixture.",
+      "Arrange in a covered pan with water and remaining olive oil; simmer gently until very tender. Cool slightly before serving."
+    ]
+  },
+  {
+    "title": "Karnıyarık",
+    "description": "Eggplants filled with a seasoned minced-meat and tomato mixture.",
+    "cuisine": "turkish",
+    "category": "Hot Dishes",
+    "image": "turkish-karniyarik.jpg",
+    "minutes": 95,
+    "difficulty": "Medium",
+    "traditionalName": "Karnıyarık",
+    "origin": "A Turkish stuffed eggplant dish traditionally filled with minced meat.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Eggplants",
+        "4"
+      ],
+      [
+        "Ground beef or lamb",
+        "400 g"
+      ],
+      [
+        "Onion",
+        "1, chopped"
+      ],
+      [
+        "Tomatoes",
+        "3, chopped"
+      ],
+      [
+        "Green pepper",
+        "1"
+      ],
+      [
+        "Garlic",
+        "2 cloves"
+      ],
+      [
+        "Tomato paste",
+        "1 tbsp"
+      ],
+      [
+        "Olive oil",
+        "4 tbsp"
+      ],
+      [
+        "Parsley",
+        "1 handful"
+      ],
+      [
+        "Salt and pepper",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Slit eggplants lengthwise, brush with oil and roast until softened.",
+      "Brown the minced meat with onion and garlic. Add chopped tomato, tomato paste, parsley and seasoning and cook until thick.",
+      "Open the eggplants gently and fill with the meat mixture. Top with slices of pepper.",
+      "Add a little water to the baking dish and bake at 190°C until eggplants are tender and meat is fully cooked."
+    ]
+  },
+  {
+    "title": "İskender Kebab",
+    "description": "Sliced grilled meat over pide with tomato sauce and yogurt.",
+    "cuisine": "turkish",
+    "category": "Hot Dishes",
+    "image": "turkish-iskender-kebab.jpg",
+    "minutes": 80,
+    "difficulty": "Medium",
+    "traditionalName": "İskender kebap",
+    "origin": "A Bursa-associated kebab served over bread with tomato, yogurt and butter.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Thinly sliced lamb or beef",
+        "600 g"
+      ],
+      [
+        "Pide bread",
+        "2"
+      ],
+      [
+        "Plain yogurt",
+        "300 g"
+      ],
+      [
+        "Tomato passata",
+        "300 g"
+      ],
+      [
+        "Butter",
+        "40 g"
+      ],
+      [
+        "Olive oil",
+        "1 tbsp"
+      ],
+      [
+        "Paprika",
+        "1 tsp"
+      ],
+      [
+        "Salt and pepper",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Season the sliced meat and cook thoroughly in a hot pan with olive oil.",
+      "Simmer tomato passata with paprika and a little salt until thickened.",
+      "Toast the pide and cut into cubes. Arrange bread on plates, spoon over some tomato sauce and add the meat.",
+      "Add yogurt alongside, drizzle with remaining tomato sauce and melted butter, and serve immediately."
+    ]
+  },
+  {
+    "title": "Lahmacun",
+    "description": "Thin flatbread topped with a spiced minced-meat and vegetable mixture.",
+    "cuisine": "turkish",
+    "category": "Hot Dishes",
+    "image": "turkish-lahmacun.jpg",
+    "minutes": 130,
+    "difficulty": "Hard",
+    "traditionalName": "Lahmacun",
+    "origin": "A thin topped flatbread enjoyed in Turkey and neighboring cuisines.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Plain flour",
+        "400 g"
+      ],
+      [
+        "Instant yeast",
+        "5 g"
+      ],
+      [
+        "Water",
+        "240 ml"
+      ],
+      [
+        "Ground lamb or beef",
+        "300 g"
+      ],
+      [
+        "Tomatoes",
+        "2"
+      ],
+      [
+        "Red pepper",
+        "1"
+      ],
+      [
+        "Onion",
+        "1"
+      ],
+      [
+        "Parsley",
+        "1 handful"
+      ],
+      [
+        "Paprika",
+        "1 tsp"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ]
+    ],
+    "steps": [
+      "Knead flour, yeast, water and salt into a smooth dough and let rise until doubled.",
+      "Finely chop tomatoes, pepper, onion and parsley and mix with minced meat and paprika.",
+      "Divide dough into small balls and roll each very thin. Spread a thin layer of topping to the edges.",
+      "Bake on a preheated tray or stone at 240°C until the bread is browned and meat fully cooked. Serve hot."
+    ]
+  },
+  {
+    "title": "Turkish Pide",
+    "description": "Boat-shaped Turkish flatbreads with seasoned meat filling.",
+    "cuisine": "turkish",
+    "category": "Breads",
+    "image": "turkish-turkish-pide.jpg",
+    "minutes": 130,
+    "difficulty": "Medium",
+    "traditionalName": "Kıymalı pide",
+    "origin": "Pide is a Turkish flatbread made with a range of regional toppings.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Plain flour",
+        "400 g"
+      ],
+      [
+        "Instant yeast",
+        "5 g"
+      ],
+      [
+        "Warm water",
+        "240 ml"
+      ],
+      [
+        "Ground beef",
+        "350 g"
+      ],
+      [
+        "Onion",
+        "1"
+      ],
+      [
+        "Tomato",
+        "1"
+      ],
+      [
+        "Green pepper",
+        "1"
+      ],
+      [
+        "Parsley",
+        "1 handful"
+      ],
+      [
+        "Olive oil",
+        "2 tbsp"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ]
+    ],
+    "steps": [
+      "Mix flour, yeast, water, oil and salt; knead and let rise until doubled.",
+      "Brown the meat with finely chopped onion and pepper, add chopped tomato and cook until thick and fully cooked; add parsley.",
+      "Divide dough into four ovals, spread filling in the centers and fold and pinch the sides into boat shapes.",
+      "Bake at 220°C until the crust is golden, about 15–20 minutes. Slice and serve."
+    ]
+  },
+  {
+    "title": "Turkish Mantı",
+    "description": "Small meat-filled dumplings served with garlic yogurt and paprika butter.",
+    "cuisine": "turkish",
+    "category": "Pasta & Grains",
+    "image": "turkish-turkish-manti.jpg",
+    "minutes": 150,
+    "difficulty": "Hard",
+    "traditionalName": "Mantı",
+    "origin": "Small filled dumplings are associated with Kayseri and other Turkish regions.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Plain flour",
+        "400 g"
+      ],
+      [
+        "Egg",
+        "1"
+      ],
+      [
+        "Water",
+        "150 ml"
+      ],
+      [
+        "Ground lamb or beef",
+        "300 g"
+      ],
+      [
+        "Onion",
+        "1, grated"
+      ],
+      [
+        "Plain yogurt",
+        "300 g"
+      ],
+      [
+        "Garlic",
+        "2 cloves"
+      ],
+      [
+        "Butter",
+        "40 g"
+      ],
+      [
+        "Paprika",
+        "1 tsp"
+      ],
+      [
+        "Salt and pepper",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Knead flour, egg, water and salt into a firm dough; cover and rest 30 minutes.",
+      "Mix minced meat with grated onion, salt and pepper. Roll dough thinly, cut into small squares, fill sparingly and pinch the corners shut.",
+      "Boil dumplings in salted water until the dough and meat are fully cooked, testing one before draining.",
+      "Mix yogurt with crushed garlic. Serve dumplings with yogurt and butter briefly warmed with paprika."
+    ]
+  },
+  {
+    "title": "Baklava",
+    "description": "Layers of crisp filo pastry and nuts soaked with lemon-scented syrup.",
+    "cuisine": "turkish",
+    "category": "Desserts",
+    "image": "turkish-baklava.jpg",
+    "minutes": 100,
+    "difficulty": "Hard",
+    "traditionalName": "Baklava",
+    "origin": "A layered nut pastry with established Turkish and wider regional traditions.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Filo pastry",
+        "500 g"
+      ],
+      [
+        "Pistachios or walnuts",
+        "300 g, finely chopped"
+      ],
+      [
+        "Butter",
+        "200 g, melted"
+      ],
+      [
+        "Sugar",
+        "300 g"
+      ],
+      [
+        "Water",
+        "250 ml"
+      ],
+      [
+        "Lemon juice",
+        "1 tbsp"
+      ],
+      [
+        "Ground cinnamon",
+        "1/2 tsp"
+      ]
+    ],
+    "steps": [
+      "Simmer sugar and water for 10 minutes, add lemon juice and leave the syrup to cool.",
+      "Brush a baking pan with butter and layer half the filo sheets, brushing each with butter. Scatter the nuts and cinnamon evenly.",
+      "Layer the remaining filo with butter, cut into diamonds and bake at 170°C until deep golden and crisp.",
+      "Pour cooled syrup slowly over the hot baklava and allow it to absorb completely before serving."
+    ]
+  },
+  {
+    "title": "Simit",
+    "description": "Sesame-crusted Turkish bread rings with a lightly sweet glaze.",
+    "cuisine": "turkish",
+    "category": "Breads",
+    "image": "turkish-simit.jpg",
+    "minutes": 150,
+    "difficulty": "Medium",
+    "traditionalName": "Simit",
+    "origin": "A sesame-coated bread ring commonly sold in Turkey.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Bread flour",
+        "500 g"
+      ],
+      [
+        "Instant yeast",
+        "7 g"
+      ],
+      [
+        "Warm water",
+        "300 ml"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ],
+      [
+        "Sugar",
+        "1 tsp"
+      ],
+      [
+        "Grape molasses",
+        "3 tbsp"
+      ],
+      [
+        "Water for glaze",
+        "100 ml"
+      ],
+      [
+        "Sesame seeds",
+        "150 g"
+      ]
+    ],
+    "steps": [
+      "Mix flour, yeast, sugar, salt and warm water; knead to a smooth dough and let rise until doubled.",
+      "Divide into eight portions. Roll each into two ropes, twist together and join the ends into a ring.",
+      "Mix grape molasses with glaze water. Dip each ring in the mixture and coat generously with sesame seeds.",
+      "Rest 20 minutes, then bake at 220°C until deep golden and cooked through, about 20–25 minutes."
+    ]
+  }
+]

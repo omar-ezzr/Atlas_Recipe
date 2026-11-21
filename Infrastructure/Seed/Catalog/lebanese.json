@@ -1,0 +1,532 @@
+[
+  {
+    "title": "Hummus",
+    "description": "Creamy chickpeas blended with tahini, lemon and garlic.",
+    "cuisine": "lebanese",
+    "category": "Salads & Starters",
+    "image": "lebanese-hummus.jpg",
+    "minutes": 25,
+    "difficulty": "Easy",
+    "traditionalName": "Hummus bi tahina",
+    "origin": "A chickpea and tahini dip common in Lebanon and the Levant.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Cooked chickpeas",
+        "500 g"
+      ],
+      [
+        "Tahini",
+        "100 g"
+      ],
+      [
+        "Lemon juice",
+        "4 tbsp"
+      ],
+      [
+        "Garlic",
+        "1 clove"
+      ],
+      [
+        "Ice water",
+        "4 tbsp"
+      ],
+      [
+        "Olive oil",
+        "2 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ],
+      [
+        "Paprika",
+        "to garnish"
+      ]
+    ],
+    "steps": [
+      "Drain the chickpeas, reserving a few for garnish.",
+      "Blend tahini, lemon juice and garlic, adding ice water until creamy.",
+      "Add chickpeas and salt and blend until smooth, adding water as needed.",
+      "Spread in a shallow bowl and finish with olive oil, reserved chickpeas and paprika."
+    ]
+  },
+  {
+    "title": "Baba Ghanoush",
+    "description": "Smoky roasted eggplant mashed with tahini and lemon.",
+    "cuisine": "lebanese",
+    "category": "Salads & Starters",
+    "image": "lebanese-baba-ghanoush.jpg",
+    "minutes": 55,
+    "difficulty": "Easy",
+    "traditionalName": "Baba ghanouj",
+    "origin": "A Levantine roasted eggplant dish enjoyed in Lebanon.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Eggplants",
+        "2 large"
+      ],
+      [
+        "Tahini",
+        "3 tbsp"
+      ],
+      [
+        "Lemon juice",
+        "3 tbsp"
+      ],
+      [
+        "Garlic",
+        "1 clove"
+      ],
+      [
+        "Olive oil",
+        "2 tbsp"
+      ],
+      [
+        "Parsley",
+        "2 tbsp, chopped"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Prick the eggplants and roast at 220°C until collapsed and very tender, turning once.",
+      "Cool, peel and drain the flesh to remove excess liquid.",
+      "Mash the flesh with tahini, lemon, crushed garlic and salt, leaving some texture.",
+      "Spread in a dish and finish with olive oil and parsley."
+    ]
+  },
+  {
+    "title": "Tabbouleh",
+    "description": "A parsley-forward salad with tomato, bulgur, lemon and olive oil.",
+    "cuisine": "lebanese",
+    "category": "Salads & Starters",
+    "image": "lebanese-tabbouleh.jpg",
+    "minutes": 35,
+    "difficulty": "Easy",
+    "traditionalName": "Tabbouleh",
+    "origin": "A Lebanese and Levantine herb salad in which parsley is prominent.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Flat-leaf parsley",
+        "3 bunches"
+      ],
+      [
+        "Fresh mint",
+        "1 small bunch"
+      ],
+      [
+        "Tomatoes",
+        "3"
+      ],
+      [
+        "Fine bulgur",
+        "50 g"
+      ],
+      [
+        "Scallions",
+        "3"
+      ],
+      [
+        "Lemon juice",
+        "4 tbsp"
+      ],
+      [
+        "Olive oil",
+        "4 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Rinse bulgur and soak briefly until tender; drain thoroughly.",
+      "Wash and dry parsley and mint, then chop finely. Dice tomatoes and slice scallions.",
+      "Combine herbs, tomatoes, scallions and bulgur just before serving.",
+      "Dress with lemon juice, olive oil and salt, toss and serve promptly."
+    ]
+  },
+  {
+    "title": "Fattoush",
+    "description": "A bright vegetable and herb salad with toasted pita and sumac.",
+    "cuisine": "lebanese",
+    "category": "Salads & Starters",
+    "image": "lebanese-fattoush.jpg",
+    "minutes": 30,
+    "difficulty": "Easy",
+    "traditionalName": "Fattoush",
+    "origin": "A Levantine salad that makes use of pieces of pita bread.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Pita bread",
+        "2"
+      ],
+      [
+        "Romaine lettuce",
+        "1 small"
+      ],
+      [
+        "Tomatoes",
+        "3"
+      ],
+      [
+        "Cucumber",
+        "1"
+      ],
+      [
+        "Radishes",
+        "4"
+      ],
+      [
+        "Parsley",
+        "1 handful"
+      ],
+      [
+        "Lemon juice",
+        "3 tbsp"
+      ],
+      [
+        "Olive oil",
+        "4 tbsp"
+      ],
+      [
+        "Sumac",
+        "2 tsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Tear pita into pieces and toast in the oven until crisp.",
+      "Chop lettuce, tomatoes, cucumber, radishes and parsley into bite-size pieces.",
+      "Whisk lemon juice, olive oil, sumac and salt.",
+      "Toss vegetables with dressing and add the crisp pita just before serving."
+    ]
+  },
+  {
+    "title": "Kibbeh bil Sanieh",
+    "description": "A baked bulgur and minced-meat pie with a spiced filling.",
+    "cuisine": "lebanese",
+    "category": "Hot Dishes",
+    "image": "lebanese-kibbeh-bil-sanieh.jpg",
+    "minutes": 110,
+    "difficulty": "Hard",
+    "traditionalName": "Kibbeh bil sanieh",
+    "origin": "A baked tray version of kibbeh enjoyed in Lebanon.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Fine bulgur",
+        "250 g"
+      ],
+      [
+        "Lean ground beef or lamb",
+        "700 g"
+      ],
+      [
+        "Onions",
+        "2"
+      ],
+      [
+        "Pine nuts",
+        "50 g"
+      ],
+      [
+        "Ground allspice",
+        "1 tsp"
+      ],
+      [
+        "Ground cinnamon",
+        "1/2 tsp"
+      ],
+      [
+        "Olive oil",
+        "3 tbsp"
+      ],
+      [
+        "Salt and pepper",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Soak bulgur briefly and squeeze dry. Knead with half the meat, one finely grated onion, salt and pepper until cohesive.",
+      "Brown the remaining meat with the other chopped onion, allspice and cinnamon; stir in toasted pine nuts and cool.",
+      "Press half the bulgur mixture into an oiled pan, spread the filling over it and cover with the remaining mixture. Score into diamonds and drizzle with oil.",
+      "Bake at 190°C until browned and the meat is fully cooked, about 35–45 minutes. Rest briefly before serving."
+    ]
+  },
+  {
+    "title": "Manakish Za'atar",
+    "description": "Soft flatbreads topped with zaatar and olive oil.",
+    "cuisine": "lebanese",
+    "category": "Breads",
+    "image": "lebanese-manakish-zaatar.jpg",
+    "minutes": 120,
+    "difficulty": "Medium",
+    "traditionalName": "Manakish za'atar",
+    "origin": "A Levantine flatbread topped with the herb and sesame blend zaatar.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Plain flour",
+        "400 g"
+      ],
+      [
+        "Instant yeast",
+        "5 g"
+      ],
+      [
+        "Warm water",
+        "250 ml"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ],
+      [
+        "Sugar",
+        "1 tsp"
+      ],
+      [
+        "Zaatar",
+        "5 tbsp"
+      ],
+      [
+        "Olive oil",
+        "5 tbsp"
+      ]
+    ],
+    "steps": [
+      "Mix flour, yeast, sugar, salt and water, then knead to a smooth dough. Cover and rise until doubled.",
+      "Mix zaatar and olive oil to make a spreadable paste.",
+      "Divide dough into eight balls, flatten into rounds and leave a small rim. Spread with the zaatar mixture.",
+      "Bake at 220°C until the bread is cooked and lightly golden, about 10–15 minutes."
+    ]
+  },
+  {
+    "title": "Mujadara",
+    "description": "Lentils and rice topped with deeply browned onions.",
+    "cuisine": "lebanese",
+    "category": "Pasta & Grains",
+    "image": "lebanese-mujadara.jpg",
+    "minutes": 65,
+    "difficulty": "Easy",
+    "traditionalName": "Mujadara",
+    "origin": "A lentil and grain dish with many Lebanese and regional variations.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Brown lentils",
+        "200 g"
+      ],
+      [
+        "Rice",
+        "200 g"
+      ],
+      [
+        "Onions",
+        "3, sliced"
+      ],
+      [
+        "Olive oil",
+        "4 tbsp"
+      ],
+      [
+        "Ground cumin",
+        "1 tsp"
+      ],
+      [
+        "Water",
+        "900 ml"
+      ],
+      [
+        "Salt and pepper",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Rinse lentils and simmer in water until partly tender, about 15 minutes.",
+      "Slowly fry sliced onions in olive oil until deep golden; set some aside for the topping.",
+      "Add rinsed rice, cumin, salt and enough water to the lentils; cover and cook until the rice and lentils are tender.",
+      "Rest covered for 10 minutes, fluff gently and serve topped with the browned onions."
+    ]
+  },
+  {
+    "title": "Shish Tawook",
+    "description": "Yogurt and lemon marinated chicken skewers grilled until tender.",
+    "cuisine": "lebanese",
+    "category": "Hot Dishes",
+    "image": "lebanese-shish-tawook.jpg",
+    "minutes": 90,
+    "difficulty": "Medium",
+    "traditionalName": "Shish tawook",
+    "origin": "A grilled marinated chicken dish widely served in Lebanon.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Boneless chicken",
+        "700 g"
+      ],
+      [
+        "Plain yogurt",
+        "150 g"
+      ],
+      [
+        "Lemon juice",
+        "3 tbsp"
+      ],
+      [
+        "Garlic",
+        "4 cloves"
+      ],
+      [
+        "Tomato paste",
+        "1 tbsp"
+      ],
+      [
+        "Paprika",
+        "1 tsp"
+      ],
+      [
+        "Olive oil",
+        "2 tbsp"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ]
+    ],
+    "steps": [
+      "Mix yogurt, lemon, crushed garlic, tomato paste, paprika, oil and salt.",
+      "Cut chicken into chunks and marinate refrigerated for at least 1 hour.",
+      "Thread onto skewers and grill, turning regularly, until browned and fully cooked.",
+      "Rest briefly and serve with bread, salad and garlic sauce if desired."
+    ]
+  },
+  {
+    "title": "Kousa Mahshi",
+    "description": "Tender squash filled with rice and meat and simmered in tomato sauce.",
+    "cuisine": "lebanese",
+    "category": "Hot Dishes",
+    "image": "lebanese-kousa-mahshi.jpg",
+    "minutes": 100,
+    "difficulty": "Hard",
+    "traditionalName": "Kousa mahshi",
+    "origin": "Stuffed summer squash is a familiar Lebanese and Levantine family dish.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Small zucchini",
+        "8"
+      ],
+      [
+        "Ground beef or lamb",
+        "300 g"
+      ],
+      [
+        "Short-grain rice",
+        "150 g"
+      ],
+      [
+        "Tomato passata",
+        "500 g"
+      ],
+      [
+        "Garlic",
+        "3 cloves"
+      ],
+      [
+        "Ground allspice",
+        "1 tsp"
+      ],
+      [
+        "Dried mint",
+        "1 tsp"
+      ],
+      [
+        "Olive oil",
+        "2 tbsp"
+      ],
+      [
+        "Salt and pepper",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Core the zucchini carefully, leaving the bottoms intact. Rinse rice and mix with meat, allspice, salt and pepper.",
+      "Fill the squash loosely so the rice has room to expand.",
+      "Mix tomato passata with garlic, mint, oil and enough water to make a sauce; arrange squash in a pot and pour sauce over.",
+      "Cover and simmer gently until rice and meat are fully cooked and the squash is tender, about 45–60 minutes."
+    ]
+  },
+  {
+    "title": "Maamoul",
+    "description": "Semolina cookies filled with dates and scented with orange blossom water.",
+    "cuisine": "lebanese",
+    "category": "Desserts",
+    "image": "lebanese-maamoul.jpg",
+    "minutes": 150,
+    "difficulty": "Hard",
+    "traditionalName": "Maamoul",
+    "origin": "Filled semolina cookies prepared for celebrations in Lebanon and neighboring countries.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Fine semolina",
+        "400 g"
+      ],
+      [
+        "Plain flour",
+        "100 g"
+      ],
+      [
+        "Butter",
+        "200 g, melted"
+      ],
+      [
+        "Dates",
+        "300 g, pitted"
+      ],
+      [
+        "Orange blossom water",
+        "2 tbsp"
+      ],
+      [
+        "Milk",
+        "80 ml, approximately"
+      ],
+      [
+        "Sugar",
+        "2 tbsp"
+      ],
+      [
+        "Ground cinnamon",
+        "1/2 tsp"
+      ]
+    ],
+    "steps": [
+      "Mix semolina and flour with melted butter and rest covered for at least an hour.",
+      "Mash dates with cinnamon. Mix sugar, orange blossom water and enough milk into the semolina to form a soft dough.",
+      "Wrap small portions of dough around date filling and shape with a maamoul mold or fork.",
+      "Bake at 180°C until the bottoms are lightly golden, about 15–20 minutes. Cool completely before handling."
+    ]
+  }
+]

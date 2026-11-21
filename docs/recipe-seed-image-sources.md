@@ -1,6 +1,6 @@
 # Recipe seed image research
 
-These Wikimedia Commons photographs are staged for the proposed recipe catalog. The 80-recipe replacement catalog is **not complete** and the existing catalog must not be reset on the basis of this list. Images are resized versions of the linked originals; consult each linked license for attribution and share-alike requirements. Recipe details display a credit for each staged image; verify the attribution and suitability of each image before publishing the catalog.
+These Wikimedia Commons photographs are used by the development recipe catalog. Images are resized versions of the linked originals; consult each linked license for attribution and share-alike requirements. Recipe details display a credit for each image. The user authorized the development reset with image licensing review deferred; verify attribution, suitability, and reuse rights before publishing the catalog.
 
 | Intended dish | Local image | Creator | Source | License |
 | --- | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ These Wikimedia Commons photographs are staged for the proposed recipe catalog. 
 | Simit | `turkish-simit.jpg` | Barbarossa~commonswiki | [Commons](https://commons.wikimedia.org/wiki/File:Simit-2x.JPG) | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 
 | Crêpes Suzette | `french-crepes-suzette.jpg` | Stu Spivack | [Commons](https://commons.wikimedia.org/wiki/File:Cr%C3%AApe_Suzette.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| Manakish Za'atar | `lebanese-manakish-zaatar.jpg` | myahya | [Commons](https://commons.wikimedia.org/wiki/File:Manakish_Za%27atar.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| Manakish Za'atar | `lebanese-manakish-zaatar.jpg` | Elie.ghob | [Commons](https://commons.wikimedia.org/wiki/File:Zaatar_Mankousheh.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Chana Masala | `indian-chana-masala.jpg` | Bhavana Homecook | [Commons](https://commons.wikimedia.org/wiki/File:Channa_Masala.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Arroz Rojo Mexicano | `mexican-arroz-rojo-mexicano.jpg` | Ralf Peter Reimann | [Commons](https://commons.wikimedia.org/wiki/File:Mexican_rice_144235.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 
@@ -93,11 +93,11 @@ The existing `moroccan-seven-vegetable-couscous.jpg` contains a Getty Images wat
 
 ## Image readiness
 
-All 80 requested dishes have one staged image listed above. These remain image candidates; image suitability, attribution, the incomplete replacement catalog, and a database backup still require verification before any reset.
+All 80 requested dishes have one image listed above. Image suitability, attribution, and reuse rights remain subject to individual review.
 
 ## Initial culinary research
 
-These are research starting points, not claims that all recipe definitions have been checked. The replacement recipes still need individually reviewed ingredient quantities and cooking methods.
+These are research starting points, not claims that all recipe definitions have been checked. The eight cuisine files now contain 80 drafts, but the replacement recipes still need individually reviewed ingredient quantities, cooking methods, and image rights before a reset.
 
 - [GialloZafferano: Lasagne alla Bolognese](https://www.giallozafferano.com/recipes/Lasagne-alla-Bolognese.html) — reference for spinach pasta, ragù, béchamel, and Parmigiano in the Italian draft.
 - [Académie du Goût: quiche lorraine](https://www.academiedugout.fr/recettes/quiche-lorraine_16657_2) and [gratin dauphinois](https://www.academiedugout.fr/articles/5-choses-a-savoir-sur-le-gratin-dauphinois_3370) — references for the French drafts.

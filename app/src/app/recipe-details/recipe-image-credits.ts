@@ -549,10 +549,10 @@ export const RECIPE_IMAGE_CREDITS: Readonly<Record<string, RecipeImageCredit>> =
   },
   "lebanese-manakish-zaatar.jpg": {
     "title": "Manakish Za'atar",
-    "creator": "myahya",
-    "source": "https://commons.wikimedia.org/wiki/File:Manakish_Za%27atar.jpg",
-    "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    "creator": "Elie.ghob",
+    "source": "https://commons.wikimedia.org/wiki/File:Zaatar_Mankousheh.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   "indian-chana-masala.jpg": {
     "title": "Chana Masala",

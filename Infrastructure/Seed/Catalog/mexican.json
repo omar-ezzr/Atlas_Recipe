@@ -1,0 +1,612 @@
+[
+  {
+    "title": "Tacos al Pastor",
+    "description": "Chile-marinated pork served in tortillas with pineapple, onion and cilantro.",
+    "cuisine": "mexican",
+    "category": "Hot Dishes",
+    "image": "mexican-tacos-al-pastor.jpg",
+    "minutes": 180,
+    "difficulty": "Hard",
+    "traditionalName": "Tacos al pastor",
+    "origin": "A Mexican taco style of marinated pork commonly served with pineapple.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Pork shoulder",
+        "800 g, thinly sliced"
+      ],
+      [
+        "Dried guajillo chiles",
+        "4"
+      ],
+      [
+        "Achiote paste",
+        "40 g"
+      ],
+      [
+        "Pineapple",
+        "250 g"
+      ],
+      [
+        "Orange juice",
+        "100 ml"
+      ],
+      [
+        "White vinegar",
+        "2 tbsp"
+      ],
+      [
+        "Corn tortillas",
+        "12"
+      ],
+      [
+        "Onion",
+        "1, diced"
+      ],
+      [
+        "Cilantro",
+        "1 bunch"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Soak deseeded chiles in hot water until soft and blend with achiote, orange juice, vinegar and salt.",
+      "Marinate sliced pork in the paste in the refrigerator for at least 2 hours.",
+      "Cook the pork thoroughly on a hot griddle or grill and chop it; grill the pineapple and dice it.",
+      "Warm tortillas and fill with pork, pineapple, onion and cilantro."
+    ]
+  },
+  {
+    "title": "Pozole Rojo",
+    "description": "A red-chile pork and hominy soup served with fresh garnishes.",
+    "cuisine": "mexican",
+    "category": "Soups",
+    "image": "mexican-pozole-rojo.jpg",
+    "minutes": 180,
+    "difficulty": "Medium",
+    "traditionalName": "Pozole rojo",
+    "origin": "A Mexican hominy soup often served for celebrations.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Pork shoulder",
+        "1 kg"
+      ],
+      [
+        "Cooked hominy",
+        "800 g"
+      ],
+      [
+        "Dried guajillo chiles",
+        "4"
+      ],
+      [
+        "Garlic",
+        "4 cloves"
+      ],
+      [
+        "Onion",
+        "1"
+      ],
+      [
+        "Oregano",
+        "1 tsp"
+      ],
+      [
+        "Lettuce",
+        "2 cups, shredded"
+      ],
+      [
+        "Radishes",
+        "4, sliced"
+      ],
+      [
+        "Lime",
+        "2"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Simmer pork with onion, garlic and water until tender, skimming as needed.",
+      "Soften deseeded chiles in hot water, blend with some broth and strain into the pot.",
+      "Add hominy and oregano and simmer until the flavors blend; season with salt.",
+      "Shred the pork and serve the soup with lettuce, radishes and lime."
+    ]
+  },
+  {
+    "title": "Mole Poblano",
+    "description": "Chicken with a layered chile, nut, seed and chocolate sauce.",
+    "cuisine": "mexican",
+    "category": "Hot Dishes",
+    "image": "mexican-mole-poblano.jpg",
+    "minutes": 150,
+    "difficulty": "Hard",
+    "traditionalName": "Mole poblano",
+    "origin": "A complex chile sauce associated with Puebla, traditionally made in many household variations.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Chicken pieces",
+        "1.2 kg"
+      ],
+      [
+        "Dried ancho chiles",
+        "4"
+      ],
+      [
+        "Dried mulato chiles",
+        "3"
+      ],
+      [
+        "Tomatoes",
+        "2"
+      ],
+      [
+        "Almonds",
+        "50 g"
+      ],
+      [
+        "Sesame seeds",
+        "40 g"
+      ],
+      [
+        "Raisins",
+        "40 g"
+      ],
+      [
+        "Mexican chocolate",
+        "40 g"
+      ],
+      [
+        "Chicken stock",
+        "750 ml"
+      ],
+      [
+        "Garlic",
+        "2 cloves"
+      ],
+      [
+        "Cinnamon",
+        "1 small piece"
+      ],
+      [
+        "Oil",
+        "3 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Simmer chicken in water until fully cooked, reserving the stock.",
+      "Stem and seed the chiles, toast them briefly and soak in hot water. Toast almonds, sesame and cinnamon; cook tomatoes and garlic until softened.",
+      "Blend chiles, nuts, seeds, raisins, tomatoes, garlic and stock until smooth, in batches if needed.",
+      "Fry the purée in oil, add chocolate and stock and simmer, stirring, until thick and balanced. Season and serve over chicken."
+    ]
+  },
+  {
+    "title": "Chiles en Nogada",
+    "description": "Poblano peppers filled with fruit and meat, topped with walnut sauce and pomegranate.",
+    "cuisine": "mexican",
+    "category": "Hot Dishes",
+    "image": "mexican-chiles-en-nogada.jpg",
+    "minutes": 150,
+    "difficulty": "Hard",
+    "traditionalName": "Chiles en nogada",
+    "origin": "A seasonal stuffed-pepper dish associated with Puebla.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Poblano peppers",
+        "6"
+      ],
+      [
+        "Ground pork",
+        "500 g"
+      ],
+      [
+        "Apple",
+        "1, diced"
+      ],
+      [
+        "Pear",
+        "1, diced"
+      ],
+      [
+        "Tomato",
+        "2, chopped"
+      ],
+      [
+        "Onion",
+        "1, chopped"
+      ],
+      [
+        "Walnuts",
+        "150 g"
+      ],
+      [
+        "Milk",
+        "200 ml"
+      ],
+      [
+        "Fresh cheese",
+        "80 g"
+      ],
+      [
+        "Pomegranate seeds",
+        "100 g"
+      ],
+      [
+        "Parsley",
+        "1 handful"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Roast poblanos until blistered, cover briefly, peel and make a slit to remove seeds while keeping peppers intact.",
+      "Cook onion and pork, then add tomatoes and diced fruit; simmer until the pork is fully cooked and the filling is thick.",
+      "Blend walnuts, milk, fresh cheese and a little salt into a smooth sauce.",
+      "Fill peppers with the warm filling, spoon walnut sauce over them and garnish with pomegranate and parsley."
+    ]
+  },
+  {
+    "title": "Enchiladas Verdes",
+    "description": "Corn tortillas filled with chicken and covered in green tomatillo sauce.",
+    "cuisine": "mexican",
+    "category": "Hot Dishes",
+    "image": "mexican-enchiladas-verdes.jpg",
+    "minutes": 60,
+    "difficulty": "Medium",
+    "traditionalName": "Enchiladas verdes",
+    "origin": "A Mexican tortilla dish dressed with a green sauce.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Corn tortillas",
+        "12"
+      ],
+      [
+        "Cooked shredded chicken",
+        "500 g"
+      ],
+      [
+        "Tomatillos",
+        "600 g"
+      ],
+      [
+        "Serrano chile",
+        "1"
+      ],
+      [
+        "Onion",
+        "1"
+      ],
+      [
+        "Garlic",
+        "2 cloves"
+      ],
+      [
+        "Cilantro",
+        "1 bunch"
+      ],
+      [
+        "Oil",
+        "3 tbsp"
+      ],
+      [
+        "Crema",
+        "100 ml"
+      ],
+      [
+        "Fresh cheese",
+        "100 g"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Simmer tomatillos and chile until tender, then blend with garlic, half the onion and cilantro.",
+      "Simmer the blended sauce in a little oil and season with salt.",
+      "Warm tortillas briefly in oil to soften, fill with cooked chicken and roll into a baking dish.",
+      "Pour the hot green sauce over the enchiladas and serve with crema, crumbled cheese and sliced onion."
+    ]
+  },
+  {
+    "title": "Tamales de Rajas",
+    "description": "Steamed corn masa parcels filled with poblano strips and cheese.",
+    "cuisine": "mexican",
+    "category": "Hot Dishes",
+    "image": "mexican-tamales-de-rajas.jpg",
+    "minutes": 150,
+    "difficulty": "Hard",
+    "traditionalName": "Tamales de rajas",
+    "origin": "A Mexican tamal variation filled with chile strips and cheese.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Masa harina for tamales",
+        "500 g"
+      ],
+      [
+        "Vegetable stock",
+        "500 ml"
+      ],
+      [
+        "Lard or shortening",
+        "180 g"
+      ],
+      [
+        "Baking powder",
+        "1 tsp"
+      ],
+      [
+        "Poblano peppers",
+        "4"
+      ],
+      [
+        "Fresh melting cheese",
+        "250 g"
+      ],
+      [
+        "Corn husks",
+        "20, dried"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ]
+    ],
+    "steps": [
+      "Soak corn husks in warm water until pliable. Roast, peel and seed poblanos and cut into strips.",
+      "Beat lard until light, then mix with masa harina, baking powder, salt and enough stock to form a soft spreadable dough.",
+      "Spread masa on husks, add poblano and cheese, and fold securely.",
+      "Stand tamales upright in a steamer and steam until the masa is cooked and releases from the husk, about 60–90 minutes. Rest before serving."
+    ]
+  },
+  {
+    "title": "Chilaquiles Verdes",
+    "description": "Crisp tortilla pieces simmered briefly in green salsa with crema and cheese.",
+    "cuisine": "mexican",
+    "category": "Hot Dishes",
+    "image": "mexican-chilaquiles-verdes.jpg",
+    "minutes": 40,
+    "difficulty": "Easy",
+    "traditionalName": "Chilaquiles verdes",
+    "origin": "A Mexican dish of tortilla pieces and salsa with regional variations.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Corn tortillas",
+        "10"
+      ],
+      [
+        "Tomatillos",
+        "500 g"
+      ],
+      [
+        "Serrano chile",
+        "1"
+      ],
+      [
+        "Onion",
+        "1/2"
+      ],
+      [
+        "Garlic",
+        "1 clove"
+      ],
+      [
+        "Cilantro",
+        "1 handful"
+      ],
+      [
+        "Oil",
+        "for frying"
+      ],
+      [
+        "Crema",
+        "100 ml"
+      ],
+      [
+        "Fresh cheese",
+        "100 g"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Cut tortillas into triangles and fry or bake until crisp; drain.",
+      "Simmer tomatillos and chile until tender, then blend with onion, garlic and cilantro.",
+      "Heat the salsa in a pan and season. Add tortilla pieces and toss briefly so they soften slightly without dissolving.",
+      "Serve immediately with crema and crumbled cheese."
+    ]
+  },
+  {
+    "title": "Sopa de Tortilla",
+    "description": "Tomato and chile broth topped with crisp tortilla strips.",
+    "cuisine": "mexican",
+    "category": "Soups",
+    "image": "mexican-sopa-de-tortilla.jpg",
+    "minutes": 50,
+    "difficulty": "Easy",
+    "traditionalName": "Sopa de tortilla",
+    "origin": "A Mexican soup served with fried tortilla strips and garnishes.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Corn tortillas",
+        "6"
+      ],
+      [
+        "Tomatoes",
+        "500 g"
+      ],
+      [
+        "Dried pasilla chile",
+        "1"
+      ],
+      [
+        "Onion",
+        "1/2"
+      ],
+      [
+        "Garlic",
+        "2 cloves"
+      ],
+      [
+        "Chicken or vegetable stock",
+        "1 litre"
+      ],
+      [
+        "Avocado",
+        "1"
+      ],
+      [
+        "Fresh cheese",
+        "100 g"
+      ],
+      [
+        "Oil",
+        "3 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Cut tortillas into strips and fry in oil until crisp; drain.",
+      "Toast the deseeded pasilla chile briefly, soak until soft, and blend with tomatoes, onion and garlic.",
+      "Cook the blended mixture in a little oil, add stock and simmer for 20 minutes; season.",
+      "Serve broth with tortilla strips, diced avocado and crumbled cheese."
+    ]
+  },
+  {
+    "title": "Elote",
+    "description": "Grilled corn with crema, cheese, chile and lime.",
+    "cuisine": "mexican",
+    "category": "Salads & Starters",
+    "image": "mexican-elote.jpg",
+    "minutes": 25,
+    "difficulty": "Easy",
+    "traditionalName": "Elote",
+    "origin": "A Mexican street-food preparation of corn on the cob with savory toppings.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Corn on the cob",
+        "4 ears"
+      ],
+      [
+        "Mexican crema",
+        "4 tbsp"
+      ],
+      [
+        "Mayonnaise",
+        "2 tbsp"
+      ],
+      [
+        "Cotija cheese",
+        "80 g, crumbled"
+      ],
+      [
+        "Chili powder",
+        "1 tsp"
+      ],
+      [
+        "Limes",
+        "2"
+      ],
+      [
+        "Cilantro",
+        "2 tbsp, chopped"
+      ]
+    ],
+    "steps": [
+      "Mix crema and mayonnaise in a small bowl.",
+      "Grill corn over medium-high heat, turning until cooked and lightly charred on all sides.",
+      "Brush each ear with the crema mixture and roll in crumbled cheese.",
+      "Sprinkle with chili and cilantro and serve with lime wedges."
+    ]
+  },
+  {
+    "title": "Arroz Rojo Mexicano",
+    "description": "Rice cooked with tomato, onion and garlic until fluffy.",
+    "cuisine": "mexican",
+    "category": "Pasta & Grains",
+    "image": "mexican-arroz-rojo-mexicano.jpg",
+    "minutes": 45,
+    "difficulty": "Easy",
+    "traditionalName": "Arroz rojo",
+    "origin": "A tomato-colored rice accompaniment served in many Mexican homes.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Long-grain rice",
+        "300 g"
+      ],
+      [
+        "Tomatoes",
+        "3"
+      ],
+      [
+        "Onion",
+        "1/2"
+      ],
+      [
+        "Garlic",
+        "2 cloves"
+      ],
+      [
+        "Chicken or vegetable stock",
+        "500 ml"
+      ],
+      [
+        "Oil",
+        "2 tbsp"
+      ],
+      [
+        "Carrot",
+        "1, diced"
+      ],
+      [
+        "Peas",
+        "100 g"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Rinse rice and drain well. Blend tomatoes, onion and garlic until smooth.",
+      "Toast rice in oil until lightly golden, stirring regularly. Add the tomato mixture and cook briefly.",
+      "Add stock, carrot, peas and salt, bring to a simmer, cover and cook over low heat until the liquid is absorbed.",
+      "Rest covered for 10 minutes, then fluff gently with a fork."
+    ]
+  }
+]

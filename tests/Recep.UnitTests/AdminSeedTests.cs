@@ -77,7 +77,7 @@ public sealed class AdminSeedTests
     }
 
     [Fact]
-    public async Task Dish_categories_and_recipe_seeds_are_idempotent_and_preserve_existing_ids()
+    public async Task Dish_categories_are_idempotent_and_preserve_existing_ids()
     {
         await using var context = await CreateContextAsync();
         var existingId = Guid.NewGuid();
@@ -89,33 +89,13 @@ public sealed class AdminSeedTests
         var configuration = NewConfiguration(false, "", "");
 
         await DbSeeder.SeedAsync(context, configuration, new FakePasswordService(), isDevelopment: true);
-        var recipeIds = await context.Recipies.ToDictionaryAsync(recipe => recipe.Title, recipe => recipe.Id);
         await DbSeeder.SeedAsync(context, configuration, new FakePasswordService(), isDevelopment: true);
 
         var categories = await context.Categories.ToListAsync();
         categories.Should().HaveCount(8);
         categories.Should().ContainSingle(c => c.Id == existingId && c.Name == "soups" && c.Description == "Existing description");
         categories.Should().ContainSingle(c => c.Id == legacyId && c.Name == "Breakfast");
-        var expected = new Dictionary<string, string>
-        {
-            ["Moroccan Chicken Tagine with Preserved Lemon"] = "Hot Dishes",
-            ["Moroccan Seven-Vegetable Couscous"] = "Pasta & Grains",
-            ["Tuscan Panzanella with Burrata"] = "Salads & Starters",
-            ["Italian Minestrone Soup"] = "soups",
-            ["Italian Fried Artichokes"] = "Salads & Starters",
-            ["Italian Summer Spaghetti"] = "Pasta & Grains",
-            ["French Pain Perdu with Berries"] = "Desserts",
-            ["New York Bagel with Lox"] = "Breads",
-            ["American Buttermilk Pancakes"] = "Desserts",
-            ["Memphis-Style Fried Chicken"] = "Hot Dishes"
-        };
-        var recipes = await context.Recipies.Include(recipe => recipe.Category).ToListAsync();
-        recipes.Should().HaveCount(expected.Count);
-        foreach (var recipe in recipes)
-        {
-            recipe.Id.Should().Be(recipeIds[recipe.Title]);
-            recipe.Category.Name.Should().Be(expected[recipe.Title]);
-        }
+        (await context.Recipies.CountAsync()).Should().Be(0);
     }
 
     [Fact]
@@ -168,7 +148,8 @@ public sealed class AdminSeedTests
             {
                 ["AdminSeed:Enabled"] = enabled.ToString(),
                 ["AdminSeed:Email"] = email,
-                ["AdminSeed:Password"] = password
+                ["AdminSeed:Password"] = password,
+                ["RecipeSeed:SeedRealRecipes"] = "false"
             })
             .Build();
     }

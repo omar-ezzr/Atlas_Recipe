@@ -127,6 +127,14 @@ describe('RecipeDetailsComponent', () => {
     expect(fixture.nativeElement.querySelector('.recipe-photo-credit')).toBeNull();
   });
 
+  it('credits the replacement manakish photo and its license', () => {
+    recipeService.getById.and.returnValue(of({ ...recipe, imageUrl: '/images/recipes/lebanese-manakish-zaatar.jpg' }));
+    createComponent();
+    const credit = fixture.nativeElement.querySelector('.recipe-photo-credit') as HTMLElement;
+    expect(credit.textContent).toContain('Elie.ghob');
+    expect(credit.textContent).toContain('CC BY-SA 4.0');
+  });
+
   it('shows management actions only to admins, including for the recipe owner', () => {
     auth.canManageRecipes.and.returnValue(false);
     createComponent();

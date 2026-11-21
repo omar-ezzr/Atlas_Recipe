@@ -1,0 +1,600 @@
+[
+  {
+    "title": "Butter Chicken",
+    "description": "Chicken simmered in a tomato, butter and cream sauce.",
+    "cuisine": "indian",
+    "category": "Hot Dishes",
+    "image": "indian-butter-chicken.jpg",
+    "minutes": 90,
+    "difficulty": "Medium",
+    "traditionalName": "Murgh makhani",
+    "origin": "A North Indian chicken dish associated with Delhi.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Boneless chicken",
+        "700 g"
+      ],
+      [
+        "Plain yogurt",
+        "150 g"
+      ],
+      [
+        "Tomato purée",
+        "400 g"
+      ],
+      [
+        "Butter",
+        "50 g"
+      ],
+      [
+        "Cream",
+        "100 ml"
+      ],
+      [
+        "Ginger and garlic paste",
+        "2 tbsp"
+      ],
+      [
+        "Garam masala",
+        "2 tsp"
+      ],
+      [
+        "Chili powder",
+        "1 tsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Marinate chicken in yogurt, half the ginger-garlic paste, chili and salt for at least 30 minutes.",
+      "Grill or pan-sear the chicken until browned, then set aside.",
+      "Cook remaining ginger-garlic paste in butter, add tomato and spices and simmer until thick.",
+      "Add chicken and simmer until fully cooked. Stir in cream, season and serve."
+    ]
+  },
+  {
+    "title": "Chana Masala",
+    "description": "Chickpeas in a spiced onion and tomato masala.",
+    "cuisine": "indian",
+    "category": "Hot Dishes",
+    "image": "indian-chana-masala.jpg",
+    "minutes": 50,
+    "difficulty": "Easy",
+    "traditionalName": "Chana masala",
+    "origin": "A chickpea dish popular across North India.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Cooked chickpeas",
+        "500 g"
+      ],
+      [
+        "Onion",
+        "1, chopped"
+      ],
+      [
+        "Tomatoes",
+        "3, chopped"
+      ],
+      [
+        "Ginger",
+        "1 tbsp, grated"
+      ],
+      [
+        "Garlic",
+        "3 cloves"
+      ],
+      [
+        "Ground cumin",
+        "1 tsp"
+      ],
+      [
+        "Ground coriander",
+        "2 tsp"
+      ],
+      [
+        "Garam masala",
+        "1 tsp"
+      ],
+      [
+        "Oil",
+        "2 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Soften onion in oil, then add ginger and garlic and cook briefly.",
+      "Add tomatoes, cumin and coriander and cook until the mixture thickens.",
+      "Add chickpeas and water to cover halfway; simmer for 20 minutes.",
+      "Mash a few chickpeas to thicken, add garam masala and salt, and simmer briefly before serving."
+    ]
+  },
+  {
+    "title": "Palak Paneer",
+    "description": "Paneer in a gently spiced spinach sauce.",
+    "cuisine": "indian",
+    "category": "Hot Dishes",
+    "image": "indian-palak-paneer.jpg",
+    "minutes": 45,
+    "difficulty": "Medium",
+    "traditionalName": "Palak paneer",
+    "origin": "A North Indian dish of spinach and fresh paneer cheese.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Spinach",
+        "500 g"
+      ],
+      [
+        "Paneer",
+        "250 g, cubed"
+      ],
+      [
+        "Onion",
+        "1, chopped"
+      ],
+      [
+        "Tomato",
+        "1, chopped"
+      ],
+      [
+        "Garlic",
+        "3 cloves"
+      ],
+      [
+        "Ginger",
+        "1 tsp, grated"
+      ],
+      [
+        "Ground cumin",
+        "1 tsp"
+      ],
+      [
+        "Garam masala",
+        "1/2 tsp"
+      ],
+      [
+        "Oil",
+        "2 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Blanch spinach briefly, cool in cold water and blend to a purée.",
+      "Soften onion in oil, add garlic, ginger, tomato and cumin, and cook until the tomato breaks down.",
+      "Add spinach purée and a little water and simmer gently for 5 minutes.",
+      "Fold in paneer and garam masala, warm through without overcooking and season."
+    ]
+  },
+  {
+    "title": "Hyderabadi Biryani",
+    "description": "Fragrant layers of basmati rice and spiced chicken cooked together.",
+    "cuisine": "indian",
+    "category": "Pasta & Grains",
+    "image": "indian-hyderabadi-biryani.jpg",
+    "minutes": 180,
+    "difficulty": "Hard",
+    "traditionalName": "Hyderabadi biryani",
+    "origin": "A layered rice dish associated with Hyderabad, with many established variations.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Chicken",
+        "1 kg"
+      ],
+      [
+        "Basmati rice",
+        "500 g"
+      ],
+      [
+        "Plain yogurt",
+        "200 g"
+      ],
+      [
+        "Onions",
+        "3, sliced"
+      ],
+      [
+        "Ginger-garlic paste",
+        "2 tbsp"
+      ],
+      [
+        "Biryani masala",
+        "2 tbsp"
+      ],
+      [
+        "Mint leaves",
+        "1 handful"
+      ],
+      [
+        "Saffron",
+        "1 pinch"
+      ],
+      [
+        "Milk",
+        "2 tbsp"
+      ],
+      [
+        "Ghee",
+        "4 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Marinate chicken in yogurt, ginger-garlic paste, spices and salt for at least one hour. Fry onions in ghee until golden.",
+      "Rinse and soak rice for 30 minutes, then boil in salted water until only about two-thirds cooked and drain.",
+      "Cook marinated chicken in a heavy pot until safely cooked and the sauce is thick. Top with rice, fried onions, mint and saffron soaked in warm milk.",
+      "Cover tightly and cook over very low heat for 20 minutes. Rest 10 minutes before gently serving the layers."
+    ]
+  },
+  {
+    "title": "Masala Dosa",
+    "description": "Crisp fermented rice and lentil crêpes filled with spiced potatoes.",
+    "cuisine": "indian",
+    "category": "Hot Dishes",
+    "image": "indian-masala-dosa.jpg",
+    "minutes": 900,
+    "difficulty": "Hard",
+    "traditionalName": "Masala dosa",
+    "origin": "A South Indian dosa commonly filled with spiced potato.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Rice",
+        "300 g"
+      ],
+      [
+        "Urad dal",
+        "100 g"
+      ],
+      [
+        "Fenugreek seeds",
+        "1/2 tsp"
+      ],
+      [
+        "Potatoes",
+        "500 g"
+      ],
+      [
+        "Onion",
+        "1, sliced"
+      ],
+      [
+        "Mustard seeds",
+        "1 tsp"
+      ],
+      [
+        "Turmeric",
+        "1/2 tsp"
+      ],
+      [
+        "Curry leaves",
+        "8"
+      ],
+      [
+        "Oil",
+        "3 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Soak rice separately from urad dal and fenugreek for 4–6 hours. Grind each with water to a smooth batter and combine.",
+      "Ferment covered in a warm place overnight until risen; add salt and enough water for a pourable batter.",
+      "Boil and mash potatoes. Temper mustard seeds and curry leaves in oil, soften onion, then add turmeric, potatoes and salt.",
+      "Spread a thin circle of batter on a hot lightly oiled griddle. Cook until crisp, add potato filling, fold and serve."
+    ]
+  },
+  {
+    "title": "Aloo Gobi",
+    "description": "Potatoes and cauliflower cooked with tomatoes and warming spices.",
+    "cuisine": "indian",
+    "category": "Hot Dishes",
+    "image": "indian-aloo-gobi.jpg",
+    "minutes": 45,
+    "difficulty": "Easy",
+    "traditionalName": "Aloo gobi",
+    "origin": "A vegetable dish enjoyed across the Indian subcontinent.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Cauliflower",
+        "1 small, florets"
+      ],
+      [
+        "Potatoes",
+        "2, cubed"
+      ],
+      [
+        "Onion",
+        "1, chopped"
+      ],
+      [
+        "Tomatoes",
+        "2, chopped"
+      ],
+      [
+        "Ginger",
+        "1 tsp"
+      ],
+      [
+        "Cumin seeds",
+        "1 tsp"
+      ],
+      [
+        "Turmeric",
+        "1/2 tsp"
+      ],
+      [
+        "Ground coriander",
+        "1 tsp"
+      ],
+      [
+        "Oil",
+        "2 tbsp"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Heat oil and briefly toast cumin seeds. Add onion and ginger and cook until soft.",
+      "Add tomatoes, turmeric and coriander; cook until the tomatoes break down.",
+      "Add potatoes, cauliflower, salt and a splash of water. Cover and cook gently until tender, stirring occasionally.",
+      "Uncover and cook off excess liquid, then adjust seasoning before serving."
+    ]
+  },
+  {
+    "title": "Dal Tadka",
+    "description": "Lentils topped with a fragrant tempering of cumin, garlic and chili.",
+    "cuisine": "indian",
+    "category": "Soups",
+    "image": "indian-dal-tadka.jpg",
+    "minutes": 50,
+    "difficulty": "Easy",
+    "traditionalName": "Dal tadka",
+    "origin": "A lentil preparation finished with a hot spiced tempering.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Split pigeon peas or red lentils",
+        "250 g"
+      ],
+      [
+        "Tomato",
+        "1, chopped"
+      ],
+      [
+        "Turmeric",
+        "1/2 tsp"
+      ],
+      [
+        "Ghee",
+        "2 tbsp"
+      ],
+      [
+        "Cumin seeds",
+        "1 tsp"
+      ],
+      [
+        "Garlic",
+        "3 cloves, sliced"
+      ],
+      [
+        "Dried chili",
+        "1"
+      ],
+      [
+        "Water",
+        "1 litre"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Rinse lentils and simmer with tomato, turmeric and water until soft, skimming as needed.",
+      "Mash lightly and add hot water to reach the desired consistency; season with salt.",
+      "Heat ghee in a small pan, add cumin, garlic and chili and cook until fragrant and the garlic is golden.",
+      "Pour the hot tempering over the lentils, stir and serve."
+    ]
+  },
+  {
+    "title": "Garlic Naan",
+    "description": "Soft yogurt-enriched flatbread brushed with garlic butter.",
+    "cuisine": "indian",
+    "category": "Breads",
+    "image": "indian-garlic-naan.jpg",
+    "minutes": 120,
+    "difficulty": "Medium",
+    "traditionalName": "Garlic naan",
+    "origin": "A garlic-topped adaptation of the South Asian leavened flatbread.",
+    "traditional": false,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Plain flour",
+        "400 g"
+      ],
+      [
+        "Plain yogurt",
+        "100 g"
+      ],
+      [
+        "Instant yeast",
+        "5 g"
+      ],
+      [
+        "Warm water",
+        "160 ml"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ],
+      [
+        "Sugar",
+        "1 tsp"
+      ],
+      [
+        "Garlic",
+        "3 cloves, minced"
+      ],
+      [
+        "Butter",
+        "40 g"
+      ],
+      [
+        "Cilantro",
+        "2 tbsp, chopped"
+      ]
+    ],
+    "steps": [
+      "Combine flour, yeast, salt and sugar; mix in yogurt and water and knead until soft. Cover and rise until doubled.",
+      "Mix melted butter with garlic and cilantro. Divide the dough into eight balls and roll each into an oval.",
+      "Cook each naan on a very hot dry skillet until bubbles form and the underside browns; turn and cook through.",
+      "Brush with garlic butter and keep wrapped in a clean cloth until serving."
+    ]
+  },
+  {
+    "title": "Vegetable Samosas",
+    "description": "Crisp pastry parcels filled with spiced potatoes and peas.",
+    "cuisine": "indian",
+    "category": "Pastries",
+    "image": "indian-vegetable-samosas.jpg",
+    "minutes": 100,
+    "difficulty": "Medium",
+    "traditionalName": "Samosa",
+    "origin": "A widely enjoyed South Asian savory pastry with regional fillings.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Plain flour",
+        "250 g"
+      ],
+      [
+        "Oil",
+        "3 tbsp, plus frying oil"
+      ],
+      [
+        "Potatoes",
+        "400 g"
+      ],
+      [
+        "Green peas",
+        "100 g"
+      ],
+      [
+        "Cumin seeds",
+        "1 tsp"
+      ],
+      [
+        "Ginger",
+        "1 tsp"
+      ],
+      [
+        "Garam masala",
+        "1 tsp"
+      ],
+      [
+        "Water",
+        "100 ml, approximately"
+      ],
+      [
+        "Salt",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Rub oil into flour and salt, then add enough water to make a firm dough. Cover and rest 30 minutes.",
+      "Boil and mash potatoes. Toast cumin in a little oil, add ginger, peas, potatoes, garam masala and salt; cool.",
+      "Roll dough into circles, cut in half and form each half into a cone. Fill and seal the edges with water.",
+      "Fry in moderately hot oil in batches until golden and cooked through. Drain and serve warm."
+    ]
+  },
+  {
+    "title": "Gulab Jamun",
+    "description": "Soft milk-solid dumplings soaked in fragrant sugar syrup.",
+    "cuisine": "indian",
+    "category": "Desserts",
+    "image": "indian-gulab-jamun.jpg",
+    "minutes": 70,
+    "difficulty": "Hard",
+    "traditionalName": "Gulab jamun",
+    "origin": "A syrup-soaked sweet enjoyed throughout the Indian subcontinent.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Milk powder",
+        "200 g"
+      ],
+      [
+        "Plain flour",
+        "50 g"
+      ],
+      [
+        "Baking powder",
+        "1/2 tsp"
+      ],
+      [
+        "Ghee",
+        "2 tbsp"
+      ],
+      [
+        "Milk",
+        "100 ml, approximately"
+      ],
+      [
+        "Sugar",
+        "300 g"
+      ],
+      [
+        "Water",
+        "400 ml"
+      ],
+      [
+        "Cardamom pods",
+        "3"
+      ],
+      [
+        "Rose water",
+        "1 tsp"
+      ],
+      [
+        "Neutral oil",
+        "for frying"
+      ]
+    ],
+    "steps": [
+      "Simmer sugar, water and crushed cardamom for 8 minutes, then add rose water and keep the syrup warm.",
+      "Mix milk powder, flour and baking powder; rub in ghee and add enough milk for a soft dough. Rest briefly and roll into smooth small balls.",
+      "Fry over low to medium-low heat, moving gently, until evenly deep golden and cooked inside.",
+      "Drain briefly, transfer to warm syrup and soak for at least 30 minutes before serving."
+    ]
+  }
+]

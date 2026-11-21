@@ -1,0 +1,533 @@
+[
+  {
+    "title": "Maki Sushi Rolls",
+    "description": "Seasoned rice, nori and fillings rolled and sliced.",
+    "cuisine": "japanese",
+    "category": "Pasta & Grains",
+    "image": "japanese-maki-sushi-rolls.jpg",
+    "minutes": 70,
+    "difficulty": "Medium",
+    "traditionalName": "Makizushi",
+    "origin": "Rolled sushi is a Japanese preparation with many fillings.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Sushi rice",
+        "300 g"
+      ],
+      [
+        "Nori sheets",
+        "4"
+      ],
+      [
+        "Rice vinegar",
+        "4 tbsp"
+      ],
+      [
+        "Sugar",
+        "1 tbsp"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ],
+      [
+        "Cucumber",
+        "1, cut into sticks"
+      ],
+      [
+        "Cooked crab",
+        "150 g"
+      ],
+      [
+        "Soy sauce",
+        "to serve"
+      ]
+    ],
+    "steps": [
+      "Rinse the rice until the water is mostly clear and cook according to the package. Rest covered for 10 minutes.",
+      "Dissolve sugar and salt in vinegar, fold into the warm rice and cool to room temperature.",
+      "Place nori on a bamboo mat, spread a thin layer of rice, leaving a bare strip at the far edge, and arrange cucumber and crab across the center.",
+      "Roll tightly using the mat and moisten the edge to seal. Slice with a damp sharp knife and serve with soy sauce."
+    ]
+  },
+  {
+    "title": "Miso Soup",
+    "description": "Dashi broth with miso, tofu, wakame and scallions.",
+    "cuisine": "japanese",
+    "category": "Soups",
+    "image": "japanese-miso-soup.jpg",
+    "minutes": 25,
+    "difficulty": "Easy",
+    "traditionalName": "Miso shiru",
+    "origin": "Miso soup accompanies many Japanese meals.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Dashi stock",
+        "1 litre"
+      ],
+      [
+        "Miso paste",
+        "3 tbsp"
+      ],
+      [
+        "Soft tofu",
+        "200 g, cubed"
+      ],
+      [
+        "Dried wakame",
+        "1 tbsp"
+      ],
+      [
+        "Scallions",
+        "2, sliced"
+      ],
+      [
+        "Water",
+        "100 ml"
+      ]
+    ],
+    "steps": [
+      "Soak the wakame in water until expanded, then drain.",
+      "Heat dashi gently and add tofu and wakame; warm for several minutes.",
+      "Whisk miso with a ladleful of the warm broth until smooth, then stir it into the pot.",
+      "Heat without boiling so the miso retains its aroma. Divide into bowls and garnish with scallions."
+    ]
+  },
+  {
+    "title": "Shoyu Ramen",
+    "description": "Noodles in a soy-seasoned chicken broth with egg and vegetables.",
+    "cuisine": "japanese",
+    "category": "Soups",
+    "image": "japanese-shoyu-ramen.jpg",
+    "minutes": 90,
+    "difficulty": "Medium",
+    "traditionalName": "Shōyu rāmen",
+    "origin": "Soy-seasoned ramen is one of several Japanese ramen styles.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Chicken stock",
+        "1.5 litres"
+      ],
+      [
+        "Ramen noodles",
+        "300 g"
+      ],
+      [
+        "Soy sauce",
+        "5 tbsp"
+      ],
+      [
+        "Mirin",
+        "2 tbsp"
+      ],
+      [
+        "Ginger",
+        "3 slices"
+      ],
+      [
+        "Garlic",
+        "2 cloves"
+      ],
+      [
+        "Eggs",
+        "4"
+      ],
+      [
+        "Cooked chicken",
+        "300 g, sliced"
+      ],
+      [
+        "Nori",
+        "2 sheets"
+      ],
+      [
+        "Scallions",
+        "2"
+      ]
+    ],
+    "steps": [
+      "Simmer stock with ginger and garlic for 30 minutes and strain. Season with soy sauce and mirin.",
+      "Boil eggs for 7 minutes, cool in cold water, peel and halve.",
+      "Cook ramen noodles separately as directed and drain well.",
+      "Divide broth and noodles among bowls. Add heated cooked chicken, egg, nori and sliced scallions and serve immediately."
+    ]
+  },
+  {
+    "title": "Chicken Teriyaki",
+    "description": "Pan-cooked chicken glazed with soy sauce, mirin and sake.",
+    "cuisine": "japanese",
+    "category": "Hot Dishes",
+    "image": "japanese-chicken-teriyaki.jpg",
+    "minutes": 35,
+    "difficulty": "Easy",
+    "traditionalName": "Tori no teriyaki",
+    "origin": "Teriyaki describes Japanese grilled or pan-cooked food with a glossy sauce.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Boneless chicken thighs",
+        "600 g"
+      ],
+      [
+        "Soy sauce",
+        "3 tbsp"
+      ],
+      [
+        "Mirin",
+        "3 tbsp"
+      ],
+      [
+        "Sake",
+        "2 tbsp"
+      ],
+      [
+        "Sugar",
+        "1 tbsp"
+      ],
+      [
+        "Neutral oil",
+        "1 tsp"
+      ],
+      [
+        "Ginger",
+        "1 tsp, grated"
+      ]
+    ],
+    "steps": [
+      "Mix soy sauce, mirin, sake, sugar and ginger until the sugar dissolves.",
+      "Pat chicken dry and brown skin-side down in a lightly oiled pan; turn and cook until nearly done.",
+      "Pour in the sauce and simmer, turning the chicken, until it is fully cooked and the glaze thickens.",
+      "Rest briefly, slice and spoon the sauce over the chicken."
+    ]
+  },
+  {
+    "title": "Okonomiyaki",
+    "description": "Savory cabbage pancakes topped with sauce and bonito.",
+    "cuisine": "japanese",
+    "category": "Hot Dishes",
+    "image": "japanese-okonomiyaki.jpg",
+    "minutes": 40,
+    "difficulty": "Medium",
+    "traditionalName": "Okonomiyaki",
+    "origin": "A savory griddle pancake associated with Osaka and other Japanese regions.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Cabbage",
+        "400 g, finely shredded"
+      ],
+      [
+        "Plain flour",
+        "100 g"
+      ],
+      [
+        "Dashi",
+        "120 ml"
+      ],
+      [
+        "Eggs",
+        "2"
+      ],
+      [
+        "Pork belly slices",
+        "150 g"
+      ],
+      [
+        "Scallions",
+        "2"
+      ],
+      [
+        "Okonomiyaki sauce",
+        "4 tbsp"
+      ],
+      [
+        "Bonito flakes",
+        "to serve"
+      ],
+      [
+        "Neutral oil",
+        "2 tsp"
+      ]
+    ],
+    "steps": [
+      "Whisk flour, dashi and eggs into a batter and fold in cabbage and scallions.",
+      "Heat a lightly oiled griddle. Form two thick pancakes and lay pork slices over them.",
+      "Cook over medium heat until the underside browns, flip carefully and cover until the pork and batter are fully cooked.",
+      "Turn once more, brush with okonomiyaki sauce and sprinkle with bonito flakes."
+    ],
+    "region": "kansai"
+  },
+  {
+    "title": "Onigiri",
+    "description": "Hand-shaped rice balls filled with salmon and wrapped in nori.",
+    "cuisine": "japanese",
+    "category": "Pasta & Grains",
+    "image": "japanese-onigiri.jpg",
+    "minutes": 45,
+    "difficulty": "Easy",
+    "traditionalName": "Onigiri",
+    "origin": "Onigiri are portable Japanese rice balls with many traditional fillings.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Japanese short-grain rice",
+        "300 g"
+      ],
+      [
+        "Water",
+        "360 ml"
+      ],
+      [
+        "Cooked salmon",
+        "150 g, flaked"
+      ],
+      [
+        "Nori",
+        "2 sheets, cut into strips"
+      ],
+      [
+        "Salt",
+        "1 tsp"
+      ],
+      [
+        "Toasted sesame seeds",
+        "1 tbsp"
+      ]
+    ],
+    "steps": [
+      "Rinse rice and cook with water. Rest covered for 10 minutes, then fluff gently.",
+      "Season the cooked salmon lightly and remove any bones.",
+      "Wet and salt your hands, cup warm rice around a spoonful of salmon and shape into triangles without crushing the grains.",
+      "Wrap each rice ball in a nori strip, sprinkle with sesame and eat promptly."
+    ]
+  },
+  {
+    "title": "Shrimp Tempura",
+    "description": "Shrimp and vegetables in a light crisp batter.",
+    "cuisine": "japanese",
+    "category": "Salads & Starters",
+    "image": "japanese-shrimp-tempura.jpg",
+    "minutes": 35,
+    "difficulty": "Medium",
+    "traditionalName": "Ebi tempura",
+    "origin": "Tempura is a Japanese method of frying seafood and vegetables in a light batter.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Large shrimp",
+        "12, peeled and deveined"
+      ],
+      [
+        "Sweet potato",
+        "1 small, thinly sliced"
+      ],
+      [
+        "Plain flour",
+        "100 g, plus extra for dusting"
+      ],
+      [
+        "Egg",
+        "1"
+      ],
+      [
+        "Ice-cold water",
+        "150 ml"
+      ],
+      [
+        "Neutral oil",
+        "for frying"
+      ],
+      [
+        "Dashi",
+        "100 ml"
+      ],
+      [
+        "Soy sauce",
+        "2 tbsp"
+      ],
+      [
+        "Mirin",
+        "2 tbsp"
+      ]
+    ],
+    "steps": [
+      "Mix dashi, soy sauce and mirin and warm to make a dipping sauce. Dry the shrimp and vegetables thoroughly.",
+      "Heat oil to about 170–180°C. Whisk egg with ice-cold water and stir in flour briefly, leaving a few lumps.",
+      "Lightly dust the shrimp and vegetables with flour, dip in batter and fry in small batches until crisp; cook shrimp through.",
+      "Drain on a rack and serve immediately with the dipping sauce."
+    ]
+  },
+  {
+    "title": "Tonkatsu",
+    "description": "Crisp panko-coated pork cutlets served with shredded cabbage.",
+    "cuisine": "japanese",
+    "category": "Hot Dishes",
+    "image": "japanese-tonkatsu.jpg",
+    "minutes": 40,
+    "difficulty": "Medium",
+    "traditionalName": "Tonkatsu",
+    "origin": "Tonkatsu is a Japanese breaded pork cutlet.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Pork loin cutlets",
+        "4"
+      ],
+      [
+        "Plain flour",
+        "4 tbsp"
+      ],
+      [
+        "Eggs",
+        "2, beaten"
+      ],
+      [
+        "Panko breadcrumbs",
+        "150 g"
+      ],
+      [
+        "Cabbage",
+        "250 g, finely shredded"
+      ],
+      [
+        "Neutral oil",
+        "for frying"
+      ],
+      [
+        "Tonkatsu sauce",
+        "4 tbsp"
+      ],
+      [
+        "Salt and pepper",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Make small cuts through the fat at the edges of the pork and season both sides.",
+      "Coat each cutlet in flour, then beaten egg and panko, pressing gently to adhere.",
+      "Fry in oil at about 170°C until golden and the pork reaches a safe internal temperature. Drain on a rack.",
+      "Rest briefly, slice and serve with shredded cabbage and tonkatsu sauce."
+    ]
+  },
+  {
+    "title": "Oyakodon",
+    "description": "Chicken and softly set egg simmered with onion and served over rice.",
+    "cuisine": "japanese",
+    "category": "Pasta & Grains",
+    "image": "japanese-oyakodon.jpg",
+    "minutes": 30,
+    "difficulty": "Easy",
+    "traditionalName": "Oyakodon",
+    "origin": "A Japanese rice bowl whose name refers to chicken and egg.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Cooked short-grain rice",
+        "4 bowls"
+      ],
+      [
+        "Boneless chicken thighs",
+        "500 g, sliced"
+      ],
+      [
+        "Eggs",
+        "4"
+      ],
+      [
+        "Onion",
+        "1, sliced"
+      ],
+      [
+        "Dashi",
+        "200 ml"
+      ],
+      [
+        "Soy sauce",
+        "3 tbsp"
+      ],
+      [
+        "Mirin",
+        "3 tbsp"
+      ],
+      [
+        "Sugar",
+        "1 tsp"
+      ],
+      [
+        "Scallions",
+        "2"
+      ]
+    ],
+    "steps": [
+      "Mix dashi, soy sauce, mirin and sugar in a shallow pan. Add onion and simmer until softened.",
+      "Add chicken and simmer until fully cooked.",
+      "Beat the eggs lightly, pour over the chicken, cover and cook to the desired safe doneness.",
+      "Spoon over hot rice and garnish with sliced scallions."
+    ]
+  },
+  {
+    "title": "Dorayaki",
+    "description": "Soft honey pancakes sandwiched around sweet red bean paste.",
+    "cuisine": "japanese",
+    "category": "Desserts",
+    "image": "japanese-dorayaki.jpg",
+    "minutes": 55,
+    "difficulty": "Medium",
+    "traditionalName": "Dorayaki",
+    "origin": "Dorayaki is a Japanese confection of small pancakes enclosing sweet bean paste.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Eggs",
+        "2"
+      ],
+      [
+        "Sugar",
+        "80 g"
+      ],
+      [
+        "Honey",
+        "1 tbsp"
+      ],
+      [
+        "Plain flour",
+        "120 g"
+      ],
+      [
+        "Baking powder",
+        "1 tsp"
+      ],
+      [
+        "Water",
+        "2 tbsp"
+      ],
+      [
+        "Sweet red bean paste",
+        "250 g"
+      ],
+      [
+        "Neutral oil",
+        "for the pan"
+      ]
+    ],
+    "steps": [
+      "Whisk eggs, sugar and honey until smooth. Sift in flour and baking powder, add water and rest the batter for 15 minutes.",
+      "Lightly oil a nonstick pan and wipe away excess oil. Pour small circles of batter over low heat.",
+      "Turn when bubbles appear and cook the second side briefly; cool under a clean cloth.",
+      "Sandwich pairs of pancakes with red bean paste, placing more filling in the center."
+    ]
+  }
+]
