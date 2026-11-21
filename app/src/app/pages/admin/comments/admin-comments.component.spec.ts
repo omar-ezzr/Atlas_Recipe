@@ -3,6 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AdminCommentsComponent } from './admin-comments.component';
+import { routes } from '../../../app.routes';
+import { authGuard } from '../../../guards/auth.guard';
+import { adminGuard } from '../../../guards/admin.guard';
 
 describe('AdminCommentsComponent', () => {
   let fixture: ComponentFixture<AdminCommentsComponent>;
@@ -27,6 +30,17 @@ describe('AdminCommentsComponent', () => {
   });
 
   afterEach(() => http.verify());
+
+  it('routes admin comments to this guarded component and renders all filter controls', async () => {
+    const route = routes.find(candidate => candidate.path === 'admin/comments')!;
+    expect(route.canActivate).toEqual([authGuard, adminGuard]);
+    expect(await route.loadComponent!()).toBe(AdminCommentsComponent);
+    const element = fixture.nativeElement as HTMLElement;
+    for (const name of ['userSearch', 'commentSearch', 'dateFrom', 'dateTo', 'cuisineId', 'countryCode', 'pageSize']) {
+      expect(element.querySelector(`.filters [name="${name}"]`)).withContext(name).not.toBeNull();
+    }
+    expect(element.querySelector('.comment-meta a')?.getAttribute('href')).toBe('/recipes/recipe-1');
+  });
 
   it('submits server filters, resets the page and discards stale responses', () => {
     component.page = 2;

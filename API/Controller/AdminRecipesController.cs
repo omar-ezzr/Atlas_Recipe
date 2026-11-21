@@ -8,9 +8,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
-[ApiController, Authorize(Roles = AppRoles.Admin), Route("api/admin/recipes")]
+[ApiController, Route("api/admin/recipes")]
 public sealed class AdminRecipesController(IRecipeService recipes) : ControllerBase
 {
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpGet("publication")]
     public async Task<IActionResult> List([FromQuery] RecipeStatus status = RecipeStatus.Draft, [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
     {
@@ -18,6 +19,7 @@ public sealed class AdminRecipesController(IRecipeService recipes) : ControllerB
         return Ok(await recipes.GetAdminPagedAsync(status, page, pageSize, ct));
     }
 
+    [Authorize(Roles = AppRoles.ContentStaff)]
     [HttpPost("drafts")]
     public async Task<IActionResult> CreateDraft([FromBody] CreateRecipeDto dto, CancellationToken ct)
     {
@@ -26,8 +28,10 @@ public sealed class AdminRecipesController(IRecipeService recipes) : ControllerB
         return result.IsSuccess ? StatusCode(201, result.Value) : this.ToActionResult(result);
     }
 
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost("{id:guid}/publish")]
     public Task<IActionResult> Publish(Guid id, CancellationToken ct) => Change(id, RecipeStatus.Published, ct);
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost("{id:guid}/unpublish")]
     public Task<IActionResult> Unpublish(Guid id, CancellationToken ct) => Change(id, RecipeStatus.Draft, ct);
     private async Task<IActionResult> Change(Guid id, RecipeStatus status, CancellationToken ct)

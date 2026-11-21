@@ -47,7 +47,6 @@ namespace Core.Application.UseCases.Reviews
                 UserId = userId,
                 RecipeId = dto.RecipeId,
                 Rating = dto.Rating,
-                Comment = dto.Comment,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -87,7 +86,6 @@ namespace Core.Application.UseCases.Reviews
             }
 
             review.Rating = dto.Rating;
-            review.Comment = dto.Comment;
             review.UpdatedAt = DateTime.UtcNow;
 
             await _reviewRepository.UpdateAsync(review, cancellationToken);
@@ -101,16 +99,15 @@ namespace Core.Application.UseCases.Reviews
             Guid reviewId,
             CancellationToken cancellationToken = default)
         {
-            var review = await _reviewRepository.GetByIdAsync(reviewId, cancellationToken);
+            var isContentStaff = role == AppRoles.Admin || role == AppRoles.Operator;
+            var review = await _reviewRepository.GetByIdAsync(reviewId, cancellationToken, includeUnpublished: isContentStaff);
 
             if (review == null)
             {
                 return Result.Failure("Review not found.");
             }
 
-            var isAdmin = role == AppRoles.Admin;
-
-            if (!isAdmin && review.UserId != userId)
+            if (!isContentStaff && review.UserId != userId)
             {
                 return Result.Failure("You can only delete your own review.");
             }
@@ -138,7 +135,6 @@ namespace Core.Application.UseCases.Reviews
                     AvatarUrl = r.User.AvatarUrl
                 },
                 Rating = r.Rating,
-                Comment = r.Comment,
                 CreatedAt = r.CreatedAt,
                 UpdatedAt = r.UpdatedAt
             }).ToList();

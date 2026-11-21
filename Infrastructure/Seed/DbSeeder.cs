@@ -34,9 +34,13 @@ namespace Infrastructure.Seed
             var existingSet = existing.ToHashSet(StringComparer.OrdinalIgnoreCase);
             var categories = new[]
             {
-                new Category { Id = Guid.NewGuid(), Name = "Breakfast", Description = "Morning meals", CreatedAt = DateTime.UtcNow },
-                new Category { Id = Guid.NewGuid(), Name = "Lunch", Description = "Midday meals", CreatedAt = DateTime.UtcNow },
-                new Category { Id = Guid.NewGuid(), Name = "Dinner", Description = "Evening meals", CreatedAt = DateTime.UtcNow }
+                new Category { Id = Guid.NewGuid(), Name = "Hot Dishes", Description = "Cooked main dishes", CreatedAt = DateTime.UtcNow },
+                new Category { Id = Guid.NewGuid(), Name = "Soups", Description = "Soups, stews and broths", CreatedAt = DateTime.UtcNow },
+                new Category { Id = Guid.NewGuid(), Name = "Breads", Description = "Traditional and modern breads", CreatedAt = DateTime.UtcNow },
+                new Category { Id = Guid.NewGuid(), Name = "Pastries", Description = "Sweet and savory pastries", CreatedAt = DateTime.UtcNow },
+                new Category { Id = Guid.NewGuid(), Name = "Pasta & Grains", Description = "Pasta, couscous, rice and grains", CreatedAt = DateTime.UtcNow },
+                new Category { Id = Guid.NewGuid(), Name = "Salads & Starters", Description = "Salads, appetizers and starters", CreatedAt = DateTime.UtcNow },
+                new Category { Id = Guid.NewGuid(), Name = "Desserts", Description = "Sweet dishes and desserts", CreatedAt = DateTime.UtcNow }
             }
             .Where(category => !existingSet.Contains(category.Name))
             .ToList();

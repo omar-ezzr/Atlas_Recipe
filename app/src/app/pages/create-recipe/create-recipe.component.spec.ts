@@ -1,3 +1,4 @@
+import { AuthService } from '../../services/auth.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, provideRouter } from '@angular/router';
@@ -37,6 +38,7 @@ describe('CreateRecipeComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CreateRecipeComponent],
       providers: [
+        { provide: AuthService, useValue: { isAdmin: () => true } },
         provideRouter([{ path: 'admin/create-recipe', component: CreateRecipeComponent }]),
         { provide: RecipeService, useValue: recipeService },
         { provide: CategoryService, useValue: { getAll: () => of([{ id: 'cat-1', name: 'Dinner' }]) } },

@@ -10,6 +10,7 @@ import { DifficultyLevel } from '../../../models/recipe.model';
 import { AiRecipeService, GeneratedRecipe } from '../../../services/ai-recipe.service';
 import { CuisineService } from '../../../services/cuisine.service';
 import { AdminNavComponent } from '../admin-nav.component';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   imports: [FormsModule, RouterLink, AdminNavComponent],
@@ -33,7 +34,7 @@ export class RecipeGenerationComponent implements OnInit {
   error = '';
   result?: GeneratedRecipe;
 
-  constructor(private cuisinesService: CuisineService, private ai: AiRecipeService, private categoriesService: CategoryService, private recipes: RecipeService) {}
+  constructor(private cuisinesService: CuisineService, private ai: AiRecipeService, private categoriesService: CategoryService, private recipes: RecipeService, public auth: AuthService) {}
 
   ngOnInit(): void {
     this.categoriesService.getAll().subscribe({ next: categories => this.categories = categories, error: () => this.error = 'Unable to load categories.' });

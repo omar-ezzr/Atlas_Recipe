@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { activatedRouteStub } from '../testing/route.stub';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { RecipeDetailsComponent } from './recipe-details.component';
 import { RecipeService } from '../services/recipe.service';
 import { ReviewService } from '../services/review.service';
@@ -19,6 +19,7 @@ describe('RecipeDetailsComponent', () => {
   let fixture: ComponentFixture<RecipeDetailsComponent>;
   let recipeService: jasmine.SpyObj<RecipeService>;
   let reviewService: jasmine.SpyObj<ReviewService>;
+  let commentService: jasmine.SpyObj<CommentService>;
   let auth: jasmine.SpyObj<AuthService>;
   let router: Router;
 
@@ -56,7 +57,9 @@ describe('RecipeDetailsComponent', () => {
 
   beforeEach(async () => {
     recipeService = jasmine.createSpyObj<RecipeService>('RecipeService', ['getById', 'update', 'delete', 'addMedia', 'removeMedia', 'setMainMedia', 'reorderMedia']);
-    reviewService = jasmine.createSpyObj<ReviewService>('ReviewService', ['getByRecipe', 'create']);
+    reviewService = jasmine.createSpyObj<ReviewService>('ReviewService', ['getByRecipe', 'create', 'update']);
+    commentService = jasmine.createSpyObj<CommentService>('CommentService', ['getByRecipe', 'create', 'update', 'delete']);
+    commentService.getByRecipe.and.returnValue(of({ items: [], total: 0, page: 1, pageSize: 20, totalPages: 0 }));
     auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'hasStoredSession', 'isAdmin', 'getCurrentUserId', 'canManageRecipes']);
 
     reviewService.getByRecipe.and.returnValue(of([]));
@@ -83,7 +86,7 @@ describe('RecipeDetailsComponent', () => {
         { provide: ReviewService, useValue: reviewService },
         { provide: FavoriteService, useValue: { check: () => of({ isFavorite: false }) } },
         { provide: LikeService, useValue: { getStatus: () => of({ isLiked: true, likeCount: 2 }), like: () => of(void 0), unlike: () => of(void 0) } },
-        { provide: CommentService, useValue: { getByRecipe: () => of({ items: [], total: 0, page: 1, pageSize: 20, totalPages: 0 }), create: () => of({}), update: () => of({}), delete: () => of(void 0) } },
+        { provide: CommentService, useValue: commentService },
         { provide: AuthService, useValue: auth },
         { provide: ToastrService, useValue: jasmine.createSpyObj<ToastrService>('ToastrService', ['success', 'error', 'warning', 'info']) }
       ]
@@ -265,6 +268,35 @@ describe('RecipeDetailsComponent', () => {
     expect(reviewService.create).not.toHaveBeenCalled();
   });
 
+  it('offers guests a sign-in link instead of a rating submission form', () => {
+    auth.hasStoredSession.and.returnValue(false);
+    auth.isLoggedIn.and.returnValue(false);
+    createComponent();
+    const link = fixture.nativeElement.querySelector('.community-signin') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toContain('/login?returnUrl=%2Frecipes%2Frecipe-1');
+    expect(fixture.nativeElement.querySelector('.review-form')).toBeNull();
+  });
+
+  it('keeps comment creation, icon editing and deletion functional', () => {
+    const comment = { id: 'comment-1', recipeId: 'recipe-1', content: 'Helpful tip', createdAt: '2025-01-01', author: { id: 'user-1', displayName: 'Cook' } };
+    commentService.create.and.returnValue(of(comment));
+    commentService.update.and.returnValue(of({ ...comment, content: 'Updated tip' }));
+    commentService.delete.and.returnValue(of(void 0));
+    createComponent();
+    component.newComment = 'Helpful tip';
+    component.submitComment(); fixture.detectChanges();
+    expect(commentService.create).toHaveBeenCalledWith('recipe-1', { content: 'Helpful tip' });
+    (fixture.nativeElement.querySelector('button[title="Edit comment"]') as HTMLButtonElement).click(); fixture.detectChanges();
+    expect(component.editingCommentId).toBe('comment-1');
+    component.editingCommentContent = 'Updated tip';
+    component.saveComment(comment); fixture.detectChanges();
+    expect(commentService.update).toHaveBeenCalledWith('comment-1', { content: 'Updated tip' });
+    expect(fixture.nativeElement.querySelector('.comment-card').textContent).toContain('Updated tip');
+    (fixture.nativeElement.querySelector('button[title="Delete comment"]') as HTMLButtonElement).click(); fixture.detectChanges();
+    expect(commentService.delete).toHaveBeenCalledWith('comment-1');
+    expect(fixture.nativeElement.querySelector('.comment-card')).toBeNull();
+  });
+
   it('renders five labeled native radios with the existing default and no rating dropdown', async () => {
     createComponent();
     await fixture.whenStable(); fixture.detectChanges();
@@ -311,19 +343,40 @@ describe('RecipeDetailsComponent', () => {
     radio.focus();
     expect(document.activeElement).toBe(radio);
     radio.click(); fixture.detectChanges();
-    component.newReview.comment = 'Delicious';
-    (fixture.nativeElement.querySelector('.review-form') as HTMLFormElement).dispatchEvent(new Event('submit'));
-    expect(reviewService.create).toHaveBeenCalledWith({ recipeId: 'recipe-1', rating: 3, comment: 'Delicious' });
+    (fixture.nativeElement.querySelector('.review-form') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(reviewService.create).toHaveBeenCalledWith({ recipeId: 'recipe-1', rating: 3 });
+    expect(fixture.nativeElement.querySelector('.review-form textarea')).toBeNull();
     fixture.nativeElement.remove();
   });
 
   it('renders a read-only star rating with an accessible numeric label', () => {
-    reviewService.getByRecipe.and.returnValue(of([{ id: 'review-1', recipeId: 'recipe-1', userId: 'user-1', author: { id: 'user-1', displayName: 'Cook' }, rating: 4, comment: 'Nice', createdAt: '2025-01-01' }]));
+    reviewService.getByRecipe.and.returnValue(of([{ id: 'review-1', recipeId: 'recipe-1', userId: 'user-1', author: { id: 'user-1', displayName: 'Cook' }, rating: 4, createdAt: '2025-01-01' }]));
     createComponent();
     const rating = fixture.nativeElement.querySelector('.review-rating') as HTMLElement;
-    expect(rating.getAttribute('aria-label')).toBe('4 out of 5 stars');
+    expect(rating.getAttribute('aria-label')).toBe('4.0 out of 5 stars');
     expect(rating.textContent?.replace(/\s/g, '')).toBe('★★★★☆');
     expect(rating.querySelector('input,button')).toBeNull();
+  });
+
+  it('updates the current user rating once and displays the actual average', () => {
+    const reviews = [
+      { id: 'review-1', recipeId: 'recipe-1', userId: 'user-1', author: { id: 'user-1', displayName: 'Cook' }, rating: 4, createdAt: '2025-01-01' },
+      { id: 'review-2', recipeId: 'recipe-1', userId: 'user-2', author: { id: 'user-2', displayName: 'Other' }, rating: 5, createdAt: '2025-01-01' }
+    ];
+    reviewService.getByRecipe.and.returnValue(of(reviews));
+    const response = new Subject<void>();
+    reviewService.update.and.returnValue(response);
+    createComponent();
+    expect(component.newReview.rating).toBe(4);
+    expect(fixture.nativeElement.querySelector('.rating-summary').textContent).toContain('4.5 / 5');
+    expect(fixture.nativeElement.querySelector('.rating-summary').textContent).toContain('2 ratings');
+    component.newReview.rating = 3;
+    component.submitReview();
+    component.submitReview();
+    expect(reviewService.update).toHaveBeenCalledOnceWith('review-1', { rating: 3 });
+    expect(reviewService.create).not.toHaveBeenCalled();
+    response.next();
+    expect(component.reviewSuccess).toContain('updated');
   });
 
   it('enters edit mode from edit query for an admin', () => {

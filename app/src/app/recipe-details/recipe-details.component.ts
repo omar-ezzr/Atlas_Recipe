@@ -62,10 +62,9 @@ export class RecipeDetailsComponent implements OnInit {
   editingCommentId: string | null = null;
   editingCommentContent = '';
 
-  newReview = {
-    rating: 5,
-    comment: ''
-  };
+  newReview = { rating: 5 };
+  isReviewBusy = false;
+  reviewsLoaded = false;
 
   reviewError = '';
   reviewSuccess = '';
@@ -145,14 +144,30 @@ export class RecipeDetailsComponent implements OnInit {
   }
 
   loadReviews(recipeId: string): void {
+    this.reviewsLoaded = false;
+    this.reviewError = '';
     this.reviewService.getByRecipe(recipeId).subscribe({
       next: reviews => {
         this.reviews = reviews;
+        this.reviewsLoaded = true;
+        this.isReviewBusy = false;
+        const own = this.currentReview;
+        if (own) this.newReview.rating = own.rating;
       },
       error: () => {
-        this.reviewError = 'Failed to load reviews.';
+        this.reviewError = 'Failed to load ratings. Please try again.';
+        this.isReviewBusy = false;
       }
     });
+  }
+
+  get currentReview(): Review | undefined {
+    const userId = this.auth.isLoggedIn() ? this.auth.getCurrentUserId() : null;
+    return userId ? this.reviews.find(review => review.userId === userId) : undefined;
+  }
+
+  get averageRating(): number {
+    return this.reviews.length ? this.reviews.reduce((sum, review) => sum + review.rating, 0) / this.reviews.length : 0;
   }
 
   loadComments(recipeId: string): void {
@@ -172,7 +187,16 @@ export class RecipeDetailsComponent implements OnInit {
   }
 
   submitReview(): void {
+    if (this.isReviewBusy || !this.reviewsLoaded) return;
     if (!this.auth.hasStoredSession()) { this.authRequired.open('rate recipes'); return; }
+    if (!this.auth.isLoggedIn()) {
+      this.isReviewBusy = true;
+      this.auth.restoreSession().subscribe({
+        next: restored => { this.isReviewBusy = false; if (restored) this.submitReview(); else this.authRequired.open('rate recipes'); },
+        error: () => { this.isReviewBusy = false; this.authRequired.open('rate recipes'); }
+      });
+      return;
+    }
     if (!this.recipe) {
       return;
     }
@@ -182,26 +206,22 @@ export class RecipeDetailsComponent implements OnInit {
 
     const rating = Number(this.newReview.rating);
 
-    if (rating < 1 || rating > 5) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       this.reviewError = 'Rating must be between 1 and 5.';
       return;
     }
 
-    this.reviewService.create({
-      recipeId: this.recipe.id,
-      rating,
-      comment: this.newReview.comment
-    }).subscribe({
+    this.isReviewBusy = true;
+    const existing = this.currentReview;
+    const request = existing ? this.reviewService.update(existing.id, { rating }) : this.reviewService.create({ recipeId: this.recipe.id, rating });
+    request.subscribe({
       next: () => {
-        this.reviewSuccess = 'Review added successfully.';
-        this.newReview = {
-          rating: 5,
-          comment: ''
-        };
+        this.reviewSuccess = existing ? 'Rating updated successfully.' : 'Rating submitted successfully.';
         this.loadReviews(this.recipe!.id);
       },
       error: error => {
-        this.reviewError = error.error?.title || error.error || 'Failed to add review.';
+        this.isReviewBusy = false;
+        this.reviewError = typeof error.error?.title === 'string' ? error.error.title : 'Failed to submit rating. Please try again.';
       }
     });
   }

@@ -84,6 +84,25 @@ public sealed class AdminCommentsTests(RecipeApiFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task Operator_can_list_and_delete_others_comments_but_cannot_edit_them()
+    {
+        var recipeId = await factory.CreateRecipeAsync(factory.AdminId);
+        var commentId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.RecipeComments.Add(new RecipeComment { Id = commentId, RecipeId = recipeId, UserId = factory.UserId, Content = "Moderation test", CreatedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+        }
+        using var op = factory.CreateClientForRole(AppRoles.Operator);
+        using var user = factory.CreateClientForRole(AppRoles.User);
+        Assert.Equal(HttpStatusCode.OK, (await op.GetAsync("/api/admin/comments?commentSearch=Moderation%20test&pageSize=1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.PutAsJsonAsync($"/api/comments/{commentId}", new { content = "Edited" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync("/api/admin/comments")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await op.DeleteAsync($"/api/comments/{commentId}")).StatusCode);
+    }
+
+    [Fact]
     public async Task Comments_validate_query_and_require_admin()
     {
         using var admin = factory.CreateClientForRole(AppRoles.Admin);

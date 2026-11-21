@@ -84,6 +84,10 @@ export class NavbarComponent implements OnInit {
     return this.auth.isAdmin();
   }
 
+  isOperator(): boolean {
+    return this.auth.isLoggedIn() && this.auth.isOperator();
+  }
+
   displayName(): string {
     return this.auth.getCurrentDisplayName() ?? 'Profile';
   }

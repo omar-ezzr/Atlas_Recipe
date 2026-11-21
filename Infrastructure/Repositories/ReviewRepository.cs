@@ -45,11 +45,11 @@ namespace Infrastructure.Repositories
             }
         }
 
-        public async Task<RecipeReview?> GetByIdAsync(Guid reviewId, CancellationToken cancellationToken = default)
+        public async Task<RecipeReview?> GetByIdAsync(Guid reviewId, CancellationToken cancellationToken = default, bool includeUnpublished = false)
         {
             return await _context.RecipeReviews
                 .Include(r => r.User)
-                .FirstOrDefaultAsync(r => r.Id == reviewId && r.Recipe.Status == RecipeStatus.Published, cancellationToken);
+                .FirstOrDefaultAsync(r => r.Id == reviewId && (includeUnpublished || r.Recipe.Status == RecipeStatus.Published), cancellationToken);
         }
 
         public async Task<List<RecipeReview>> GetByRecipeIdAsync(

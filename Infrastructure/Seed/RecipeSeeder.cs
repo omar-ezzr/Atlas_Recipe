@@ -198,7 +198,7 @@ public static class RecipeSeeder
         new(
             "Moroccan Chicken Tagine with Preserved Lemon",
             "A slow-cooked Moroccan chicken tagine layered with softened onions, preserved lemon, green olives, fresh herbs, ginger, turmeric, and saffron. The sauce is reduced until glossy so the chicken carries the bright, savory flavor of the tagine pot.",
-            "Dinner",
+            "Hot Dishes",
             "moroccan",
             "marrakech-safi",
             "/images/recipes/moroccan-chicken-tagine.jpeg",
@@ -234,7 +234,7 @@ public static class RecipeSeeder
         new(
             "Moroccan Seven-Vegetable Couscous",
             "A generous Friday-style couscous with steamed semolina, chickpeas, and vegetables cooked in a fragrant turmeric and ginger broth. The vegetables are arranged over the couscous and served with extra broth at the table.",
-            "Lunch",
+            "Pasta & Grains",
             "moroccan",
             "fes-meknes",
             "/images/recipes/moroccan-seven-vegetable-couscous.jpg",
@@ -272,7 +272,7 @@ public static class RecipeSeeder
         new(
             "Tuscan Panzanella with Burrata",
             "A bright bread salad inspired by Tuscan panzanella, made with ripe tomatoes, cucumber, red onion, basil, olive oil, and vinegar. Burrata adds a modern creamy finish while the day-old bread soaks up the tomato juices.",
-            "Lunch",
+            "Salads & Starters",
             "italian",
             "tuscany",
             "/images/recipes/italian-panzanella-burrata.webp",
@@ -304,7 +304,7 @@ public static class RecipeSeeder
         new(
             "Italian Minestrone Soup",
             "A hearty vegetable minestrone with beans, tomatoes, herbs, and small pasta or rice. It is simple, filling, and flexible, with vegetables simmered until the broth becomes rich and comforting.",
-            "Dinner",
+            "Soups",
             "italian",
             "lombardy",
             "/images/recipes/italian-minestrone-soup.webp",
@@ -340,7 +340,7 @@ public static class RecipeSeeder
         new(
             "Italian Fried Artichokes",
             "Crisp fried artichokes coated with flour, egg, breadcrumbs, Parmesan, and parsley. Lemon keeps the trimmed artichokes bright before frying and adds freshness at the table.",
-            "Lunch",
+            "Salads & Starters",
             "italian",
             null,
             "/images/recipes/italian-fried-artichokes.webp",
@@ -372,7 +372,7 @@ public static class RecipeSeeder
         new(
             "Italian Summer Spaghetti",
             "A quick spaghetti dish with ripe tomatoes, garlic, basil, olive oil, Parmesan, and a little chili. The sauce is barely cooked so it keeps the freshness of summer tomatoes.",
-            "Dinner",
+            "Pasta & Grains",
             "italian",
             "campania",
             "/images/recipes/italian-summer-spaghetti.webp",
@@ -403,7 +403,7 @@ public static class RecipeSeeder
         new(
             "French Pain Perdu with Berries",
             "A French-style pain perdu made from day-old brioche soaked in vanilla custard, browned in butter, and served with berries, powdered sugar, and maple syrup or honey.",
-            "Breakfast",
+            "Desserts",
             "french",
             null,
             "/images/recipes/french-toast-breakfast.avif",
@@ -435,7 +435,7 @@ public static class RecipeSeeder
         new(
             "New York Bagel with Lox",
             "A classic bagel breakfast layered with cream cheese, smoked salmon, red onion, capers, tomato, cucumber, dill, lemon, and black pepper.",
-            "Breakfast",
+            "Breads",
             "international",
             null,
             "/images/recipes/new-york-bagel-lox.avif",
@@ -467,7 +467,7 @@ public static class RecipeSeeder
         new(
             "American Buttermilk Pancakes",
             "Fluffy buttermilk pancakes made with a lightly sweet batter and served with maple syrup and fresh fruit. The batter rests briefly so the pancakes cook tender inside with golden edges.",
-            "Breakfast",
+            "Desserts",
             "international",
             null,
             "/images/recipes/american-buttermilk-pancakes.avif",
@@ -500,7 +500,7 @@ public static class RecipeSeeder
         new(
             "Memphis-Style Fried Chicken",
             "A crisp, peppery fried chicken inspired by Memphis and Southern cooking. The chicken is marinated in buttermilk, dredged in seasoned flour and cornstarch, fried in batches, and rested before serving.",
-            "Dinner",
+            "Hot Dishes",
             "international",
             null,
             "/images/recipes/memphis-fried-chicken.webp",

@@ -252,72 +252,70 @@
 
 
   @if (recipe && !isLoading && !isEditMode) {
-    <section class="reviews-section">
-      <div class="reading-shell">
-        <p class="ui-label">Community reviews</p>
-        <h2 class="section-title">What cooks are saying</h2>
-        <form (ngSubmit)="submitReview()" class="review-form">
-          <fieldset class="rating-field">
-            <legend class="form-label">Rating</legend>
-            <div class="rating-options" (mouseleave)="hoveredRating = 0">
-              @for (star of ratingStars; track star) {
-                <label class="rating-option" (mouseenter)="hoveredRating = star">
-                  <input type="radio" name="rating" [value]="star" [(ngModel)]="newReview.rating" (change)="hoveredRating = 0" [attr.aria-label]="star + ' out of 5 stars'">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" [class.filled]="star <= (hoveredRating || newReview.rating)"><path d="m12 2 3.1 6.3 7 .99-5.05 4.92 1.2 6.96L12 17.9l-6.25 3.27 1.2-6.96L1.9 9.29l7-.99z"/></svg>
-                </label>
+    <section id="community" class="community-section" aria-label="Recipe ratings and comments">
+      <section class="community-panel reviews-section" aria-labelledby="ratings-heading">
+        <p class="ui-label">Community ratings</p>
+        <h2 id="ratings-heading" class="section-title">Rate this recipe</h2>
+        @if (reviewsLoaded && reviews.length) {
+          <p class="rating-summary"><span class="review-rating" role="img" [attr.aria-label]="(averageRating | number:'1.1-1') + ' out of 5 stars'"><span aria-hidden="true">@for (star of ratingStars; track star) { {{ star <= averageRating ? '★' : '☆' }} }</span></span><strong>{{ averageRating | number:'1.1-1' }} / 5</strong><span>{{ reviews.length }} {{ reviews.length === 1 ? 'rating' : 'ratings' }}</span></p>
+        } @else if (reviewsLoaded) { <p class="rating-summary"><span class="review-rating" aria-hidden="true">☆☆☆☆☆</span><span>No ratings yet · 0 ratings</span></p> }
+        @if (currentReview) { <p class="rating-value">Your current rating: {{ currentReview!.rating }} out of 5 stars</p> }
+        @if (auth.isLoggedIn()) {
+          <form (ngSubmit)="submitReview()" class="review-form">
+            <fieldset class="rating-field">
+              <legend class="form-label">Your rating</legend>
+              <div class="rating-options" (mouseleave)="hoveredRating = 0">
+                @for (star of ratingStars; track star) {
+                  <label class="rating-option" (mouseenter)="hoveredRating = star">
+                    <input type="radio" name="rating" [value]="star" [(ngModel)]="newReview.rating" (change)="hoveredRating = 0" [attr.aria-label]="star + ' out of 5 stars'">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" [class.filled]="star <= (hoveredRating || newReview.rating)"><path d="m12 2 3.1 6.3 7 .99-5.05 4.92 1.2 6.96L12 17.9l-6.25 3.27 1.2-6.96L1.9 9.29l7-.99z"/></svg>
+                  </label>
+                }
+              </div>
+              <p class="rating-value">{{ newReview.rating }} out of 5 stars</p>
+            </fieldset>
+            @if (reviewError) { <div class="alert alert-danger" role="alert">{{ reviewError }}</div> }
+            @if (reviewSuccess) { <div class="alert alert-success" role="status">{{ reviewSuccess }}</div> }
+            <button type="submit" class="btn btn-primary-app" [disabled]="isReviewBusy || !reviewsLoaded">{{ isReviewBusy ? 'Saving…' : (currentReview ? 'Update rating' : 'Submit rating') }}</button>
+          </form>
+        } @else {
+          <p class="rating-signin">Sign in to share your rating.</p>
+          <a class="btn btn-primary-app community-signin" routerLink="/login" [queryParams]="{ returnUrl: '/recipes/' + recipe.id }">Sign in to rate</a>
+          @if (reviewError) { <div class="alert alert-danger" role="alert">{{ reviewError }}</div> }
+        }
+        @if (!reviewsLoaded && !isReviewBusy && reviewError) { <button type="button" class="btn btn-secondary-app ratings-retry" (click)="loadReviews(recipe.id)">Retry ratings</button> }
+      </section>
+
+      <section class="community-panel comments-section" aria-labelledby="comments-heading">
+        <p class="ui-label">Comments</p>
+        <h2 id="comments-heading" class="section-title">Join the conversation</h2>
+        <p class="comments-intro">Share a cooking tip, ask a question, or tell others how the recipe worked for you.</p>
+        <form (ngSubmit)="submitComment()" class="comment-composer">
+          <label><span class="form-label">Your comment</span><textarea class="form-control" rows="4" maxlength="1500" placeholder="Write something about this recipe..." [(ngModel)]="newComment" name="newComment"></textarea></label>
+          <div class="comment-composer-footer"><small>Maximum 1500 characters</small><button type="submit" class="btn btn-primary-app">Post comment</button></div>
+        </form>
+        @if (comments.length === 0) {
+          <div class="comments-empty"><strong>No comments yet</strong><span>Be the first to start the conversation.</span></div>
+        }
+        @for (comment of comments; track trackComment($index, comment)) {
+          <article class="comment-card">
+            <div class="comment-avatar" aria-hidden="true">{{ comment.author.displayName.charAt(0) }}</div>
+            <div class="comment-content">
+              <div class="comment-meta"><a [routerLink]="['/users', comment.author.id]"><strong>{{ comment.author.displayName }}</strong></a><span>{{ comment.createdAt | date:'mediumDate' }}</span></div>
+              @if (editingCommentId !== comment.id) { <p>{{ comment.content }}</p> }
+              @if (editingCommentId === comment.id) {
+                <div class="comment-edit"><label><span class="visually-hidden">Edit comment</span><textarea class="form-control" rows="3" maxlength="1500" [(ngModel)]="editingCommentContent" name="editComment"></textarea></label><div class="comment-edit-actions"><button type="button" class="btn btn-primary-app btn-sm" (click)="saveComment(comment)">Save</button><button type="button" class="btn btn-secondary-app btn-sm" (click)="editingCommentId = null">Cancel</button></div></div>
+              }
+              @if (canManageComment(comment)) {
+                <div class="comment-actions">
+                  @if (editingCommentId !== comment.id) { <button type="button" class="comment-icon" [attr.aria-label]="'Edit comment by ' + comment.author.displayName" title="Edit comment" (click)="startEditComment(comment)"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 20 4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20ZM14.5 6.1l3.4 3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button> }
+                  <button type="button" class="comment-icon comment-delete" [attr.aria-label]="'Delete comment by ' + comment.author.displayName" title="Delete comment" (click)="deleteComment(comment)"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
               }
             </div>
-            <p class="rating-value">{{ newReview.rating }} out of 5 stars</p>
-          </fieldset>
-          <label>
-            <span class="form-label">Comment</span>
-            <textarea class="form-control" rows="4" [(ngModel)]="newReview.comment" name="comment"></textarea>
-          </label>
-          @if (reviewError) {
-            <div class="alert alert-danger">{{ reviewError }}</div>
-          }
-          @if (reviewSuccess) {
-            <div class="alert alert-success">{{ reviewSuccess }}</div>
-          }
-          <button type="submit" class="btn btn-primary-app">Add review</button>
-        </form>
-        @if (reviews.length === 0) {
-          <p class="muted-state">No reviews yet.</p>
-        }
-        @for (review of reviews; track trackReview($index, review)) {
-          <article class="review-card">
-            <div>
-              <strong>{{ displayReviewAuthor(review) }}</strong>
-              <span class="review-rating" role="img" [attr.aria-label]="review.rating + ' out of 5 stars'"><span aria-hidden="true">@for (star of ratingStars; track star) { {{ star <= review.rating ? '★' : '☆' }} }</span></span>
-            </div>
-            <p>{{ review.comment }}</p>
-            <small>{{ review.createdAt | date:'mediumDate' }}</small>
           </article>
         }
-      </div>
+      </section>
     </section>
   }
-
-  @if (recipe && !isLoading && !isEditMode) {
-    <section class="comments-section">
-      <div class="reading-shell">
-        <p class="ui-label">Comments</p>
-        <h2 class="section-title">Join the conversation</h2>
-        <p class="comments-intro">Share a cooking tip, ask a question, or tell others how the recipe worked for you.</p>
-        <form (ngSubmit)="submitComment()" class="comment-composer">        <label>          <span class="form-label">Your comment</span>          <textarea class="form-control" rows="5" maxlength="1500" placeholder="Write something about this recipe..." [(ngModel)]="newComment" name="newComment"></textarea>        </label>        <div class="comment-composer-footer">          <small>Maximum 1500 characters</small>          <button type="submit" class="btn btn-primary-app">Post comment</button>        </div>      </form>      @if (comments.length === 0) {
-        <div class="comments-empty">        <strong>No comments yet</strong>        <span>Be the first to start the conversation.</span>      </div>
-        }      @for (comment of comments; track trackComment($index, comment)) {
-        <article class="comment-card">        <div class="comment-avatar" aria-hidden="true">{{ comment.author.displayName.charAt(0) }}</div>        <div class="comment-content">          <div class="comment-meta">            <a [routerLink]="['/users', comment.author.id]"><strong>{{ comment.author.displayName }}</strong></a>            <span>{{ comment.createdAt | date:'mediumDate' }}</span>          </div>          @if (editingCommentId !== comment.id) {
-        <p>{{ comment.content }}</p>
-        }          @if (editingCommentId === comment.id) {
-        <div class="comment-edit">            <textarea class="form-control" rows="3" maxlength="1500" [(ngModel)]="editingCommentContent" name="editComment"></textarea>            <button type="button" class="btn btn-primary-app btn-sm" (click)="saveComment(comment)">Save</button>            <button type="button" class="btn btn-secondary-app btn-sm" (click)="editingCommentId = null">Cancel</button>          </div>
-        }          @if (canManageComment(comment)) {
-        <div class="comment-actions">            @if (editingCommentId !== comment.id) {
-          <button type="button" class="btn btn-secondary-app btn-sm" (click)="startEditComment(comment)">Edit</button>
-          }            <button type="button" class="btn btn-danger-app btn-sm" (click)="deleteComment(comment)">Delete</button>          </div>
-        }        </div>      </article>
-      }
-    </div>
-  </section>
-}
 </section>

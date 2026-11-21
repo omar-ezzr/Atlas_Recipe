@@ -349,25 +349,25 @@ public sealed class FavoriteAndReviewBehaviorTests : IClassFixture<RecepApiFacto
         var other = _factory.CreateClientForUser(otherId, AppRoles.User);
         var admin = _factory.CreateClientForUser(_factory.AdminId, AppRoles.Admin);
 
-        (await reviewer.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 5, Comment = "Great" }))
+        (await reviewer.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 5 }))
             .EnsureSuccessStatusCode();
         var reviewId = await _factory.GetNewestReviewIdAsync();
 
-        (await reviewer.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 4, Comment = "Again" })).StatusCode
+        (await reviewer.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 4 })).StatusCode
             .Should().Be(HttpStatusCode.Conflict);
-        (await other.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 0, Comment = "Bad rating" })).StatusCode
+        (await other.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 0 })).StatusCode
             .Should().Be(HttpStatusCode.Conflict);
-        (await other.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 6, Comment = "Bad rating" })).StatusCode
+        (await other.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 6 })).StatusCode
             .Should().Be(HttpStatusCode.Conflict);
 
-        (await reviewer.PutAsJsonAsync($"/api/Reviews/{reviewId}", new UpdateReviewDto { Rating = 4, Comment = "Updated" }))
+        (await reviewer.PutAsJsonAsync($"/api/Reviews/{reviewId}", new UpdateReviewDto { Rating = 4 }))
             .EnsureSuccessStatusCode();
-        (await other.PutAsJsonAsync($"/api/Reviews/{reviewId}", new UpdateReviewDto { Rating = 3, Comment = "Nope" })).StatusCode
+        (await other.PutAsJsonAsync($"/api/Reviews/{reviewId}", new UpdateReviewDto { Rating = 3 })).StatusCode
             .Should().Be(HttpStatusCode.BadRequest);
         (await admin.DeleteAsync($"/api/Reviews/{reviewId}")).EnsureSuccessStatusCode();
 
         var ownedReviewRecipe = await _factory.CreateRecipeAsync(_factory.AdminId, DifficultyLevel.Easy);
-        await reviewer.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = ownedReviewRecipe, Rating = 5, Comment = "Mine" });
+        await reviewer.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = ownedReviewRecipe, Rating = 5 });
         var ownedReviewId = await _factory.GetNewestReviewIdAsync();
         (await reviewer.DeleteAsync($"/api/Reviews/{ownedReviewId}")).EnsureSuccessStatusCode();
     }
@@ -665,7 +665,7 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
         var recipeId = await _factory.CreateRecipeAsync(_factory.AdminId, DifficultyLevel.Easy);
         var reviewer = _factory.CreateClientForUser(reviewerId, AppRoles.User);
 
-        (await reviewer.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 5, Comment = "Great" }))
+        (await reviewer.PostAsJsonAsync("/api/Reviews", new CreateReviewDto { RecipeId = recipeId, Rating = 5 }))
             .EnsureSuccessStatusCode();
 
         var raw = await reviewer.GetStringAsync($"/api/Reviews/recipe/{recipeId}");

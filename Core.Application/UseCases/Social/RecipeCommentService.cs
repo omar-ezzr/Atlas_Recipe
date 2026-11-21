@@ -89,7 +89,7 @@ public sealed class RecipeCommentService : IRecipeCommentService
         return ServiceResult<RecipeCommentDto>.Success(updated!);
     }
 
-    public async Task<ServiceResult> DeleteAsync(Guid currentUserId, bool isAdmin, Guid commentId, CancellationToken cancellationToken = default)
+    public async Task<ServiceResult> DeleteAsync(Guid currentUserId, bool isContentStaff, Guid commentId, CancellationToken cancellationToken = default)
     {
         var comment = await _commentRepository.GetByIdAsync(commentId, track: true, cancellationToken);
         if (comment is null)
@@ -97,7 +97,7 @@ public sealed class RecipeCommentService : IRecipeCommentService
             return ServiceResult.Failure("Comment was not found.", ServiceErrorType.NotFound);
         }
 
-        if (!isAdmin && comment.UserId != currentUserId)
+        if (!isContentStaff && comment.UserId != currentUserId)
         {
             return ServiceResult.Failure("You can only delete your own comment.", ServiceErrorType.Forbidden);
         }

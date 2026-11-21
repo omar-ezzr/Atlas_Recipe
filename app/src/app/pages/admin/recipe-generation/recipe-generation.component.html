@@ -31,7 +31,7 @@
     <section class="review-panel" aria-labelledby="review-heading">
       <div class="review-heading"><div><p class="ui-label">Step 2</p><h2 id="review-heading">Review and save</h2><p>Review {{ recipe.title }}: check quantities, instructions, and cultural details before saving.</p></div><span class="status-badge">{{ savedId ? 'Draft saved' : 'Unsaved preview' }}</span></div>
       @if (savedId) {
-        <div class="success-message" role="status"><p>Draft saved. Continue editing it in recipe management before publishing.</p><a class="btn btn-secondary-app" [routerLink]="['/recipes', savedId]" [queryParams]="{edit: true}">Open saved draft</a></div>
+        <div class="success-message" role="status">@if (auth.isAdmin()) { <p>Draft saved. Continue editing it in recipe management before publishing.</p><a class="btn btn-secondary-app" [routerLink]="['/recipes', savedId]" [queryParams]="{edit: true}">Open saved draft</a> } @else { <p>Draft saved and awaiting Admin review and approval.</p> }</div>
       }
       <fieldset class="review-fields" [disabled]="!!savedId || saving">
         <legend class="visually-hidden">Recipe details</legend>

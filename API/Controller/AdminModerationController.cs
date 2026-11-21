@@ -4,10 +4,12 @@ using Core.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace API.Controller;
-[ApiController, Route("api/admin"), Authorize(Roles = AppRoles.Admin)]
+[ApiController, Route("api/admin")]
 public sealed class AdminModerationController(IAdminModerationService moderation) : ControllerBase
 {
+ [Authorize(Roles = AppRoles.Admin)]
  [HttpGet("recipes")] public async Task<IActionResult> Recipes([FromQuery] AdminListQuery query, CancellationToken ct) => Ok(await moderation.GetRecipesAsync(query, ct));
+ [Authorize(Roles = AppRoles.ContentStaff)]
  [HttpGet("comments")]
  public async Task<IActionResult> Comments([FromQuery] AdminCommentQuery query, CancellationToken ct)
  {
@@ -20,5 +22,14 @@ public sealed class AdminModerationController(IAdminModerationService moderation
          return BadRequest(new { message = "Invalid pagination." });
      return Ok(await moderation.GetCommentsAsync(query, ct));
  }
- [HttpGet("reviews")] public async Task<IActionResult> Reviews([FromQuery] AdminListQuery query, CancellationToken ct) => Ok(await moderation.GetReviewsAsync(query, ct));
+ [Authorize(Roles = AppRoles.ContentStaff)]
+ [HttpGet("reviews")]
+ public async Task<IActionResult> Reviews([FromQuery] AdminReviewQuery query, CancellationToken ct)
+ {
+     if (query.Page < 1 || query.PageSize < 1 || query.CuisineId == Guid.Empty || query.DateFrom > query.DateTo || query.Rating is < 1 or > 5)
+         return BadRequest(new { message = "Invalid pagination or filter." });
+     query.PageSize = Math.Min(query.PageSize, 100);
+     if (((long)query.Page - 1) * query.PageSize > int.MaxValue) return BadRequest(new { message = "Invalid pagination." });
+     return Ok(await moderation.GetReviewsAsync(query, ct));
+ }
 }

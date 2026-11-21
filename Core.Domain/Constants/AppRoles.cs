@@ -5,6 +5,7 @@ public static class AppRoles
     public const string User = "User";
     public const string Operator = "Operator";
     public const string Admin = "Admin";
+    public const string ContentStaff = Admin + "," + Operator;
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {

@@ -7,6 +7,7 @@ import { CuisineService } from '../../../services/cuisine.service';
 import { CategoryService } from '../../../services/category.service';
 import { RecipeService } from '../../../services/recipe.service';
 import { DifficultyLevel } from '../../../models/recipe.model';
+import { AuthService } from '../../../services/auth.service';
 
 describe('RecipeGenerationComponent', () => {
   let fixture: ComponentFixture<RecipeGenerationComponent>;
@@ -17,6 +18,7 @@ describe('RecipeGenerationComponent', () => {
     ai = jasmine.createSpyObj<AiRecipeService>('AiRecipeService', ['generate']);
     await TestBed.configureTestingModule({ imports: [RecipeGenerationComponent], providers: [
       provideRouter([]),
+      { provide: AuthService, useValue: { isAdmin: () => false } },
       { provide: AiRecipeService, useValue: ai },
       { provide: CuisineService, useValue: { getAll: () => of([{ id: 'c1', name: 'Moroccan', slug: 'moroccan', countryCode: 'MA', isActive: true }]), getRegions: () => of([]) } },
       { provide: CategoryService, useValue: { getAll: () => of([]) } },
@@ -62,6 +64,9 @@ describe('RecipeGenerationComponent', () => {
     component.saveDraft();
     expect(service.saveDraft).toHaveBeenCalledWith(jasmine.objectContaining({ title: 'Reviewed soup', categoryId: 'cat1' }));
     expect(component.savedId).toBe('draft1');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('awaiting Admin review');
+    expect(fixture.nativeElement.querySelector('.success-message a')).toBeNull();
   });
 
   it('shows duplicate errors', () => {

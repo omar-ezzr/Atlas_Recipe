@@ -103,7 +103,13 @@ public sealed class RecipePublicationTests(RecipeApiFactory factory) : IClassFix
         using var op = factory.CreateClientForRole(AppRoles.Operator);
         var input = factory.CreateRecipeRequest();
         Assert.Equal(HttpStatusCode.Forbidden, (await user.PostAsJsonAsync("/api/admin/recipes/drafts", input)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await op.PostAsJsonAsync("/api/admin/recipes/drafts", input)).StatusCode);
+        var operatorDraft = await op.PostAsJsonAsync("/api/admin/recipes/drafts", factory.CreateRecipeRequest());
+        Assert.Equal(HttpStatusCode.Created, operatorDraft.StatusCode);
+        var operatorRecipe = (await operatorDraft.Content.ReadFromJsonAsync<RecipieDto>())!;
+        Assert.Equal(factory.OperatorId, operatorRecipe.Author.Id);
+        Assert.Equal(RecipeStatus.Draft, operatorRecipe.Status);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.PostAsync($"/api/admin/recipes/{operatorRecipe.Id}/publish", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.PostAsync($"/api/admin/recipes/{operatorRecipe.Id}/unpublish", null)).StatusCode);
         var response = await admin.PostAsJsonAsync("/api/admin/recipes/drafts", input);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var draft = (await response.Content.ReadFromJsonAsync<RecipieDto>())!;

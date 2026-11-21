@@ -302,6 +302,34 @@ public sealed class AccountManagementTests : IClassFixture<RecipeApiFactory>
     }
 
     [Fact]
+    public async Task Real_logins_and_refresh_enforce_staff_roles_and_role_changes()
+    {
+        using var admin = _factory.CreateClientForRole(AppRoles.Admin);
+        foreach (var role in new[] { AppRoles.User, AppRoles.Operator, AppRoles.Admin })
+        {
+            var email = $"staff-login-{Guid.NewGuid():N}@example.com";
+            var id = await _factory.CreateUserAsync(email, role);
+            using var client = _factory.CreateClient();
+            var login = await client.PostAsJsonAsync("/api/auth/login", new LoginDto { Email = email, Password = RecipeApiFactory.KnownPassword });
+            Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+            var tokens = (await login.Content.ReadFromJsonAsync<Core.Application.DTO.Auth.TokenResponseDto>())!;
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", tokens.AccessToken);
+            Assert.Equal(role == AppRoles.User ? HttpStatusCode.Forbidden : HttpStatusCode.OK, (await client.GetAsync("/api/admin/comments")).StatusCode);
+            var refresh = await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = tokens.RefreshToken });
+            Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
+            var refreshed = (await refresh.Content.ReadFromJsonAsync<Core.Application.DTO.Auth.TokenResponseDto>())!;
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", refreshed.AccessToken);
+            Assert.Equal(role == AppRoles.User ? HttpStatusCode.Forbidden : HttpStatusCode.OK, (await client.GetAsync("/api/admin/reviews")).StatusCode);
+            if (role == AppRoles.Operator)
+            {
+                Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync($"/api/admin/users/{id}/role", new UpdateUserRoleDto { Role = AppRoles.User })).StatusCode);
+                Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/admin/comments")).StatusCode);
+                Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = refreshed.RefreshToken })).StatusCode);
+            }
+        }
+    }
+
+    [Fact]
     public async Task Role_change_invalidates_previous_jwt()
     {
         var operatorId = await _factory.CreateUserAsync($"invalidate-role-{Guid.NewGuid():N}@example.com", AppRoles.Operator);

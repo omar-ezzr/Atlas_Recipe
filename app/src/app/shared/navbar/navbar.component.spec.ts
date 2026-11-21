@@ -12,7 +12,7 @@ describe('NavbarComponent', () => {
   let notifications: jasmine.SpyObj<NotificationService>;
 
   beforeEach(async () => {
-    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'logout', 'isAdmin', 'canManageRecipes', 'getCurrentDisplayName', 'getCurrentUserId']);
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'logout', 'isAdmin', 'isOperator', 'canManageRecipes', 'getCurrentDisplayName', 'getCurrentUserId']);
     notifications = jasmine.createSpyObj<NotificationService>('NotificationService', ['unreadCount', 'getNotifications', 'markRead', 'markAllRead', 'delete']);
     notifications.unreadCount.and.returnValue(of({ count: 2 }));
     notifications.getNotifications.and.returnValue(of({ items: [], total: 0, page: 1, pageSize: 20, totalPages: 0 }));

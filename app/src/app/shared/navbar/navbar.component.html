@@ -72,6 +72,8 @@
             (click)="closeMenu()">
             Admin
           </a>
+        } @else if (isOperator()) {
+          <a class="nav-link" routerLink="/admin/ai/recipes" routerLinkActive="active" (click)="closeMenu()">Operator</a>
         }
       </div>
 

@@ -13,7 +13,7 @@
     <label>Country<select class="form-select" name="countryCode" [(ngModel)]="filters.countryCode" [disabled]="cuisinesLoading || cuisinesError"><option value="">All countries</option>@for (country of countries; track country) { <option [value]="country">{{ country }}</option> }</select></label>
     <label>Sort by<select class="form-select" name="sortBy" [(ngModel)]="filters.sortBy"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
     <label>Page size<select class="form-select" name="pageSize" [(ngModel)]="filters.pageSize"><option [ngValue]="10">10</option><option [ngValue]="20">20</option><option [ngValue]="50">50</option></select></label>
-    <div class="filter-actions"><button class="btn btn-primary-app" type="submit" [disabled]="!!deleting">Search</button><button class="btn btn-secondary-app" type="button" (click)="clear()" [disabled]="!!deleting">Clear filters</button></div>
+    <div class="filter-actions"><button class="btn btn-primary-app" type="submit" [disabled]="!!deleting">Apply filters</button><button class="btn btn-secondary-app" type="button" (click)="clear()" [disabled]="!!deleting">Clear filters</button></div>
     @if (cuisinesError) { <p class="filter-error" role="alert">Unable to load cuisine and country options. <button type="button" class="btn btn-secondary-app" (click)="loadCuisines()">Retry</button></p> }
     @if (filterError) { <p class="filter-error" role="alert">{{ filterError }}</p> }
   </form>
@@ -22,14 +22,14 @@
   @if (loadError) { <div class="notice" role="alert">Unable to load comments. <button class="btn btn-secondary-app" type="button" (click)="load(page)">Retry</button></div> }
   @if (actionError) { <p class="notice" role="alert">{{ actionError }}</p> }
   @if (!loading && !loadError) {
-    <div class="summary" aria-live="polite"><strong>{{ total }} {{ total === 1 ? 'comment' : 'comments' }} found</strong>@if (total) { <span>Showing {{ firstItem }}–{{ lastItem }} of {{ total }}</span> }</div>
+    <div class="summary" aria-live="polite"><strong>{{ total }} {{ total === 1 ? 'comment' : 'comments' }} found</strong>@if (total) { <span>Showing {{ firstItem }}–{{ lastItem }} of {{ total }} {{ total === 1 ? 'comment' : 'comments' }}</span> }</div>
     @if (!items.length) {
       <div class="empty"><p>{{ hasFilters ? 'No comments match your filters.' : 'No comments available.' }}</p>@if (hasFilters) { <button type="button" class="btn btn-secondary-app" (click)="clear()">Clear filters</button> }</div>
     } @else {
       <div class="comment-list">
         @for (item of items; track item.id) {
           <article class="comment-row">
-            <div class="comment-copy"><p class="comment-content">{{ item.content }}</p><p class="comment-meta"><strong>{{ item.author }}</strong><span>{{ item.recipeTitle }}</span><span>{{ item.cuisineName }} · {{ item.countryCode }}</span><time>{{ item.createdAt | date:'medium':'UTC' }} UTC</time></p></div>
+            <div class="comment-copy"><p class="comment-content">{{ item.content }}</p><p class="comment-meta"><strong>{{ item.author }}</strong><a [routerLink]="['/recipes', item.recipeId]">{{ item.recipeTitle }}</a><span>{{ item.cuisineName }} · {{ item.countryCode }}</span><time>{{ item.createdAt | date:'medium':'UTC' }} UTC</time></p></div>
             <div class="comment-actions"><a class="btn btn-secondary-app" [routerLink]="['/recipes', item.recipeId]">View recipe</a><button class="btn btn-danger-app" type="button" [disabled]="!!deleting" (click)="remove(item)">{{ deleting === item.id ? 'Deleting…' : 'Delete' }}</button></div>
           </article>
         }

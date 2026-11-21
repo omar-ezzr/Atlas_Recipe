@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 [ApiController]
-[Authorize(Roles = AppRoles.Admin)]
+[Authorize(Roles = AppRoles.ContentStaff)]
 [Route("api/admin/ai/recipes")]
 public sealed class AdminAiRecipesController(IAiRecipeGenerationService service) : ControllerBase
 {

@@ -59,7 +59,7 @@ public sealed class RecipeCommentsController : ControllerBase
             return this.UnauthorizedIdentityProblem();
         }
 
-        var result = await _commentService.DeleteAsync(currentUserId, User.IsInRole(AppRoles.Admin), commentId, cancellationToken);
+        var result = await _commentService.DeleteAsync(currentUserId, (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Operator)), commentId, cancellationToken);
         return result.IsSuccess ? NoContent() : this.ToActionResult(result);
     }
 

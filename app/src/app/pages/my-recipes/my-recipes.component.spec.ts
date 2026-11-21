@@ -1,3 +1,4 @@
+import { AuthService } from '../../services/auth.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
@@ -39,6 +40,7 @@ describe('MyRecipesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [MyRecipesComponent],
       providers: [
+        { provide: AuthService, useValue: { isAdmin: () => true } },
         provideRouter([{ path: 'admin/my-recipes', component: MyRecipesComponent }]),
         { provide: RecipeService, useValue: recipeService },
       ]

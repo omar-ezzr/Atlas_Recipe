@@ -21,7 +21,7 @@ describe('AccountsComponent', () => {
       'updateStatus',
       'delete'
     ]);
-    auth = jasmine.createSpyObj<AuthService>('AuthService', ['getCurrentUserId']);
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['getCurrentUserId', 'isAdmin']);
     toastr = jasmine.createSpyObj<ToastrService>('ToastrService', ['success', 'error']);
 
     users.getPaged.and.returnValue(of({
@@ -34,6 +34,7 @@ describe('AccountsComponent', () => {
       pageSize: 20
     }));
     auth.getCurrentUserId.and.returnValue('admin-1');
+    auth.isAdmin.and.returnValue(true);
 
     await TestBed.configureTestingModule({
       imports: [AccountsComponent],
