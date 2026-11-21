@@ -44,7 +44,15 @@
             </div>
           </div>
         </div>
-        <img (error)="onImageError($event)" class="hero-image" [src]="resolveImageUrl(activeMedia?.url || recipe.imageUrl)" [alt]="recipe.title" width="900" height="675" loading="eager">
+        <figure class="recipe-photo">
+          <img (error)="onImageError($event)" class="hero-image" [src]="resolveImageUrl(activeMedia?.url || recipe.imageUrl)" [alt]="recipe.title" width="900" height="675" loading="eager">
+          @if (activeImageCredit; as credit) {
+            <figcaption class="recipe-photo-credit">
+              Photo: <a [href]="credit.source" target="_blank" rel="noopener noreferrer">{{ credit.creator }}</a>,
+              <a [href]="credit.licenseUrl" target="_blank" rel="noopener noreferrer">{{ credit.license }}</a>; resized.
+            </figcaption>
+          }
+        </figure>
         @if (orderedMedia.length > 1) { <div class="media-selector" aria-label="Recipe photos"> @for (media of orderedMedia; track media.id) { <button type="button" (click)="selectMedia(media)" [class.selected]="activeMedia?.id === media.id" [attr.aria-label]="'Select photo ' + (media.sortOrder + 1)"><img (error)="onImageError($event)" [src]="resolveImageUrl(media.url)" [alt]="recipe.title"> @if (media.isMain) { <b>Cover</b> }</button> } </div> }
       </header>
       <section class="meta-strip" aria-label="Recipe summary">

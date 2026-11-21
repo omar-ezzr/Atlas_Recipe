@@ -23,6 +23,7 @@ import { Region } from '../models/region.model';
 import { CategoryService } from '../services/category.service';
 import { CuisineService } from '../services/cuisine.service';
 import { RecipeFormMapper } from '../core/recipes/recipe-form.mapper';
+import { RECIPE_IMAGE_CREDITS, RecipeImageCredit } from './recipe-image-credits';
 
 @Component({
     selector: 'app-recipe-details',
@@ -32,6 +33,12 @@ import { RecipeFormMapper } from '../core/recipes/recipe-form.mapper';
     styleUrls: ['./recipe-details.component.css', './recipe-rating.css', './recipe-actions.css']
 })
 export class RecipeDetailsComponent implements OnInit {
+  get activeImageCredit(): RecipeImageCredit | undefined {
+    const url = this.activeMedia?.url || this.recipe?.imageUrl;
+    const prefix = '/images/recipes/';
+    if (!url?.startsWith(prefix)) return undefined;
+    return RECIPE_IMAGE_CREDITS[url.slice(prefix.length)];
+  }
   private authRequired = inject(AuthRequiredService);
   private element = inject(ElementRef) as ElementRef<HTMLElement>;
   recipe?: Recipe;

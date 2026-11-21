@@ -112,6 +112,21 @@ describe('RecipeDetailsComponent', () => {
     fixture.detectChanges();
   }
 
+  it('shows the photographer, source and license for a credited catalog image', () => {
+    recipeService.getById.and.returnValue(of({ ...recipe, imageUrl: '/images/recipes/moroccan-harira.jpg' }));
+    createComponent();
+    const credit = fixture.nativeElement.querySelector('.recipe-photo-credit') as HTMLElement;
+    expect(credit.textContent).toContain('AxlsPacific');
+    expect(credit.textContent).toContain('CC BY-SA 4.0');
+    expect(credit.textContent).toContain('resized');
+    expect(credit.querySelectorAll('a').length).toBe(2);
+  });
+
+  it('does not display a catalog credit for an unrelated image', () => {
+    createComponent();
+    expect(fixture.nativeElement.querySelector('.recipe-photo-credit')).toBeNull();
+  });
+
   it('shows management actions only to admins, including for the recipe owner', () => {
     auth.canManageRecipes.and.returnValue(false);
     createComponent();

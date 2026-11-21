@@ -1,6 +1,6 @@
 # Recipe seed image research
 
-These reviewed Wikimedia Commons photographs are staged for the proposed recipe catalog. The 80-recipe replacement catalog is **not complete** and the existing catalog must not be reset on the basis of this partial list. Images are resized versions of the linked originals; consult each linked license for attribution and share-alike requirements. The recipe application does not yet display these credits; that must be addressed before publishing the new catalog.
+These Wikimedia Commons photographs are staged for the proposed recipe catalog. The 80-recipe replacement catalog is **not complete** and the existing catalog must not be reset on the basis of this list. Images are resized versions of the linked originals; consult each linked license for attribution and share-alike requirements. Recipe details display a credit for each staged image; verify the attribution and suitability of each image before publishing the catalog.
 
 | Intended dish | Local image | Creator | Source | License |
 | --- | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ These reviewed Wikimedia Commons photographs are staged for the proposed recipe 
 | Masala Dosa | `indian-masala-dosa.jpg` | Marajozkee | [Commons](https://commons.wikimedia.org/wiki/File:Masala_dosa_01.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Dal Tadka | `indian-dal-tadka.jpg` | AugustineKajur | [Commons](https://commons.wikimedia.org/wiki/File:Dal_Tadka-Delhi.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Garlic Naan | `indian-garlic-naan.jpg` | Joy | [Commons](https://commons.wikimedia.org/wiki/File:Garlic_naan_1.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
-| Aloo Gobi | `indian-aloo-gobi.jpg` | See Commons source | [Commons](https://commons.wikimedia.org/wiki/File:Aloo_gobi.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| Aloo Gobi | `indian-aloo-gobi.jpg` | Paul Goyette | [Commons](https://commons.wikimedia.org/wiki/File:Aloo_gobi.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | Gulab Jamun | `indian-gulab-jamun.jpg` | Suyash.dwivedi | [Commons](https://commons.wikimedia.org/wiki/File:Two_Gulab_Jamun_in_a_plate_01.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Vegetable Samosas | `indian-vegetable-samosas.jpg` | The Marmot from USA | [Commons](https://commons.wikimedia.org/wiki/File:Vegetable_samosas_with_Major_Grey%27s_chutney.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | Baba Ghanoush | `lebanese-baba-ghanoush.jpg` | Basel15 at English Wikipedia | [Commons](https://commons.wikimedia.org/wiki/File:Baba_Ghanoush.jpg) | [Public domain](https://commons.wikimedia.org/wiki/File:Baba_Ghanoush.jpg) |
@@ -82,7 +82,7 @@ These reviewed Wikimedia Commons photographs are staged for the proposed recipe 
 | Baklava | `turkish-baklava.jpg` | Kultigin | [Commons](https://commons.wikimedia.org/wiki/File:Baklava_-_Turkish_special,_80-ply.JPEG) | [Public domain](https://commons.wikimedia.org/wiki/File:Baklava_-_Turkish_special,_80-ply.JPEG) |
 | Chilaquiles Verdes | `mexican-chilaquiles-verdes.jpg` | Engirare | [Commons](https://commons.wikimedia.org/wiki/File:Chilaquiles_verdes_con_pollo.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | Sopa de Tortilla | `mexican-sopa-de-tortilla.jpg` | Elizabethcasasola | [Commons](https://commons.wikimedia.org/wiki/File:Sopa_de_tortilla_de_la_marquesa.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| Simit | `turkish-simit.jpg` | See Commons source | [Commons](https://commons.wikimedia.org/wiki/File:Simit-2x.JPG) | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
+| Simit | `turkish-simit.jpg` | Barbarossa~commonswiki | [Commons](https://commons.wikimedia.org/wiki/File:Simit-2x.JPG) | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 
 | Crêpes Suzette | `french-crepes-suzette.jpg` | Stu Spivack | [Commons](https://commons.wikimedia.org/wiki/File:Cr%C3%AApe_Suzette.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | Manakish Za'atar | `lebanese-manakish-zaatar.jpg` | myahya | [Commons](https://commons.wikimedia.org/wiki/File:Manakish_Za%27atar.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
@@ -93,11 +93,14 @@ The existing `moroccan-seven-vegetable-couscous.jpg` contains a Getty Images wat
 
 ## Image readiness
 
-All 80 requested dishes have one staged image listed above. These are image candidates only; the incomplete replacement catalog, credit presentation, database identification and backup still require verification before any reset.
+All 80 requested dishes have one staged image listed above. These remain image candidates; image suitability, attribution, the incomplete replacement catalog, and a database backup still require verification before any reset.
 
 ## Initial culinary research
 
 These are research starting points, not claims that all recipe definitions have been checked. The replacement recipes still need individually reviewed ingredient quantities and cooking methods.
+
+- [GialloZafferano: Lasagne alla Bolognese](https://www.giallozafferano.com/recipes/Lasagne-alla-Bolognese.html) — reference for spinach pasta, ragù, béchamel, and Parmigiano in the Italian draft.
+- [Académie du Goût: quiche lorraine](https://www.academiedugout.fr/recettes/quiche-lorraine_16657_2) and [gratin dauphinois](https://www.academiedugout.fr/articles/5-choses-a-savoir-sur-le-gratin-dauphinois_3370) — references for the French drafts.
 
 - Moroccan recipe collection: [Taste of Maroc](https://tasteofmaroc.com/category/moroccan-food/moroccan-recipes/); specifically [chicken rfissa](https://tasteofmaroc.com/moroccan-chicken-rfissa/).
 - Japanese home cooking: [Just One Cookbook's oyakodon](https://www.justonecookbook.com/oyakodon/) and [traditional washoku collection](https://www.justonecookbook.com/collection/classic-washoku/page/2/).
