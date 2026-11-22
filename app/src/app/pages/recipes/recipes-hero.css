@@ -185,7 +185,6 @@
   font-size:0.65rem;
 }
 .hero-flag { width:24px; height:16px; flex:none; border-radius:2px; object-fit:cover; }
-.hero-globe { color:#244e3a; }
 @media (max-width:900px) {
   .hero-background {
     top:auto;
