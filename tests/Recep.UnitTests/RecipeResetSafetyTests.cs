@@ -110,8 +110,14 @@ public sealed class RecipeResetSafetyTests
             r.User.AssignedCuisineId == r.CuisineId && r.Ingredients.Count >= 6 && r.Steps.Count >= 4 && r.ImageUrl != null);
         initial.GroupBy(r => r.CuisineId).Should().HaveCount(8).And.OnlyContain(group => group.Count() == 10);
         var ids = initial.Select(r => r.Id).ToHashSet();
+        var ownership = initial.ToDictionary(r => r.Id, r => r.UserId);
         context.RecipeComments.Add(new RecipeComment { Id = Guid.NewGuid(), RecipeId = initial[0].Id, UserId = initial[0].UserId, Content = "Keep this comment" });
         await context.SaveChangesAsync();
+        await RecipeSeeder.RefreshContentAsync(context);
+        await RecipeSeeder.RefreshContentAsync(context);
+        var refreshed = await context.Recipies.AsNoTracking().ToListAsync();
+        refreshed.Should().OnlyContain(r => ownership[r.Id] == r.UserId && r.Status == RecipeStatus.Published);
+        (await context.RecipeComments.CountAsync()).Should().Be(1);
         await RecipeSeeder.SeedAsync(context, configuration, true, Guid.Empty);
         (await context.Recipies.Select(r => r.Id).ToListAsync()).Should().BeEquivalentTo(ids);
         (await context.RecipeComments.CountAsync()).Should().Be(1);

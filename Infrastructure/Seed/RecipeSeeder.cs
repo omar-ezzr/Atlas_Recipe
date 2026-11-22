@@ -37,6 +37,58 @@ public static class RecipeSeeder
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    // Explicitly invoked; validates the entire target set before changing any content.
+    public static async Task RefreshDevelopmentContentAsync(AppDbContext context, bool isDevelopment,
+        CancellationToken cancellationToken = default)
+    {
+        if (!isDevelopment) throw new InvalidOperationException("Content refresh is allowed only in Development.");
+        if (!context.Database.IsSqlServer()) throw new InvalidOperationException("Content refresh requires SQL Server.");
+        var connection = new SqlConnectionStringBuilder(context.Database.GetConnectionString());
+        if (!connection.DataSource.Equals("localhost,1433", StringComparison.OrdinalIgnoreCase) ||
+            !connection.InitialCatalog.Equals("FoodRecipeDb", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Content refresh is restricted to FoodRecipeDb on localhost,1433.");
+        await RefreshContentAsync(context, cancellationToken);
+    }
+
+    internal static async Task RefreshContentAsync(AppDbContext context, CancellationToken cancellationToken = default)
+    {
+        var definitions = LoadDefinitions();
+        var strategy = context.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            context.ChangeTracker.Clear();
+            await using var transaction = await context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken);
+            var candidates = await context.Recipies.Include(r => r.Cuisine).Include(r => r.User).Include(r => r.Steps)
+                .Where(r => r.User.IsCuisineOperatorSeed).ToListAsync(cancellationToken);
+            var matches = new List<(Recipie Recipe, RecipeDefinition Definition)>();
+            foreach (var definition in definitions)
+            {
+                var found = candidates.Where(r => r.Title.Equals(definition.Title, StringComparison.OrdinalIgnoreCase)
+                    && r.Cuisine.Slug.Equals(definition.Cuisine, StringComparison.OrdinalIgnoreCase)
+                    && r.User.AssignedCuisineId == r.CuisineId && r.User.Role == AppRoles.Operator
+                    && r.User.Email.Equals($"{definition.Cuisine}@atlascuisine.example", StringComparison.OrdinalIgnoreCase)).ToList();
+                if (found.Count != 1)
+                    throw new InvalidOperationException($"Expected one seeded operator recipe for '{definition.Cuisine}/{definition.Title}', found {found.Count}; no content was changed.");
+                matches.Add((found[0], definition));
+            }
+            foreach (var (recipe, definition) in matches)
+            {
+                recipe.Description = definition.Description;
+                recipe.OriginDescription = definition.Origin;
+                recipe.VideoUrl = definition.VideoUrl;
+                var existing = recipe.Steps.OrderBy(s => s.StepNumber).ToList();
+                for (var i = 0; i < definition.Steps.Count; i++)
+                {
+                    if (i < existing.Count) { existing[i].StepNumber = i + 1; existing[i].Instruction = definition.Steps[i]; }
+                    else recipe.Steps.Add(new RecipieStep { Id = Guid.NewGuid(), RecipeId = recipe.Id, StepNumber = i + 1, Instruction = definition.Steps[i], CreatedAt = DateTime.UtcNow });
+                }
+                foreach (var extra in existing.Skip(definition.Steps.Count)) context.RecipeSteps.Remove(extra);
+            }
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        });
+    }
+
     // Invoked only by the explicit development command, never during regular startup.
     public static async Task ReplaceDevelopmentCatalogAsync(AppDbContext context, bool isDevelopment,
         CancellationToken cancellationToken = default)
@@ -204,7 +256,7 @@ public static class RecipeSeeder
                 PreparationTimeMinutes = definition.Minutes, Difficulty = Enum.Parse<DifficultyLevel>(definition.Difficulty, true),
                 TraditionalName = definition.TraditionalName, OriginDescription = definition.Origin,
                 IsTraditional = definition.Traditional, ServingOccasion = definition.Occasion,
-                ImageUrl = "/images/recipes/" + definition.Image, CreatedAt = now,
+                ImageUrl = "/images/recipes/" + definition.Image, VideoUrl = definition.VideoUrl, CreatedAt = now,
                 Ingredients = definition.Ingredients.Select(i => new Ingredient { Id = Guid.NewGuid(), Name = i[0], Quantity = i[1], CreatedAt = now }).ToList(),
                 Steps = definition.Steps.Select((s, i) => new RecipieStep { Id = Guid.NewGuid(), StepNumber = i + 1, Instruction = s, CreatedAt = now }).ToList()
             });
@@ -220,6 +272,7 @@ public static class RecipeSeeder
         public string Category { get; set; } = "";
         public string? Region { get; set; }
         public string Image { get; set; } = "";
+        public string? VideoUrl { get; set; }
         public int Minutes { get; set; }
         public string Difficulty { get; set; } = "";
         public string TraditionalName { get; set; } = "";

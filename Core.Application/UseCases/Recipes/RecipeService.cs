@@ -43,6 +43,7 @@ namespace Core.Application.UseCases.Recipes
         RegionName = r.Region?.Name,
         RegionSlug = r.Region?.Slug,
         ImageUrl = r.ImageUrl,
+        VideoUrl = r.VideoUrl,
         Difficulty = r.Difficulty,
         Status = r.Status,
         Category = r.Category != null ? r.Category.Name : "Unknown",
@@ -129,6 +130,7 @@ namespace Core.Application.UseCases.Recipes
                 UserId = currentUserId,
                 Status = status,
                 ImageUrl = null,
+                VideoUrl = NormalizeOptional(dto.VideoUrl),
                 Difficulty = dto.Difficulty,
                 TraditionalName = NormalizeOptional(dto.TraditionalName),
                 OriginDescription = NormalizeOptional(dto.OriginDescription),
@@ -202,6 +204,7 @@ namespace Core.Application.UseCases.Recipes
 
             recipe.Title = Normalize(dto.Title);
             recipe.Description = Normalize(dto.Description);
+            recipe.VideoUrl = NormalizeOptional(dto.VideoUrl);
             recipe.PreparationTimeMinutes = dto.PreparationTimeMinutes;
             recipe.CategoryId = dto.CategoryId;
             recipe.CuisineId = dto.CuisineId;
@@ -425,7 +428,7 @@ namespace Core.Application.UseCases.Recipes
             if (recipe.Status == status) return ServiceResult.Failure("Recipe is already in the requested status.", ServiceErrorType.Conflict);
             if (status == RecipeStatus.Published)
             {
-                var dto = new CreateRecipeDto { Title = recipe.Title, Description = recipe.Description, PreparationTimeMinutes = recipe.PreparationTimeMinutes, Difficulty = recipe.Difficulty, CategoryId = recipe.CategoryId, CuisineId = recipe.CuisineId, RegionId = recipe.RegionId, TraditionalName = recipe.TraditionalName, OriginDescription = recipe.OriginDescription, IsTraditional = recipe.IsTraditional, ServingOccasion = recipe.ServingOccasion, ImageUrl = recipe.ImageUrl, Ingredients = recipe.Ingredients.Select(i => new CreateIngredientDto { Name = i.Name, Quantity = i.Quantity }).ToList(), Steps = recipe.Steps.Select(s => new CreateRecipeStepDto { StepNumber = s.StepNumber, Instruction = s.Instruction }).ToList() };
+                var dto = new CreateRecipeDto { Title = recipe.Title, Description = recipe.Description, PreparationTimeMinutes = recipe.PreparationTimeMinutes, Difficulty = recipe.Difficulty, CategoryId = recipe.CategoryId, CuisineId = recipe.CuisineId, RegionId = recipe.RegionId, TraditionalName = recipe.TraditionalName, OriginDescription = recipe.OriginDescription, IsTraditional = recipe.IsTraditional, ServingOccasion = recipe.ServingOccasion, ImageUrl = recipe.ImageUrl, VideoUrl = recipe.VideoUrl, Ingredients = recipe.Ingredients.Select(i => new CreateIngredientDto { Name = i.Name, Quantity = i.Quantity }).ToList(), Steps = recipe.Steps.Select(s => new CreateRecipeStepDto { StepNumber = s.StepNumber, Instruction = s.Instruction }).ToList() };
                 if (dto.Ingredients.Any(i => string.IsNullOrWhiteSpace(i.Quantity))) return ServiceResult.Failure("Each ingredient requires a quantity.", ServiceErrorType.Validation);
                 var validation = await new Core.Application.Validators.CreateRecipeValidator().ValidateAsync(dto, cancellationToken);
                 if (!validation.IsValid) return ServiceResult.Failure(string.Join(" ", validation.Errors.Select(e => e.ErrorMessage)), ServiceErrorType.Validation);

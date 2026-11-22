@@ -12,6 +12,7 @@ namespace Core.Application.DTO.Recipe
         public Guid CuisineId { get; set; }
         public Guid? RegionId { get; set; }
         public string? ImageUrl { get; set; }
+        public string? VideoUrl { get; set; }
         public string? TraditionalName { get; set; }
         public string? OriginDescription { get; set; }
         public bool IsTraditional { get; set; }

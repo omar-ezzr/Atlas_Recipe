@@ -59,7 +59,7 @@ export class RecipeGenerationComponent implements OnInit {
     this.error = '';
     this.result = undefined;
     this.ai.generate({ cuisineId: this.cuisineId, topic: this.topic.trim() || undefined, preferences: this.preferences.trim() || undefined }).subscribe({
-      next: result => { this.result = result; this.savedId = ''; this.regionId = null; this.cuisinesService.getRegions(result.cuisineId).subscribe({ next: regions => this.regions = regions, error: () => this.error = 'Unable to load regions.' }); this.generating = false; },
+      next: result => { this.result = { ...result, videoUrl: null }; this.savedId = ''; this.regionId = null; this.cuisinesService.getRegions(result.cuisineId).subscribe({ next: regions => this.regions = regions, error: () => this.error = 'Unable to load regions.' }); this.generating = false; },
       error: error => { this.error = error.error?.message || 'Unable to generate a recipe. Please try again.'; this.generating = false; }
     });
   }

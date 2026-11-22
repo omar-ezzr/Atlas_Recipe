@@ -400,14 +400,14 @@
   },
   {
     "title": "Turkish Mantı",
-    "description": "Small meat-filled dumplings served with garlic yogurt and paprika butter.",
+    "description": "Mantı are small Turkish dumplings filled here with seasoned minced lamb or beef, then boiled until tender and finished with garlic yogurt and warm paprika butter. Their appeal lies in the contrast between the delicate dough, savory filling, cool tangy yogurt and rich spiced butter. Making the small parcels takes time, but rolling and filling them together can make the preparation part of the meal. Keep the filling modest so the corners seal securely, and test a dumpling for doneness before draining the batch. Serve immediately while the dumplings and butter are hot.",
     "cuisine": "turkish",
     "category": "Pasta & Grains",
     "image": "turkish-turkish-manti.jpg",
     "minutes": 150,
     "difficulty": "Hard",
     "traditionalName": "Mantı",
-    "origin": "Small filled dumplings are associated with Kayseri and other Turkish regions.",
+    "origin": "Mantı are made in several forms across Turkey. The small dumplings associated with Kayseri are especially well known, though size, filling and shape vary between cooks and regions. Preparing many tiny parcels is a patient task often shared around a family table. This version uses a straightforward meat and onion filling with garlic yogurt and paprika butter, a combination that balances richness with acidity. Some households use other spices or serve their dumplings with different sauces; there is no need to make every piece identical. A shared platter lets diners spoon over the yogurt and butter while the dumplings are still warm.",
     "traditional": true,
     "occasion": "Family meal",
     "ingredients": [
@@ -453,10 +453,14 @@
       ]
     ],
     "steps": [
-      "Knead flour, egg, water and salt into a firm dough; cover and rest 30 minutes.",
-      "Mix minced meat with grated onion, salt and pepper. Roll dough thinly, cut into small squares, fill sparingly and pinch the corners shut.",
-      "Boil dumplings in salted water until the dough and meat are fully cooked, testing one before draining.",
-      "Mix yogurt with crushed garlic. Serve dumplings with yogurt and butter briefly warmed with paprika."
+      "Combine the flour with a pinch of salt. Add the egg and water gradually, mixing until a firm dough forms; knead until smooth, adding a little water only if needed.",
+      "Cover the dough and rest for 30 minutes so it relaxes and becomes easier to roll.",
+      "Mix the minced meat with grated onion, salt and pepper. Keep the filling chilled while working with the dough.",
+      "Divide the dough into manageable pieces and roll each thinly on a lightly floured surface. Cut into small squares and cover unused dough to prevent drying.",
+      "Place a small amount of filling in the center of each square. Bring the corners together and pinch firmly to seal, keeping the filling inside.",
+      "Stir the crushed garlic into the yogurt and set aside. Bring a large pot of salted water to a gentle boil.",
+      "Cook the dumplings in batches without crowding. Simmer until the dough is tender and the meat is fully cooked; cut one open to check before draining.",
+      "Melt the butter over low heat, stir in the paprika briefly without burning it, then spoon the yogurt and paprika butter over the hot dumplings."
     ]
   },
   {

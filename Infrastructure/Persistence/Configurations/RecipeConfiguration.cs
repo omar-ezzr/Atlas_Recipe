@@ -24,6 +24,9 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipie>
         builder.Property(r => r.ImageUrl)
             .HasMaxLength(2048);
 
+        builder.Property(r => r.VideoUrl)
+            .HasMaxLength(2048);
+
         builder.Property(r => r.TraditionalName)
             .HasMaxLength(200);
 

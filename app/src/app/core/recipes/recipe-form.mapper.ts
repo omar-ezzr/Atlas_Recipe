@@ -10,7 +10,7 @@ export class RecipeFormMapper {
   static empty(): CreateRecipe {
     return {
       title: '', description: '', preparationTimeMinutes: 30, categoryId: '', cuisineId: '', regionId: null,
-      difficulty: DifficultyLevel.Easy, imageUrl: null, traditionalName: null, originDescription: null,
+      difficulty: DifficultyLevel.Easy, imageUrl: null, videoUrl: null, traditionalName: null, originDescription: null,
       isTraditional: false, servingOccasion: null, ingredients: [{ name: '', quantity: '' }],
       steps: [{ stepNumber: 1, instruction: '' }]
     };
@@ -20,7 +20,7 @@ export class RecipeFormMapper {
     return {
       title: recipe.title, description: recipe.description, preparationTimeMinutes: recipe.preparationTimeMinutes,
       categoryId: recipe.categoryId, cuisineId: recipe.cuisineId, regionId: recipe.regionId || null,
-      difficulty: recipe.difficulty, imageUrl: recipe.imageUrl || null, traditionalName: recipe.traditionalName || null,
+      difficulty: recipe.difficulty, imageUrl: recipe.imageUrl || null, videoUrl: recipe.videoUrl || null, traditionalName: recipe.traditionalName || null,
       originDescription: recipe.originDescription || null, isTraditional: recipe.isTraditional,
       servingOccasion: recipe.servingOccasion || null,
       ingredients: recipe.ingredients.length ? recipe.ingredients.map(({ name, quantity }) => ({ name, quantity })) : [{ name: '', quantity: '' }],
@@ -43,7 +43,7 @@ export class RecipeFormMapper {
     if (!steps.length || steps.some(step => !step.instruction)) return { error: 'Please add an instruction for every preparation step.' };
     return { payload: {
       title, description, preparationTimeMinutes, categoryId: form.categoryId, cuisineId: form.cuisineId,
-      regionId: form.regionId || null, difficulty: form.difficulty, imageUrl: this.optional(form.imageUrl),
+      regionId: form.regionId || null, difficulty: form.difficulty, imageUrl: this.optional(form.imageUrl), videoUrl: this.optional(form.videoUrl),
       traditionalName: this.optional(form.traditionalName), originDescription: this.optional(form.originDescription),
       isTraditional: form.isTraditional, servingOccasion: this.optional(form.servingOccasion), ingredients, steps
     }};

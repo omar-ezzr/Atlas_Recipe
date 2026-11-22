@@ -333,6 +333,14 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     ResponseWriter = WriteHealthResponse
 }).AllowAnonymous();
 
+if (args.Any(arg => string.Equals(arg, "--refresh-recipe-content=true", StringComparison.Ordinal)))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await RecipeSeeder.RefreshDevelopmentContentAsync(db, app.Environment.IsDevelopment());
+    return;
+}
+
 if (args.Any(arg => string.Equals(arg, "--replace-recipe-catalog=true", StringComparison.Ordinal)))
 {
     using var scope = app.Services.CreateScope();

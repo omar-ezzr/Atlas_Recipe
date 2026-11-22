@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 import { RecipeService } from '../services/recipe.service';
 import { CreateRecipe, DifficultyLevel, Recipe, RecipeMedia, RecipeMediaType } from '../models/recipe.model';
@@ -30,9 +31,23 @@ import { RECIPE_IMAGE_CREDITS, RecipeImageCredit } from './recipe-image-credits'
     imports: [CommonModule, FormsModule, RouterModule],
     templateUrl: './recipe-details.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./recipe-details.component.css', './recipe-rating.css', './recipe-actions.css']
+    styleUrls: ['./recipe-details.component.css', './recipe-rating.css', './recipe-actions.css', './recipe-video.css']
 })
 export class RecipeDetailsComponent implements OnInit {
+  videoPlaying = false;
+  videoEmbedUrl: SafeResourceUrl | null = null;
+  get videoId(): string | null {
+    const url = this.recipe?.videoUrl?.trim();
+    if (!url || url.length > 2048) return null;
+    return /^https:\/\/(?:www\.youtube\.com\/watch\?v=|www\.youtube\.com\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})$/i.exec(url)?.[1] ?? null;
+  }
+
+  playVideo(): void {
+    const id = this.videoId;
+    if (!id) return;
+    this.videoEmbedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube-nocookie.com/embed/${id}`);
+    this.videoPlaying = true;
+  }
   get activeImageCredit(): RecipeImageCredit | undefined {
     const url = this.activeMedia?.url || this.recipe?.imageUrl;
     const prefix = '/images/recipes/';
@@ -87,7 +102,8 @@ export class RecipeDetailsComponent implements OnInit {
     private likeService: LikeService,
     private commentService: CommentService,
     public auth: AuthService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit(): void {

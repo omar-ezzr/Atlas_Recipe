@@ -38,6 +38,7 @@
         <div class="details-grid">
           <label class="full-width">Title <input class="form-control" [(ngModel)]="recipe.title" maxlength="200" required></label>
           <label class="full-width">Description <textarea class="form-control" [(ngModel)]="recipe.description" maxlength="5000" rows="4" required></textarea></label>
+          <label class="full-width">YouTube cooking video (optional) <input type="url" class="form-control" [(ngModel)]="recipe.videoUrl" maxlength="2048" placeholder="https://www.youtube.com/watch?v=..."></label>
           <label>Category <span class="required-note">Required to save</span><select class="form-select" [(ngModel)]="categoryId" required><option value="">Select a category</option>@for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></label>
           <label>Region <span class="required-note">Optional</span><select class="form-select" [(ngModel)]="regionId"><option [ngValue]="null">None</option>@for (region of regions; track region.id) { <option [value]="region.id">{{ region.name }}</option> }</select></label>
           <label>Preparation time (minutes) <input type="number" min="1" max="10080" class="form-control" [(ngModel)]="recipe.preparationTimeMinutes" required></label>

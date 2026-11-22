@@ -17,6 +17,7 @@ export interface GeneratedRecipe {
   originDescription?: string | null;
   isTraditional: boolean;
   servingOccasion?: string | null;
+  videoUrl?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

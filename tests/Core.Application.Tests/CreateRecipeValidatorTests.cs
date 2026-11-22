@@ -11,6 +11,32 @@ public class CreateRecipeValidatorTests
     [Theory]
     [InlineData(null)]
     [InlineData("")]
+    [InlineData("https://www.youtube.com/watch?v=abcdefghijk")]
+    [InlineData("https://youtu.be/abcdefghijk")]
+    [InlineData("https://www.youtube.com/shorts/abcde_ghij-")]
+    public void VideoUrl_accepts_optional_supported_youtube_urls(string? url)
+    {
+        var recipe = NewRecipe(null);
+        recipe.VideoUrl = url;
+        Assert.DoesNotContain(_validator.Validate(recipe).Errors, error => error.PropertyName == nameof(CreateRecipeDto.VideoUrl));
+    }
+
+    [Theory]
+    [InlineData("http://www.youtube.com/watch?v=abcdefghijk")]
+    [InlineData("https://youtube.com.evil.test/watch?v=abcdefghijk")]
+    [InlineData("https://youtu.be/short")]
+    [InlineData("https://www.youtube.com/embed/abcdefghijk")]
+    [InlineData("<iframe src='https://youtu.be/abcdefghijk'></iframe>")]
+    public void VideoUrl_rejects_invalid_urls(string url)
+    {
+        var recipe = NewRecipe(null);
+        recipe.VideoUrl = url;
+        Assert.Contains(_validator.Validate(recipe).Errors, error => error.PropertyName == nameof(CreateRecipeDto.VideoUrl));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
     [InlineData("https://example.com/recipe.jpg")]
     [InlineData("http://example.com/recipe.jpg")]
     [InlineData("/images/recipes/memphis-fried-chicken.webp")]

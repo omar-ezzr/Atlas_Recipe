@@ -16,6 +16,37 @@ public class RecipeServiceTests
     private static readonly Guid OtherUserId = Guid.NewGuid();
     private static readonly Guid CuisineId = Guid.NewGuid();
 
+    [Fact]
+    public async Task Create_and_update_preserve_the_optional_video_url()
+    {
+        const string url = "https://youtu.be/abcdefghijk";
+        var repository = new FakeRecipeRepository();
+        var service = new RecipeService(repository);
+        var input = NewRecipe(DifficultyLevel.Easy);
+        input.VideoUrl = url;
+        Assert.True((await service.CreateAsync(input, UserId)).IsSuccess);
+        Assert.Equal(url, repository.AddedRecipe!.VideoUrl);
+        var existing = ExistingRecipe(DifficultyLevel.Easy);
+        repository.ExistingRecipe = existing;
+        Assert.True((await service.UpdateAsync(existing.Id, input, UserId, true)).IsSuccess);
+        Assert.Equal(url, existing.VideoUrl);
+    }
+
+    [Fact]
+    public async Task Publishing_a_draft_preserves_the_video_url()
+    {
+        const string url = "https://www.youtube.com/watch?v=abcdefghijk";
+        var repository = new FakeRecipeRepository();
+        var service = new RecipeService(repository);
+        var input = NewRecipe(DifficultyLevel.Easy);
+        input.VideoUrl = url;
+        Assert.True((await service.CreateDraftAsync(input, UserId)).IsSuccess);
+        repository.ExistingRecipe = repository.AddedRecipe;
+        var result = await service.ChangeStatusAsync(repository.AddedRecipe!.Id, RecipeStatus.Published);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(url, repository.ExistingRecipe!.VideoUrl);
+    }
+
     [Theory]
     [InlineData(DifficultyLevel.Easy)]
     [InlineData(DifficultyLevel.Medium)]

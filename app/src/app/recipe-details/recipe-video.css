@@ -1,0 +1,6 @@
+.origin-block .body-copy, .recipe-headline .body-copy { line-height: 1.75; overflow-wrap: anywhere; }
+.video-section { display: grid; gap: var(--space-3); min-width: 0; }
+.video-player { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-forest-950); }
+.video-player iframe, .video-play { display: block; width: 100%; height: 100%; border: 0; }
+.video-play { color: var(--color-paper-light); background: transparent; font-family: var(--font-ui); font-weight: 700; cursor: pointer; }
+.video-play span { margin-left: .5rem; }

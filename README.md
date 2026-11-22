@@ -179,6 +179,8 @@ The eight cuisine operator accounts are configured in `API/.env`. Fill in all ei
 
 Apply the cuisine assignment migration through the normal migration process before starting against an existing database. Development can use the existing `Database__AutoMigrate` setting; production migrations require a controlled deployment. Seeding is not a substitute for SQL Server backups.
 
+After applying `AddRecipeVideoUrl`, updated catalog text can be applied explicitly to the local development database with `dotnet run --project API -- --refresh-recipe-content=true`. This command is restricted to Development and `FoodRecipeDb` on `localhost,1433`; it checks all 80 cuisine/title/operator matches before updating descriptions, cultural context, steps and video URLs in a transaction. It preserves recipes and social interactions, but replaces those content fields with the catalog values. It is never run on normal startup.
+
 ### Start the backend
 
 From the repository root:

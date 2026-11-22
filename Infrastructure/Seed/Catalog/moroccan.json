@@ -1,11 +1,71 @@
 [
   {
     "title": "Chicken Tagine with Preserved Lemon and Olives",
-    "description": "Chicken simmered with onions, warming spices, preserved lemon and green olives in a fragrant sauce.",
-    "cuisine": "moroccan", "category": "Hot Dishes", "image": "moroccan-chicken-tagine-lemon-olives.jpg", "minutes": 100, "difficulty": "Medium",
-    "traditionalName": "Djaj mqualli", "origin": "A Moroccan chicken tagine traditionally flavored with preserved lemon and olives.", "traditional": true, "occasion": "Family meal",
-    "ingredients": [ ["Chicken pieces", "1.5 kg"], ["Onions", "2, finely chopped"], ["Garlic", "3 cloves, crushed"], ["Preserved lemon", "1"], ["Green olives", "120 g"], ["Ground ginger", "1 tsp"], ["Ground turmeric", "1 tsp"], ["Parsley and cilantro", "1 small bunch, chopped"], ["Olive oil", "3 tbsp"], ["Water", "250 ml"], ["Salt and black pepper", "to taste"] ],
-    "steps": ["Mix the chicken with garlic, ginger, turmeric, pepper, herbs and a little salt; preserved lemon and olives add salt later.", "Soften the onions in olive oil in a heavy covered pot. Add the chicken and turn to coat, then add the water.", "Cover and simmer gently, turning the pieces occasionally, until the chicken is cooked through and tender, about 45–60 minutes.", "Rinse the olives if very salty. Add them and the preserved lemon, cut into strips; simmer for 10 minutes and reduce the sauce uncovered. Taste for seasoning and serve with bread."]
+    "description": "This Moroccan chicken tagine brings together tender chicken, slowly softened onions, preserved lemon and green olives in a fragrant golden sauce. Ginger, turmeric, garlic and fresh herbs season the chicken without hiding the bright, salty contrast of the lemon and olives. Gentle covered cooking lets the onions melt into the sauce while keeping the chicken moist. Serve the pieces and their concentrated sauce together with bread, so everyone can scoop up the onions and juices. Taste before adding extra salt: both preserved lemon and olives contribute plenty of their own.",
+    "cuisine": "moroccan",
+    "category": "Hot Dishes",
+    "image": "moroccan-chicken-tagine-lemon-olives.jpg",
+    "minutes": 100,
+    "difficulty": "Medium",
+    "traditionalName": "Djaj mqualli",
+    "origin": "Chicken with preserved lemon and olives is a familiar Moroccan preparation, often called djaj mqualli. It can be cooked in a clay tagine or in a heavy covered pot; either way, the low, steady heat helps the onion-based sauce develop. Preserving lemons in salt is a useful way to keep their aromatic peel, which gives the finished dish its distinctive sharp fragrance. Recipes vary from household to household in their spice mixtures, the amount of sauce and the way the chicken is browned. At a shared meal, the chicken and olives are commonly brought to the table together, with bread for gathering up the sauce.",
+    "traditional": true,
+    "occasion": "Family meal",
+    "ingredients": [
+      [
+        "Chicken pieces",
+        "1.5 kg"
+      ],
+      [
+        "Onions",
+        "2, finely chopped"
+      ],
+      [
+        "Garlic",
+        "3 cloves, crushed"
+      ],
+      [
+        "Preserved lemon",
+        "1"
+      ],
+      [
+        "Green olives",
+        "120 g"
+      ],
+      [
+        "Ground ginger",
+        "1 tsp"
+      ],
+      [
+        "Ground turmeric",
+        "1 tsp"
+      ],
+      [
+        "Parsley and cilantro",
+        "1 small bunch, chopped"
+      ],
+      [
+        "Olive oil",
+        "3 tbsp"
+      ],
+      [
+        "Water",
+        "250 ml"
+      ],
+      [
+        "Salt and black pepper",
+        "to taste"
+      ]
+    ],
+    "steps": [
+      "Mix the chicken with crushed garlic, ginger, turmeric, black pepper, chopped herbs and a small pinch of salt. Set aside while preparing the onions.",
+      "Heat the olive oil in a heavy pot over medium-low heat. Add the onions and cook, stirring, until softened but not deeply browned, about 8–10 minutes.",
+      "Add the chicken and turn the pieces through the onions and spices. Pour in the water and bring just to a gentle simmer.",
+      "Cover and cook over low heat for 45–60 minutes, turning the chicken occasionally. Add a splash of water if the pan becomes dry; the chicken should remain moist, not boil rapidly.",
+      "Rinse the olives if very salty. Cut the preserved lemon into strips and add both to the pot; simmer covered for another 10 minutes.",
+      "Check that the thickest chicken pieces reach 74°C and that the meat is tender. Transfer the chicken to a serving dish and simmer the sauce uncovered if it needs thickening.",
+      "Taste the sauce before adding salt, spoon it and the olives over the chicken, and serve with bread."
+    ]
   },
   {
     "title": "Seven-Vegetable Couscous",

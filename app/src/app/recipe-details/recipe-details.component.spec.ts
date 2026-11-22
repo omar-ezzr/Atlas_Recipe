@@ -127,6 +127,24 @@ describe('RecipeDetailsComponent', () => {
     expect(fixture.nativeElement.querySelector('.recipe-photo-credit')).toBeNull();
   });
 
+  it('loads a validated privacy-enhanced player only after play', () => {
+    recipeService.getById.and.returnValue(of({ ...recipe, videoUrl: 'https://youtu.be/abcdefghijk' }));
+    createComponent();
+    expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.video-section a').getAttribute('href')).toBe('https://www.youtube.com/watch?v=abcdefghijk');
+    fixture.nativeElement.querySelector('.video-play').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('iframe').getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/abcdefghijk');
+  });
+
+  it('hides the video section when the URL is missing or unsafe', () => {
+    createComponent();
+    expect(fixture.nativeElement.querySelector('.video-section')).toBeNull();
+    component.recipe = { ...recipe, videoUrl: 'https://youtube.com.evil.test/watch?v=abcdefghijk' };
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.video-section')).toBeNull();
+  });
+
   it('credits the replacement manakish photo and its license', () => {
     recipeService.getById.and.returnValue(of({ ...recipe, imageUrl: '/images/recipes/lebanese-manakish-zaatar.jpg' }));
     createComponent();

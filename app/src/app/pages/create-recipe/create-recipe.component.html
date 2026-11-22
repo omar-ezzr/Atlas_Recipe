@@ -23,6 +23,7 @@
             <span class="form-label">Description</span>
             <textarea id="description" class="form-control" name="description" [(ngModel)]="recipe.description" required maxlength="5000"></textarea>
           </label>
+          <label class="full-span"><span class="form-label">YouTube cooking video (optional)</span><input type="url" class="form-control" name="videoUrl" [(ngModel)]="recipe.videoUrl" maxlength="2048" placeholder="https://www.youtube.com/watch?v=..."></label>
           <label>
             <span class="form-label">Category</span>
             <select id="category" class="form-select" name="categoryId" [(ngModel)]="recipe.categoryId" required>

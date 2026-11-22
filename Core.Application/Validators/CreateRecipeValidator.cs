@@ -1,6 +1,7 @@
 using FluentValidation;
 using Core.Application.DTO.Recipe;
 using Core.Domain.Enums;
+using System.Text.RegularExpressions;
 
 namespace Core.Application.Validators
 {
@@ -49,6 +50,13 @@ namespace Core.Application.Validators
             .MaximumLength(2048)
             .Must(IsValidImageUrl)
             .WithMessage("Image URL must be an absolute HTTP or HTTPS URL or an application image path beginning with /images/");
+
+        RuleFor(x => x.VideoUrl)
+            .MaximumLength(2048)
+            .Must(value => string.IsNullOrWhiteSpace(value) || Regex.IsMatch(value.Trim(),
+                @"\Ahttps://(?:www\.youtube\.com/watch\?v=|www\.youtube\.com/shorts/|youtu\.be/)[A-Za-z0-9_-]{11}\z",
+                RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(100)))
+            .WithMessage("Enter a valid HTTPS YouTube watch, shorts, or youtu.be URL.");
 
         RuleFor(x => x.Ingredients)
             .Cascade(CascadeMode.Stop)

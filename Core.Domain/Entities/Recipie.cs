@@ -29,6 +29,7 @@ namespace Core.Domain.Entities
     public bool IsTraditional { get; set; }
     public string? ServingOccasion { get; set; }
     public string? ImageUrl { get; set; }
+    public string? VideoUrl { get; set; }
     public ICollection<Ingredient> Ingredients { get; set; } = [];
     public ICollection<RecipieStep> Steps { get; set; } = [];
     public ICollection<RecipeMedia> Media { get; set; } = [];

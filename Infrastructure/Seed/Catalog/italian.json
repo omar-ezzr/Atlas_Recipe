@@ -1,14 +1,14 @@
 [
   {
     "title": "Pizza Margherita",
-    "description": "A thin pizza topped with tomato, mozzarella, basil and olive oil.",
+    "description": "Pizza Margherita pairs a simply stretched dough with crushed tomatoes, mozzarella, basil and olive oil. The tomato brings brightness, the cheese melts into creamy pockets, and the basil adds its fresh aroma after baking. This home-oven version uses a preheated stone or heavy tray to help the underside color while the rim rises and browns. Drain the mozzarella well and use a light hand with the topping so the center cooks rather than becoming wet. The dough makes four pizzas, best baked one at a time and eaten as soon as they come from the oven.",
     "cuisine": "italian",
     "category": "Hot Dishes",
     "image": "italian-pizza-margherita.jpg",
     "minutes": 180,
     "difficulty": "Medium",
     "traditionalName": "Pizza Margherita",
-    "origin": "A Neapolitan pizza distinguished by its tomato, mozzarella and basil topping.",
+    "origin": "Margherita is a well-known pizza of Naples, in the Campania region, built around tomato, mozzarella and basil. Neapolitan pizza is traditionally baked quickly at high heat; a domestic oven takes longer, so preheating the baking surface thoroughly is especially useful. Pizza makers and households vary the dough fermentation and choice of mozzarella, but the restrained topping lets each ingredient remain distinct. This recipe uses instant yeast and a shorter rise suited to home cooking. Serve each pizza freshly baked, with the basil added at the end so its leaves keep their fragrance.",
     "traditional": true,
     "occasion": "Shared meal",
     "ingredients": [
@@ -46,10 +46,14 @@
       ]
     ],
     "steps": [
-      "Mix flour, yeast and water, then add salt and knead until smooth. Cover and leave until risen, about 2 hours.",
-      "Divide the dough into four balls and rest them covered for 30 minutes. Heat the oven and a pizza stone or heavy tray to its highest setting.",
-      "Stretch each ball into a thin round. Spread with crushed tomatoes, add torn drained mozzarella and drizzle with olive oil.",
-      "Bake on the hot stone or tray until the crust is browned and the cheese bubbles. Finish with fresh basil and serve immediately."
+      "Mix the flour, instant yeast and water until no dry flour remains, then add the salt and knead until the dough is smooth and elastic.",
+      "Cover the dough and leave at room temperature until noticeably risen, about 2 hours, depending on the temperature of the room.",
+      "Divide into four equal balls. Cover and rest for 30 minutes so the dough relaxes before stretching.",
+      "Place a pizza stone or heavy tray in the oven and preheat at the highest available setting for at least 30 minutes. Drain and tear the mozzarella.",
+      "On a lightly floured surface, gently stretch one dough ball into a thin round, leaving a slightly thicker rim. Avoid pressing all the air out of the edge.",
+      "Spread a thin layer of crushed tomatoes over the center, leaving the rim clear. Add a quarter of the mozzarella and a little olive oil.",
+      "Transfer carefully to the hot surface and bake until the underside is cooked, the rim is browned and the cheese bubbles; timing depends on the oven.",
+      "Finish with fresh basil and serve immediately. Repeat with the remaining dough and toppings."
     ],
     "region": "campania"
   },

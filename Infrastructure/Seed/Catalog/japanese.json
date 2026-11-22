@@ -99,14 +99,14 @@
   },
   {
     "title": "Shoyu Ramen",
-    "description": "Noodles in a soy-seasoned chicken broth with egg and vegetables.",
+    "description": "This shoyu ramen combines noodles with a clear chicken broth seasoned with soy sauce and mirin, then adds sliced chicken, soft-centered egg, nori and scallions. Ginger and garlic give the broth warmth, while the soy seasoning supplies the savory depth that defines the bowl. The stock is prepared in advance, so the noodles and toppings can be assembled quickly at serving time. Cook the noodles separately to keep the broth clear and follow the package timing: fresh and dried ramen noodles cook at different speeds. Serve as soon as the bowls are assembled.",
     "cuisine": "japanese",
     "category": "Soups",
     "image": "japanese-shoyu-ramen.jpg",
     "minutes": 90,
     "difficulty": "Medium",
     "traditionalName": "Shōyu rāmen",
-    "origin": "Soy-seasoned ramen is one of several Japanese ramen styles.",
+    "origin": "Shōyu means soy sauce, and shoyu ramen is one of the many styles of ramen served across Japan. Broths and toppings differ widely by shop and region; this home version starts with chicken stock rather than requiring a long-simmered stock made from scratch. The soy and mirin season the broth, while nori, scallions, chicken and egg provide contrasting textures. Ramen is best assembled immediately before eating because the noodles continue to soften in hot liquid. Prepare the toppings first, warm the bowls if convenient, and have everyone ready to eat when the noodles are drained.",
     "traditional": true,
     "occasion": "Family meal",
     "ingredients": [
@@ -152,10 +152,13 @@
       ]
     ],
     "steps": [
-      "Simmer stock with ginger and garlic for 30 minutes and strain. Season with soy sauce and mirin.",
-      "Boil eggs for 7 minutes, cool in cold water, peel and halve.",
-      "Cook ramen noodles separately as directed and drain well.",
-      "Divide broth and noodles among bowls. Add heated cooked chicken, egg, nori and sliced scallions and serve immediately."
+      "Bring the chicken stock, ginger and garlic to a gentle simmer. Cook for 30 minutes, then strain out the aromatics.",
+      "Stir in the soy sauce and mirin. Taste the broth and keep it hot over low heat without reducing it excessively.",
+      "Lower the eggs into gently boiling water and cook for about 7 minutes for soft centers. Transfer to cold water, then peel and halve.",
+      "Slice the cooked chicken and scallions, and cut the nori into serving pieces. Warm the chicken in the hot broth until heated through.",
+      "Cook the ramen noodles in a separate pot of boiling water according to the package directions, stirring to separate them.",
+      "Drain the noodles well and divide among four bowls. Ladle the hot broth over them.",
+      "Arrange the warm chicken, halved eggs, nori and scallions on top, and serve immediately while the noodles are springy."
     ]
   },
   {

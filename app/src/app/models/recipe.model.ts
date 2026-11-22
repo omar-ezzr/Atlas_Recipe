@@ -42,6 +42,7 @@ export interface Recipe {
   difficulty: DifficultyLevel;
   author: RecipeAuthor;
   imageUrl?: string;
+  videoUrl?: string | null;
   media?: RecipeMedia[];
   traditionalName?: string | null;
   originDescription?: string | null;
@@ -65,6 +66,7 @@ export interface CreateRecipe {
   regionId?: string | null;
   difficulty: DifficultyLevel;
   imageUrl?: string | null;
+  videoUrl?: string | null;
   traditionalName?: string | null;
   originDescription?: string | null;
   isTraditional: boolean;

@@ -101,6 +101,7 @@
   padding-block: var(--space-6);
 }
 
+
 .recipe-body-grid {
   display: grid;
   gap: var(--space-5);
