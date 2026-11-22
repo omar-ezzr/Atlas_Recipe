@@ -18,10 +18,26 @@
       <label>Dish or topic <span class="required-note">Optional</span>
         <input class="form-control" name="topic" [(ngModel)]="topic" maxlength="200" [disabled]="generating || saving" placeholder="For example, lentil soup">
       </label>
-      <label class="full-width">Cooking preferences <span class="required-note">Optional</span>
-        <textarea class="form-control" name="preferences" [(ngModel)]="preferences" maxlength="1000" rows="3" [disabled]="generating || saving" placeholder="For example, vegetarian or suitable for a weeknight"></textarea>
+      <label>Food type <span class="required-note">Optional</span>
+        <select class="form-select" name="foodType" [(ngModel)]="foodType" [disabled]="generating || saving"><option value="">Any</option>@for (option of foodTypes; track option) { <option [value]="option">{{ option }}</option> }</select>
       </label>
-      <div class="full-width"><button class="btn btn-primary-app" type="submit" [disabled]="form.invalid || generating || loadingCuisines || saving">{{ generating ? 'Generating…' : result ? 'Generate again' : 'Generate recipe' }}</button></div>
+      <label>Suitable for <span class="required-note">Optional</span>
+        <select class="form-select" name="suitableFor" [(ngModel)]="suitableFor" [disabled]="generating || saving"><option value="">Everyone</option>@for (option of audiences; track option) { <option [value]="option">{{ option }}</option> }</select>
+      </label>
+      <label>Nutrition goal <span class="required-note">Optional</span>
+        <select class="form-select" name="nutritionGoal" [(ngModel)]="nutritionGoal" [disabled]="generating || saving"><option value="">No preference</option>@for (option of nutritionGoals; track option) { <option [value]="option">{{ option }}</option> }</select>
+      </label>
+      <label>Cooking difficulty <span class="required-note">Optional</span>
+        <select class="form-select" name="cookingDifficulty" [(ngModel)]="cookingDifficulty" [disabled]="generating || saving"><option value="">Any</option>@for (option of difficulties; track option) { <option [value]="option">{{ option }}</option> }</select>
+      </label>
+      <label>Recipe style <span class="required-note">Optional</span>
+        <select class="form-select" name="recipeStyle" [(ngModel)]="recipeStyle" [disabled]="generating || saving"><option value="">Any</option>@for (option of recipeStyles; track option) { <option [value]="option">{{ option }}</option> }</select>
+      </label>
+      <label class="full-width">Additional rules <span class="required-note">Optional</span>
+        <textarea class="form-control" name="preferences" [(ngModel)]="preferences" maxlength="1000" rows="3" [disabled]="generating || saving" aria-describedby="preferences-count" placeholder="No peanuts, affordable ingredients, extra protein, suitable for meal preparation."></textarea>
+        <span id="preferences-count" class="preferences-count" [class.over-limit]="combinedPreferences.length > 1000">{{ combinedPreferences.length }} / 1,000 characters including selected options@if (combinedPreferences.length > 1000) { — shorten your additional rules. }</span>
+      </label>
+      <div class="full-width"><button class="btn btn-primary-app generate-button" type="submit" [disabled]="form.invalid || generating || loadingCuisines || saving || combinedPreferences.length > 1000">{{ generating ? 'Generating…' : result ? 'Generate again' : 'Generate recipe' }}</button></div>
     </form>
     @if (generating) { <p role="status" class="state-message">Generating your recipe. This may take a moment…</p> }
   </section>

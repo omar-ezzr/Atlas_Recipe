@@ -113,3 +113,15 @@
 .btn-icon-text.is-active {
   color: var(--color-red-600);
 }
+
+/* Keep profile listings compact without changing cards elsewhere. */
+:host-context(.profile-page) .recipe-card { min-width: 0; }
+:host-context(.profile-page) .recipe-card-image { height: auto; aspect-ratio: 16 / 9; }
+:host-context(.profile-page) .recipe-card-body { gap: .65rem; padding: 1rem; min-width: 0; }
+:host-context(.profile-page) .recipe-title { font-size: 1.3rem; line-height: 1.2; overflow-wrap: anywhere; }
+:host-context(.profile-page) .recipe-summary { font-size: .9rem; line-height: 1.45; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+:host-context(.profile-page) .recipe-author { margin: 0; overflow-wrap: anywhere; }
+:host-context(.profile-page) .recipe-card-meta { margin-top: auto; gap: .35rem; }
+:host-context(.profile-page) .recipe-card-meta span { padding: .25rem .55rem; }
+:host-context(.profile-page) .recipe-card-actions { justify-content: flex-start; gap: .35rem .75rem; }
+:host-context(.profile-page) .recipe-card-actions .btn-icon-text { margin-left: auto; }

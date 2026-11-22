@@ -157,7 +157,7 @@ describe('RecipeDetailsComponent', () => {
     expect(fixture.nativeElement.querySelector('#recipe-video-url')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.video-actions').textContent).toContain('Save video');
     expect(fixture.nativeElement.querySelector('.video-editor').textContent).toContain('Video management');
-    expect(component.canManageRecipe()).toBeFalse();
+    expect(component.canManageRecipe()).toBeTrue();
     recipeService.updateVideo.and.returnValue(of({ ...recipe, videoUrl: 'https://vimeo.com/123456' }));
     component.videoInput = 'https://vimeo.com/123456';
     component.saveVideo();
@@ -269,11 +269,16 @@ describe('RecipeDetailsComponent', () => {
     expect(credit.textContent).toContain('CC BY-SA 4.0');
   });
 
-  it('shows management actions only to admins, including for the recipe owner', () => {
+  it('shows management actions to admins and operator owners only', () => {
     auth.canManageRecipes.and.returnValue(false);
     createComponent();
     expect(component.canManageRecipe()).toBeFalse();
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Edit Recipe');
+    auth.isOperator.and.returnValue(true);
+    expect(component.canManageRecipe()).toBeTrue();
+    auth.getCurrentUserId.and.returnValue('other-user');
+    expect(component.canManageRecipe()).toBeFalse();
+    auth.isOperator.and.returnValue(false);
     auth.canManageRecipes.and.returnValue(true);
     fixture.detectChanges();
     expect(component.canManageRecipe()).toBeTrue();

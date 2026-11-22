@@ -1,25 +1,56 @@
 .profile-page {
   display: grid;
-  gap: 2rem;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  min-width: 0;
 }
 
 .profile-header {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.5rem;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper-light);
 }
 
 .avatar {
-  width: 112px;
-  height: 112px;
+  width: clamp(76px, 10vw, 112px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--surface-muted, #f1f1f1);
+  background: var(--color-sage-100);
+  color: var(--color-forest-900);
   display: grid;
   place-items: center;
   overflow: hidden;
   font-size: 2.5rem;
   font-weight: 700;
+}
+
+.profile-copy { min-width: 0; }
+.profile-copy .ui-label { margin: 0 0 .35rem; }
+.profile-copy .display-title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  overflow-wrap: anywhere;
+}
+.profile-copy .body-copy { margin: .5rem 0 0; max-width: 55ch; overflow-wrap: anywhere; }
+.profile-stats { margin-top: .65rem; font-family: var(--font-ui); font-size: .9rem; color: var(--color-forest-800); }
+.profile-stats strong { color: var(--color-forest-950); }
+
+.section-heading { margin-bottom: 1.25rem; }
+.section-heading .ui-label { margin: 0 0 .35rem; }
+.section-heading .section-title { margin: 0; font-size: clamp(1.65rem, 3vw, 2.15rem); }
+.recipe-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.recipe-grid > app-recipe-card { display: block; min-width: 0; }
+
+@media (min-width: 600px) {
+  .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .recipe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
 }
 
 .avatar img {
@@ -75,8 +106,9 @@
 
 @media (max-width: 720px) {
   .profile-header {
-    grid-template-columns: 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
   }
+  .profile-actions:not(:empty) { grid-column: 1 / -1; }
 }
 
 .activity-tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }

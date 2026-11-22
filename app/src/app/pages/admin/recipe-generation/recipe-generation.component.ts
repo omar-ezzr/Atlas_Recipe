@@ -29,10 +29,33 @@ export class RecipeGenerationComponent implements OnInit {
   cuisineId = '';
   topic = '';
   preferences = '';
+  foodType = '';
+  suitableFor = '';
+  nutritionGoal = '';
+  cookingDifficulty = '';
+  recipeStyle = '';
+  readonly foodTypes = ['Pastry / Baked goods', 'Salad', 'Soup', 'Beef', 'Chicken', 'Fish / Seafood', 'Hot dish', 'Vegetarian', 'Rice / Pasta', 'Dessert', 'Breakfast', 'Snack'];
+  readonly audiences = ['Kids', 'Older people', 'Gym / Fitness', 'Family'];
+  readonly nutritionGoals = ['Healthy / Balanced', 'High protein', 'Low sugar', 'Light meal', 'High fiber'];
+  readonly difficulties = ['Easy', 'Medium', 'Hard'];
+  readonly recipeStyles = ['Traditional', 'Modern', 'Creative / Fusion'];
   loadingCuisines = false;
   generating = false;
   error = '';
   result?: GeneratedRecipe;
+
+  get combinedPreferences(): string {
+    const options = [
+      this.foodType && `Food type: ${this.foodType}`,
+      this.suitableFor && `Suitable for: ${this.suitableFor}`,
+      this.nutritionGoal && `Nutrition goal: ${this.nutritionGoal}`,
+      this.cookingDifficulty && `Cooking difficulty: ${this.cookingDifficulty}`,
+      this.recipeStyle && `Recipe style: ${this.recipeStyle}`
+    ].filter(Boolean);
+    const rules = this.preferences.trim();
+    if (rules) options.push(options.length ? `Additional rules: ${rules}` : rules);
+    return options.join('\n');
+  }
 
   constructor(private cuisinesService: CuisineService, private ai: AiRecipeService, private categoriesService: CategoryService, private recipes: RecipeService, public auth: AuthService) {}
 
@@ -54,11 +77,12 @@ export class RecipeGenerationComponent implements OnInit {
   }
 
   generate(): void {
-    if (!this.cuisineId || this.generating || this.topic.length > 200 || this.preferences.length > 1000) return;
+    const preferences = this.combinedPreferences;
+    if (!this.cuisineId || this.generating || this.topic.length > 200 || preferences.length > 1000) return;
     this.generating = true;
     this.error = '';
     this.result = undefined;
-    this.ai.generate({ cuisineId: this.cuisineId, topic: this.topic.trim() || undefined, preferences: this.preferences.trim() || undefined }).subscribe({
+    this.ai.generate({ cuisineId: this.cuisineId, topic: this.topic.trim() || undefined, preferences: preferences || undefined }).subscribe({
       next: result => { this.result = { ...result, videoUrl: null }; this.savedId = ''; this.regionId = null; this.cuisinesService.getRegions(result.cuisineId).subscribe({ next: regions => this.regions = regions, error: () => this.error = 'Unable to load regions.' }); this.generating = false; },
       error: error => { this.error = error.error?.message || 'Unable to generate a recipe. Please try again.'; this.generating = false; }
     });

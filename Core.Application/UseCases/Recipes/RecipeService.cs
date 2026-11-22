@@ -183,7 +183,8 @@ namespace Core.Application.UseCases.Recipes
             CreateRecipeDto dto,
             Guid currentUserId,
             bool isAdmin,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            bool isOperator = false)
         {
             if (!IsDefinedDifficulty(dto.Difficulty))
             {
@@ -195,8 +196,8 @@ namespace Core.Application.UseCases.Recipes
             if (recipe == null)
                 return ServiceResult<RecipieDto>.Failure("Recipe not found", ServiceErrorType.NotFound);
 
-            if (!isAdmin)
-                return ServiceResult<RecipieDto>.Failure("Only admins can manage recipes.", ServiceErrorType.Forbidden);
+            if (!isAdmin && !(isOperator && recipe.UserId == currentUserId))
+                return ServiceResult<RecipieDto>.Failure("You cannot manage this recipe.", ServiceErrorType.Forbidden);
 
             if (!await _repository.CategoryExistsAsync(dto.CategoryId, cancellationToken))
             {
@@ -261,15 +262,16 @@ namespace Core.Application.UseCases.Recipes
             Guid id,
             Guid currentUserId,
             bool isAdmin,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            bool isOperator = false)
         {
             var recipe = await _repository.GetByIdAsync(id, cancellationToken);
 
             if (recipe == null)
                 return ServiceResult.Failure("Recipe not found", ServiceErrorType.NotFound);
 
-            if (!isAdmin)
-                return ServiceResult.Failure("Only admins can manage recipes.", ServiceErrorType.Forbidden);
+            if (!isAdmin && !(isOperator && recipe.UserId == currentUserId))
+                return ServiceResult.Failure("You cannot manage this recipe.", ServiceErrorType.Forbidden);
 
             var urls = recipe.Media.Select(m => m.Url).Append(recipe.ImageUrl).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct().ToList();
             await _repository.DeleteAsync(recipe, cancellationToken);

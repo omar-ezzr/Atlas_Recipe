@@ -86,7 +86,8 @@ public class RecipesController : ControllerBase
         var currentUserId = TryGetCurrentUserId(out var parsed) ? parsed : (Guid?)null;
         var recipe = await _service.GetByIdAsync(id, currentUserId, cancellationToken);
 
-        if (recipe == null || (recipe.Status != RecipeStatus.Published && !IsAdmin()))
+        if (recipe == null || (recipe.Status != RecipeStatus.Published && !IsAdmin() &&
+            !(recipe.Status == RecipeStatus.Draft && User.IsInRole(AppRoles.Operator) && currentUserId.HasValue && recipe.Author.Id == currentUserId.Value)))
             return NotFound();
 
         return Ok(recipe);
@@ -109,7 +110,7 @@ public class RecipesController : ControllerBase
 
         return CreatedAtAction(nameof(GetById), new { id = result.Value!.Id }, result.Value);
     }
-    [Authorize(Roles = AppRoles.Admin)]
+    [Authorize(Roles = AppRoles.ContentStaff)]
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id,[FromBody] CreateRecipeDto dto, CancellationToken cancellationToken)
@@ -119,7 +120,16 @@ public class RecipesController : ControllerBase
             return this.UnauthorizedIdentityProblem();
         }
 
-        var result = await _service.UpdateAsync(id, dto, currentUserId, IsAdmin(), cancellationToken);
+        if (!IsAdmin())
+        {
+            var recipe = await _service.GetByIdAsync(id, currentUserId, cancellationToken);
+            if (recipe is null) return NotFound();
+            if (recipe.Author.Id != currentUserId) return Forbid();
+            var cuisineId = await _operatorAccess.GetCuisineIdAsync(currentUserId, cancellationToken);
+            if (dto.CuisineId != recipe.CuisineId && cuisineId != dto.CuisineId) return Forbid();
+            if ((dto.VideoUrl?.Trim() ?? "") != (recipe.VideoUrl?.Trim() ?? "") && cuisineId != recipe.CuisineId) return Forbid();
+        }
+        var result = await _service.UpdateAsync(id, dto, currentUserId, IsAdmin(), cancellationToken, User.IsInRole(AppRoles.Operator));
         if (!result.IsSuccess)
         return this.ToActionResult(result, "recipe_not_found", "Recipe was not found.");
         return Ok(result.Value);
@@ -158,7 +168,7 @@ public class RecipesController : ControllerBase
     public async Task<IActionResult> ReorderMedia(Guid id, [FromBody] ReorderRecipeMediaDto dto, CancellationToken cancellationToken)
     { if (!TryGetCurrentUserId(out var userId)) return this.UnauthorizedIdentityProblem(); var result=await _service.ReorderMediaAsync(id,dto.MediaIds,userId,IsAdmin(),cancellationToken);return result.IsSuccess?NoContent():this.ToActionResult(result, "recipe_not_found", "Recipe was not found."); }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [Authorize(Roles = AppRoles.ContentStaff)]
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
@@ -168,7 +178,7 @@ public class RecipesController : ControllerBase
             return this.UnauthorizedIdentityProblem();
         }
 
-        var result = await _service.DeleteAsync(id, currentUserId, IsAdmin(), cancellationToken);
+        var result = await _service.DeleteAsync(id, currentUserId, IsAdmin(), cancellationToken, User.IsInRole(AppRoles.Operator));
 
         if (!result.IsSuccess)
             return this.ToActionResult(result, "recipe_not_found", "Recipe was not found.");

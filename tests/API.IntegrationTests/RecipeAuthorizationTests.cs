@@ -62,14 +62,43 @@ public sealed class RecipeAuthorizationTests : IClassFixture<RecipeApiFactory>
         var id = await _factory.CreateRecipeAsync(ownerId);
         var mediaId = Guid.NewGuid();
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/Recipes", _factory.CreateRecipeRequest())).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync($"/api/Recipes/{id}", _factory.CreateRecipeRequest())).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync($"/api/Recipes/{id}")).StatusCode);
+        if (role == AppRoles.User)
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync($"/api/Recipes/{id}", _factory.CreateRecipeRequest())).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync($"/api/Recipes/{id}")).StatusCode);
+        }
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync($"/api/Recipes/{id}/media", new MultipartFormDataContent())).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync($"/api/Recipes/{id}/media/{mediaId}")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsync($"/api/Recipes/{id}/media/{mediaId}/main", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync($"/api/Recipes/{id}/media/order", new { mediaIds = new[] { mediaId } })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/Recipes/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/Recipes/paged")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Operator_can_manage_only_own_recipes_and_access_only_own_drafts()
+    {
+        var own = await _factory.CreateRecipeAsync(_factory.OperatorId);
+        var other = await _factory.CreateRecipeAsync(_factory.UserId);
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await db.Recipies.SingleAsync(r => r.Id == own)).Status = RecipeStatus.Draft;
+        (await db.Recipies.SingleAsync(r => r.Id == other)).Status = RecipeStatus.Draft;
+        await db.SaveChangesAsync();
+        using var op = _factory.CreateClientForRole(AppRoles.Operator);
+        using var user = _factory.CreateClientForRole(AppRoles.User);
+        using var guest = _factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await op.GetAsync($"/api/recipes/{own}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await op.GetAsync($"/api/recipes/{other}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await user.GetAsync($"/api/recipes/{other}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync($"/api/recipes/{own}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.PutAsJsonAsync($"/api/recipes/{other}", _factory.CreateRecipeRequest())).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.DeleteAsync($"/api/recipes/{other}")).StatusCode);
+        var outside = _factory.CreateRecipeRequest();
+        outside.CuisineId = Guid.NewGuid();
+        Assert.Equal(HttpStatusCode.Forbidden, (await op.PutAsJsonAsync($"/api/recipes/{own}", outside)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await op.PutAsJsonAsync($"/api/recipes/{own}", _factory.CreateRecipeRequest())).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await op.DeleteAsync($"/api/recipes/{own}")).StatusCode);
     }
 
     [Fact]
