@@ -76,17 +76,37 @@
           }
         </section>
       }
-      @if (videoId; as id) {
+      @if (video || canEditVideo()) {
         <section class="video-section reading-shell" aria-labelledby="video-heading">
+          <p class="ui-label">Cooking demonstration</p>
           <h2 id="video-heading" class="section-title">Watch how it's made</h2>
-          <div class="video-player">
-            @if (videoPlaying && videoEmbedUrl; as embedUrl) {
-              <iframe [src]="embedUrl" [title]="'Cooking demonstration for ' + recipe.title" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            } @else {
-              <button type="button" class="video-play" (click)="playVideo()" [attr.aria-label]="'Play cooking demonstration for ' + recipe.title">▶ <span>Play cooking demonstration</span></button>
+          @if (video; as link) {
+            @if (link.embedUrl) {
+              <div class="video-player">
+                @if (videoPlaying && videoEmbedUrl; as embedUrl) {
+                  <iframe [src]="embedUrl" [title]="'Cooking demonstration for ' + recipe.title" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                } @else {
+                  <button type="button" class="video-play" (click)="playVideo()" [attr.aria-label]="'Play cooking demonstration for ' + recipe.title">▶ <span>Play cooking demonstration</span></button>
+                }
+              </div>
             }
-          </div>
-          <a [href]="'https://www.youtube.com/watch?v=' + id" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+            <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.provider ? 'Open on ' + link.provider : 'Watch on original platform' }}</a>
+          } @else {
+            <p>No video added yet.</p>
+          }
+          @if (canEditVideo()) {
+            <fieldset class="video-editor" [disabled]="videoBusy">
+              <p class="ui-label">Video management</p>
+              <label for="recipe-video-url">Video URL</label>
+              <input id="recipe-video-url" class="form-control" type="url" [(ngModel)]="videoInput" maxlength="2048" placeholder="https://www.youtube.com/watch?v=..." [disabled]="videoBusy" />
+              @if (videoError) { <p class="video-error" role="alert">{{ videoError }}</p> }
+              @if (videoSuccess) { <p role="status">{{ videoSuccess }}</p> }
+              <div class="video-actions">
+                @if (recipe.videoUrl) { <button type="button" class="btn btn-outline-secondary" (click)="saveVideo(true)" [disabled]="videoBusy">Remove</button> }
+                <button type="button" class="btn btn-primary" (click)="saveVideo()" [disabled]="videoBusy">Save video</button>
+              </div>
+            </fieldset>
+          }
         </section>
       }
       <div class="recipe-body-grid">
@@ -157,7 +177,7 @@
                 <span class="form-label">Description</span>
                 <textarea id="editDescription" class="form-control" name="description" [(ngModel)]="editRecipeModel.description" required maxlength="5000"></textarea>
               </label>
-              <label class="full-span"><span class="form-label">YouTube cooking video (optional)</span><input type="url" class="form-control" name="videoUrl" [(ngModel)]="editRecipeModel.videoUrl" maxlength="2048" placeholder="https://www.youtube.com/watch?v=..."></label>
+              <label class="full-span"><span class="form-label">Cooking video URL (optional)</span><input type="url" class="form-control" name="videoUrl" [(ngModel)]="editRecipeModel.videoUrl" maxlength="2048" placeholder="https://www.youtube.com/watch?v=..."></label>
               <label>
                 <span class="form-label">Category</span>
                 <select id="editCategory" class="form-select" name="categoryId" [(ngModel)]="editRecipeModel.categoryId" required>

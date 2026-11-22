@@ -7,6 +7,7 @@ using Core.Application.Options;
 using Core.Application.DTO.Users;
 using Core.Domain.Entities;
 using Core.Domain.Enums;
+using Core.Application.Validators;
 
 namespace Core.Application.UseCases.Recipes
 {
@@ -84,6 +85,18 @@ namespace Core.Application.UseCases.Recipes
             var stats = await _repository.GetLikeStatsAsync([recipe.Id], currentUserId, cancellationToken);
 
             return MapToDto(recipe, stats.GetValueOrDefault(recipe.Id));
+        }
+
+        public async Task<ServiceResult<RecipieDto>> UpdateVideoAsync(Guid id, string? videoUrl, Guid currentUserId, CancellationToken cancellationToken = default)
+        {
+            if (!VideoUrlValidator.IsValid(videoUrl))
+                return ServiceResult<RecipieDto>.Failure("Enter a safe public HTTPS video URL.", ServiceErrorType.Validation);
+            var recipe = await _repository.GetByIdAsync(id, cancellationToken);
+            if (recipe is null) return ServiceResult<RecipieDto>.Failure("Recipe was not found.", ServiceErrorType.NotFound);
+            recipe.VideoUrl = NormalizeOptional(videoUrl);
+            await _repository.UpdateAsync(recipe, cancellationToken);
+            var stats = await _repository.GetLikeStatsAsync([id], currentUserId, cancellationToken);
+            return ServiceResult<RecipieDto>.Success(MapToDto(recipe, stats.GetValueOrDefault(id)));
         }
 
         // 🔹 CREATE

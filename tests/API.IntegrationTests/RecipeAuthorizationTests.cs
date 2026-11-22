@@ -110,6 +110,90 @@ public sealed class RecipeAuthorizationTests : IClassFixture<RecipeApiFactory>
     }
 
     [Fact]
+    public async Task Admin_video_endpoint_changes_only_video_url()
+    {
+        var id = await _factory.CreateRecipeAsync(_factory.UserId);
+        var path = $"/api/recipes/{id}/video";
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Ingredients.Add(new Ingredient { Id = Guid.NewGuid(), RecipeId = id, Name = "Salt", Quantity = "1 tsp" });
+            db.RecipeSteps.Add(new RecipieStep { Id = Guid.NewGuid(), RecipeId = id, StepNumber = 1, Instruction = "Simmer" });
+            await db.SaveChangesAsync();
+        }
+        using var anonymous = _factory.CreateClient();
+        using var user = _factory.CreateClientForRole(AppRoles.User);
+        using var admin = _factory.CreateClientForRole(AppRoles.Admin);
+        var payload = new { videoUrl = "https://www.youtube.com/watch?v=abcdefghijk" };
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PutAsJsonAsync(path, payload)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await user.PutAsJsonAsync(path, payload)).StatusCode);
+        var before = await admin.GetFromJsonAsync<System.Text.Json.Nodes.JsonObject>($"/api/recipes/{id}");
+        foreach (var url in new[] { payload.videoUrl, "https://www.dailymotion.com/video/x123abc", "https://vimeo.com/123456", "https://video.example.org/demo" })
+        {
+            var response = await admin.PutAsJsonAsync(path, new { videoUrl = url });
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var updated = await response.Content.ReadFromJsonAsync<System.Text.Json.Nodes.JsonObject>();
+            Assert.Equal(url, (string?)updated!["videoUrl"]);
+            updated.Remove("videoUrl");
+            before!.Remove("videoUrl");
+            Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(before, updated));
+        }
+        foreach (var invalid in new[] { "http://example.com/video", "https://user:pass@example.com", "https://localhost/video", "https://10.0.0.1/video", "<iframe></iframe>" })
+            Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(path, new { videoUrl = invalid })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PutAsJsonAsync($"/api/recipes/{Guid.NewGuid()}/video", payload)).StatusCode);
+        var removed = await admin.PutAsJsonAsync(path, new { videoUrl = (string?)null });
+        Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
+        Assert.Null((await removed.Content.ReadFromJsonAsync<RecipieDto>())!.VideoUrl);
+        Assert.Null((await admin.GetFromJsonAsync<RecipieDto>($"/api/recipes/{id}"))!.VideoUrl);
+    }
+
+    [Fact]
+    public async Task Operator_can_manage_only_videos_in_their_active_assigned_cuisine()
+    {
+        var turkishId = Guid.NewGuid();
+        var operatorId = await _factory.CreateUserAsync($"video-operator-{Guid.NewGuid():N}@example.com", AppRoles.Operator);
+        var unassignedId = await _factory.CreateUserAsync($"video-unassigned-{Guid.NewGuid():N}@example.com", AppRoles.Operator);
+        var turkishRecipe = await _factory.CreateRecipeAsync(_factory.UserId);
+        var moroccanRecipe = await _factory.CreateRecipeAsync(_factory.UserId);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Cuisines.Add(new Cuisine { Id = turkishId, Name = "Turkish", Slug = $"turkish-{turkishId:N}", CountryCode = "TR" });
+            (await db.Users.SingleAsync(u => u.Id == operatorId)).AssignedCuisineId = turkishId;
+            (await db.Users.SingleAsync(u => u.Id == unassignedId)).AssignedCuisineId = null;
+            (await db.Recipies.SingleAsync(r => r.Id == turkishRecipe)).CuisineId = turkishId;
+            await db.SaveChangesAsync();
+        }
+        using var operatorClient = _factory.CreateClientForUser(operatorId, AppRoles.Operator);
+        using var unassigned = _factory.CreateClientForUser(unassignedId, AppRoles.Operator);
+        using var admin = _factory.CreateClientForRole(AppRoles.Admin);
+        var before = await admin.GetFromJsonAsync<System.Text.Json.Nodes.JsonObject>($"/api/recipes/{turkishRecipe}");
+        foreach (var url in new[] { "https://youtu.be/abcdefghijk", "https://vimeo.com/123456" })
+        {
+            var response = await operatorClient.PutAsJsonAsync($"/api/recipes/{turkishRecipe}/video", new { videoUrl = url, cuisineId = _factory.CuisineId, description = "Changed", status = 0 });
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var updated = await response.Content.ReadFromJsonAsync<System.Text.Json.Nodes.JsonObject>();
+            Assert.Equal(url, (string?)updated!["videoUrl"]);
+            updated.Remove("videoUrl");
+            before!.Remove("videoUrl");
+            Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(before, updated));
+        }
+        Assert.Equal(HttpStatusCode.Forbidden, (await operatorClient.PutAsJsonAsync($"/api/recipes/{moroccanRecipe}/video", new { videoUrl = "not a url", cuisineId = turkishId })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await unassigned.PutAsJsonAsync($"/api/recipes/{turkishRecipe}/video", new { videoUrl = "https://vimeo.com/123456" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await operatorClient.PutAsJsonAsync($"/api/recipes/{Guid.NewGuid()}/video", new { videoUrl = "https://vimeo.com/123456" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await operatorClient.PutAsJsonAsync($"/api/recipes/{turkishRecipe}/video", new { videoUrl = "http://example.com" })).StatusCode);
+        var removed = await operatorClient.PutAsJsonAsync($"/api/recipes/{turkishRecipe}/video", new { videoUrl = (string?)null });
+        Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
+        Assert.Null((await removed.Content.ReadFromJsonAsync<RecipieDto>())!.VideoUrl);
+        Assert.Null((await admin.GetFromJsonAsync<RecipieDto>($"/api/recipes/{moroccanRecipe}"))!.VideoUrl);
+        using var scope2 = _factory.Services.CreateScope();
+        var context = scope2.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await context.Cuisines.SingleAsync(c => c.Id == turkishId)).IsActive = false;
+        await context.SaveChangesAsync();
+        Assert.Equal(HttpStatusCode.Forbidden, (await operatorClient.PutAsJsonAsync($"/api/recipes/{turkishRecipe}/video", new { videoUrl = "https://vimeo.com/123456" })).StatusCode);
+    }
+
+    [Fact]
     public async Task Missing_recipe_returns_404_for_admin()
     {
         var client = _factory.CreateClientForRole(AppRoles.Admin);

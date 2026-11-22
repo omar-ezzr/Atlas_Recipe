@@ -14,7 +14,11 @@ public class CreateRecipeValidatorTests
     [InlineData("https://www.youtube.com/watch?v=abcdefghijk")]
     [InlineData("https://youtu.be/abcdefghijk")]
     [InlineData("https://www.youtube.com/shorts/abcde_ghij-")]
-    public void VideoUrl_accepts_optional_supported_youtube_urls(string? url)
+    [InlineData("https://www.youtube.com/live/abcdefghijk?t=1")]
+    [InlineData("https://dai.ly/x123abc")]
+    [InlineData("https://vimeo.com/123456")]
+    [InlineData("https://video.example.org/watch/123")]
+    public void VideoUrl_accepts_optional_safe_https_urls(string? url)
     {
         var recipe = NewRecipe(null);
         recipe.VideoUrl = url;
@@ -23,9 +27,11 @@ public class CreateRecipeValidatorTests
 
     [Theory]
     [InlineData("http://www.youtube.com/watch?v=abcdefghijk")]
-    [InlineData("https://youtube.com.evil.test/watch?v=abcdefghijk")]
-    [InlineData("https://youtu.be/short")]
-    [InlineData("https://www.youtube.com/embed/abcdefghijk")]
+    [InlineData("https://user:pass@example.com/watch")]
+    [InlineData("https://127.0.0.1/video")]
+    [InlineData("https://192.168.1.1/video")]
+    [InlineData("https://[::1]/video")]
+    [InlineData("https://example.local/video")]
     [InlineData("<iframe src='https://youtu.be/abcdefghijk'></iframe>")]
     public void VideoUrl_rejects_invalid_urls(string url)
     {

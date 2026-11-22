@@ -43,6 +43,10 @@ export class RecipeService {
         return this.http.get<Recipe>(`${this.apiUrl}/${id}`);
     }
 
+    updateVideo(id: string, videoUrl: string | null): Observable<Recipe> {
+        return this.http.put<Recipe>(`${this.apiUrl}/${id}/video`, { videoUrl }, { context: new HttpContext().set(HANDLE_ERROR_LOCALLY, true) });
+    }
+
     create(recipe: CreateRecipe): Observable<Recipe> {
         return this.http.post<Recipe>(this.apiUrl , recipe);
     }

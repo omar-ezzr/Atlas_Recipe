@@ -25,6 +25,9 @@ import { CategoryService } from '../services/category.service';
 import { CuisineService } from '../services/cuisine.service';
 import { RecipeFormMapper } from '../core/recipes/recipe-form.mapper';
 import { RECIPE_IMAGE_CREDITS, RecipeImageCredit } from './recipe-image-credits';
+import { parseVideoUrl } from '../core/utils/video-url.util';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DestroyRef } from '@angular/core';
 
 @Component({
     selector: 'app-recipe-details',
@@ -36,17 +39,48 @@ import { RECIPE_IMAGE_CREDITS, RecipeImageCredit } from './recipe-image-credits'
 export class RecipeDetailsComponent implements OnInit {
   videoPlaying = false;
   videoEmbedUrl: SafeResourceUrl | null = null;
-  get videoId(): string | null {
-    const url = this.recipe?.videoUrl?.trim();
-    if (!url || url.length > 2048) return null;
-    return /^https:\/\/(?:www\.youtube\.com\/watch\?v=|www\.youtube\.com\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})$/i.exec(url)?.[1] ?? null;
-  }
+  videoInput = '';
+  videoBusy = false;
+  videoError = '';
+  videoSuccess = '';
+  private currentRecipeId: string | null = null;
+  private destroyRef = inject(DestroyRef);
+  get video() { return parseVideoUrl(this.recipe?.videoUrl); }
 
   playVideo(): void {
-    const id = this.videoId;
-    if (!id) return;
-    this.videoEmbedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube-nocookie.com/embed/${id}`);
+    const embed = this.video?.embedUrl;
+    if (!embed) return;
+    this.videoEmbedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(embed);
     this.videoPlaying = true;
+  }
+  private resetVideo(): void { this.videoPlaying = false; this.videoEmbedUrl = null; }
+
+  canEditVideo(): boolean {
+    if (!this.recipe || !this.auth.isLoggedIn()) return false;
+    if (this.auth.isAdmin()) return true;
+    const assignedCuisineId = this.auth.getAssignedCuisineId();
+    return this.auth.isOperator() && !!assignedCuisineId && assignedCuisineId === this.recipe.cuisineId;
+  }
+
+  saveVideo(remove = false): void {
+    if (!this.recipe || this.videoBusy || !this.canEditVideo()) return;
+    const value = remove ? '' : this.videoInput.trim();
+    this.videoError = '';
+    this.videoSuccess = '';
+    if (value && !parseVideoUrl(value)) { this.videoError = 'Enter a safe public HTTPS video URL.'; return; }
+    const id = this.recipe.id;
+    this.videoBusy = true;
+    this.recipeService.updateVideo(id, value || null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: updated => {
+        this.videoBusy = false;
+        if (this.recipe?.id !== id) return;
+        this.recipe = updated;
+        this.videoInput = updated.videoUrl ?? '';
+        this.resetVideo();
+        this.videoSuccess = value ? 'Video saved.' : 'Video removed.';
+      },
+      error: () => { this.videoBusy = false; if (this.recipe?.id === id) this.videoError = 'Could not save the video. Please try again.'; }
+    });
   }
   get activeImageCredit(): RecipeImageCredit | undefined {
     const url = this.activeMedia?.url || this.recipe?.imageUrl;
@@ -109,16 +143,30 @@ export class RecipeDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.loadEditLookups();
 
-    const id = this.route.snapshot.paramMap.get('id');
+    if (this.route.paramMap) {
+      this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => this.loadRecipe(params.get('id')));
+    } else this.loadRecipe(this.route.snapshot.paramMap.get('id'));
+  }
+
+  private loadRecipe(id: string | null): void {
+    this.currentRecipeId = id;
+    this.resetVideo();
+    this.recipe = undefined;
+    this.videoInput = '';
+    this.videoError = '';
+    this.videoSuccess = '';
+    this.isLoading = true;
 
     if (!id) {
       this.isLoading = false;
       return;
     }
 
-    this.recipeService.getById(id).subscribe({
+    this.recipeService.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
+        if (this.currentRecipeId !== id) return;
         this.recipe = data;
+        this.videoInput = data.videoUrl ?? '';
         this.activeMediaId = this.orderedMedia.find(item => item.isMain)?.id ?? this.orderedMedia[0]?.id ?? null;
         this.isLiked = !!data.isLikedByCurrentUser;
         this.likeCount = Math.max(0, data.likeCount || 0);
@@ -133,6 +181,7 @@ export class RecipeDetailsComponent implements OnInit {
         }
       },
       error: () => {
+        if (this.currentRecipeId !== id) return;
         this.reviewError = 'Failed to load recipe.';
         this.isLoading = false;
       }
@@ -346,7 +395,9 @@ export class RecipeDetailsComponent implements OnInit {
     this.isSaving = true;
     this.recipeService.update(this.recipe.id, payload).subscribe({
       next: updated => {
+        if (this.recipe?.videoUrl !== updated.videoUrl) this.resetVideo();
         this.recipe = updated;
+        this.videoInput = updated.videoUrl ?? '';
         this.isLiked = !!updated.isLikedByCurrentUser;
         this.likeCount = Math.max(0, updated.likeCount || 0);
         this.isSaving = false;

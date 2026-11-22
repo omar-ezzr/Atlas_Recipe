@@ -15,10 +15,12 @@ namespace API.Controllers;
 public class RecipesController : ControllerBase
 {
     private readonly IRecipeService _service;
+    private readonly ICuisineOperatorAccess _operatorAccess;
 
-    public RecipesController(IRecipeService service)
+    public RecipesController(IRecipeService service, ICuisineOperatorAccess operatorAccess)
     {
         _service = service;
+        _operatorAccess = operatorAccess;
     }
 
     // GET: api/recipes
@@ -122,6 +124,22 @@ public class RecipesController : ControllerBase
         return this.ToActionResult(result, "recipe_not_found", "Recipe was not found.");
         return Ok(result.Value);
     }
+    [Authorize(Roles = AppRoles.ContentStaff)]
+    [HttpPut("{id}/video")]
+    public async Task<IActionResult> UpdateVideo(Guid id, [FromBody] UpdateRecipeVideoDto dto, CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var currentUserId)) return this.UnauthorizedIdentityProblem();
+        var recipe = await _service.GetByIdAsync(id, currentUserId, cancellationToken);
+        if (recipe is null) return NotFound();
+        if (!IsAdmin())
+        {
+            var cuisineId = await _operatorAccess.GetCuisineIdAsync(currentUserId, cancellationToken);
+            if (!cuisineId.HasValue || cuisineId.Value != recipe.CuisineId) return Forbid();
+        }
+        var result = await _service.UpdateVideoAsync(id, dto.VideoUrl, currentUserId, cancellationToken);
+        return result.IsSuccess ? Ok(result.Value) : this.ToActionResult(result, "recipe_not_found", "Recipe was not found.");
+    }
+
     [Authorize(Roles = AppRoles.Admin)]
     [HttpPost("{id}/media")]
     [RequestSizeLimit(8 * 1024 * 1024)]

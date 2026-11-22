@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { activatedRouteStub } from '../testing/route.stub';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { RecipeDetailsComponent } from './recipe-details.component';
 import { RecipeService } from '../services/recipe.service';
 import { ReviewService } from '../services/review.service';
@@ -56,11 +56,11 @@ describe('RecipeDetailsComponent', () => {
   };
 
   beforeEach(async () => {
-    recipeService = jasmine.createSpyObj<RecipeService>('RecipeService', ['getById', 'update', 'delete', 'addMedia', 'removeMedia', 'setMainMedia', 'reorderMedia']);
+    recipeService = jasmine.createSpyObj<RecipeService>('RecipeService', ['getById', 'update', 'updateVideo', 'delete', 'addMedia', 'removeMedia', 'setMainMedia', 'reorderMedia']);
     reviewService = jasmine.createSpyObj<ReviewService>('ReviewService', ['getByRecipe', 'create', 'update']);
     commentService = jasmine.createSpyObj<CommentService>('CommentService', ['getByRecipe', 'create', 'update', 'delete']);
     commentService.getByRecipe.and.returnValue(of({ items: [], total: 0, page: 1, pageSize: 20, totalPages: 0 }));
-    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'hasStoredSession', 'isAdmin', 'getCurrentUserId', 'canManageRecipes']);
+    auth = jasmine.createSpyObj<AuthService>('AuthService', ['isLoggedIn', 'hasStoredSession', 'isAdmin', 'isOperator', 'getAssignedCuisineId', 'getCurrentUserId', 'canManageRecipes']);
 
     reviewService.getByRecipe.and.returnValue(of([]));
     recipeService.getById.and.returnValue(of({ ...recipe, ingredients: [...recipe.ingredients], steps: [...recipe.steps] }));
@@ -72,6 +72,8 @@ describe('RecipeDetailsComponent', () => {
     auth.isLoggedIn.and.returnValue(true);
     auth.hasStoredSession.and.returnValue(true);
     auth.isAdmin.and.returnValue(false);
+    auth.isOperator.and.returnValue(false);
+    auth.getAssignedCuisineId.and.returnValue(null);
     auth.canManageRecipes.and.returnValue(true);
     auth.getCurrentUserId.and.returnValue('user-1');
 
@@ -131,7 +133,7 @@ describe('RecipeDetailsComponent', () => {
     recipeService.getById.and.returnValue(of({ ...recipe, videoUrl: 'https://youtu.be/abcdefghijk' }));
     createComponent();
     expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.video-section a').getAttribute('href')).toBe('https://www.youtube.com/watch?v=abcdefghijk');
+    expect(fixture.nativeElement.querySelector('.video-section a').getAttribute('href')).toBe('https://youtu.be/abcdefghijk');
     fixture.nativeElement.querySelector('.video-play').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('iframe').getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/abcdefghijk');
@@ -140,9 +142,123 @@ describe('RecipeDetailsComponent', () => {
   it('hides the video section when the URL is missing or unsafe', () => {
     createComponent();
     expect(fixture.nativeElement.querySelector('.video-section')).toBeNull();
-    component.recipe = { ...recipe, videoUrl: 'https://youtube.com.evil.test/watch?v=abcdefghijk' };
+    component.recipe = { ...recipe, videoUrl: 'https://localhost/video' };
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.video-section')).toBeNull();
+  });
+
+  it('lets only admins and operators assigned to the recipe cuisine manage its video', () => {
+    auth.canManageRecipes.and.returnValue(false);
+    createComponent();
+    expect(fixture.nativeElement.querySelector('.video-section')).toBeNull();
+    auth.isOperator.and.returnValue(true);
+    auth.getAssignedCuisineId.and.returnValue(recipe.cuisineId);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#recipe-video-url')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.video-actions').textContent).toContain('Save video');
+    expect(fixture.nativeElement.querySelector('.video-editor').textContent).toContain('Video management');
+    expect(component.canManageRecipe()).toBeFalse();
+    recipeService.updateVideo.and.returnValue(of({ ...recipe, videoUrl: 'https://vimeo.com/123456' }));
+    component.videoInput = 'https://vimeo.com/123456';
+    component.saveVideo();
+    fixture.detectChanges();
+    expect(recipeService.updateVideo).toHaveBeenCalledWith(recipe.id, 'https://vimeo.com/123456');
+    expect(fixture.nativeElement.querySelector('.video-actions').textContent).toContain('Remove');
+    auth.getAssignedCuisineId.and.returnValue('other-cuisine');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.video-editor')).toBeNull();
+    recipeService.updateVideo.calls.reset();
+    component.saveVideo(true);
+    expect(recipeService.updateVideo).not.toHaveBeenCalled();
+    auth.getAssignedCuisineId.and.returnValue(null);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.video-editor')).toBeNull();
+    auth.isOperator.and.returnValue(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.video-editor')).toBeNull();
+    auth.isLoggedIn.and.returnValue(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.video-editor')).toBeNull();
+    fixture.nativeElement.querySelector('.video-play').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('iframe').getAttribute('src')).toBe('https://player.vimeo.com/video/123456');
+    component.recipe = { ...recipe, videoUrl: null };
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.video-section')).toBeNull();
+    auth.isLoggedIn.and.returnValue(true);
+    auth.isAdmin.and.returnValue(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#recipe-video-url')).not.toBeNull();
+  });
+
+  it('shows the empty editor to admins and saves, replaces and removes the video', () => {
+    auth.isAdmin.and.returnValue(true);
+    createComponent();
+    expect(fixture.nativeElement.querySelector('.video-section').textContent).toContain('No video added yet');
+    const videoUrl = 'https://www.dailymotion.com/video/x123abc';
+    recipeService.updateVideo.and.returnValue(of({ ...recipe, videoUrl }));
+    component.videoInput = videoUrl;
+    component.saveVideo();
+    fixture.detectChanges();
+    expect(recipeService.updateVideo).toHaveBeenCalledWith(recipe.id, videoUrl);
+    expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
+    fixture.nativeElement.querySelector('.video-play').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('iframe').getAttribute('src')).toBe('https://www.dailymotion.com/embed/video/x123abc');
+    recipeService.updateVideo.and.returnValue(of({ ...recipe, videoUrl: 'https://vimeo.com/123456' }));
+    component.videoInput = 'https://vimeo.com/123456';
+    component.saveVideo();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
+    component.playVideo();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('iframe').getAttribute('src')).toBe('https://player.vimeo.com/video/123456');
+    recipeService.updateVideo.and.returnValue(of({ ...recipe, videoUrl: null }));
+    component.saveVideo(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
+    expect(component.videoSuccess).toBe('Video removed.');
+  });
+
+  it('shows an external link without a player for unsupported providers', () => {
+    recipeService.getById.and.returnValue(of({ ...recipe, videoUrl: 'https://video.example.org/demo' }));
+    createComponent();
+    expect(fixture.nativeElement.querySelector('.video-section a').textContent).toContain('Watch on original platform');
+    expect(fixture.nativeElement.querySelector('iframe, .video-play')).toBeNull();
+  });
+
+  it('preserves the saved player on invalid input and failed requests', () => {
+    auth.isAdmin.and.returnValue(true);
+    recipeService.getById.and.returnValue(of({ ...recipe, videoUrl: 'https://youtu.be/abcdefghijk' }));
+    createComponent();
+    component.playVideo();
+    component.videoInput = 'http://example.com/video';
+    component.saveVideo();
+    expect(component.videoError).toContain('HTTPS');
+    expect(recipeService.updateVideo).not.toHaveBeenCalled();
+    recipeService.updateVideo.and.returnValue(throwError(() => new Error('failure')));
+    component.videoInput = 'https://vimeo.com/123456';
+    component.saveVideo();
+    fixture.detectChanges();
+    expect(component.videoError).toContain('Could not save');
+    expect(component.recipe?.videoUrl).toBe('https://youtu.be/abcdefghijk');
+    expect(fixture.nativeElement.querySelector('iframe').getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/abcdefghijk');
+  });
+
+  it('disables the editor while a video update is pending', () => {
+    auth.isAdmin.and.returnValue(true);
+    const request = new Subject<Recipe>();
+    recipeService.updateVideo.and.returnValue(request);
+    createComponent();
+    component.videoInput = 'https://vimeo.com/123456';
+    component.saveVideo();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#recipe-video-url').matches(':disabled')).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.video-actions button').disabled).toBeTrue();
+    request.next({ ...recipe, videoUrl: component.videoInput });
+    request.complete();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#recipe-video-url').matches(':disabled')).toBeFalse();
   });
 
   it('credits the replacement manakish photo and its license', () => {

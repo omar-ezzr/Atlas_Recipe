@@ -1,6 +1,10 @@
 .origin-block .body-copy, .recipe-headline .body-copy { line-height: 1.75; overflow-wrap: anywhere; }
-.video-section { display: grid; gap: var(--space-3); min-width: 0; }
+.video-section { display: grid; gap: var(--space-3); min-width: 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-paper-light); }
 .video-player { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-forest-950); }
 .video-player iframe, .video-play { display: block; width: 100%; height: 100%; border: 0; }
 .video-play { color: var(--color-paper-light); background: transparent; font-family: var(--font-ui); font-weight: 700; cursor: pointer; }
 .video-play span { margin-left: .5rem; }
+.video-editor { display: grid; gap: var(--space-2); min-width: 0; border: 0; border-top: 1px solid rgba(26, 60, 43, .2); padding: var(--space-4) 0 0; margin: 0; }
+.video-editor label { font-weight: 700; }
+.video-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); }
+.video-error { color: #9d2626; }
