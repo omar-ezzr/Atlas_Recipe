@@ -73,37 +73,6 @@
   color: inherit;
 }
 
-.profile-list {
-  border: 1px solid rgba(0, 0, 0, .1);
-  border-radius: 8px;
-  padding: 1rem;
-}
-
-.list-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.user-row {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  padding: .75rem 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.mini-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #eee;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-}
-
 @media (max-width: 720px) {
   .profile-header {
     grid-template-columns: auto minmax(0, 1fr);

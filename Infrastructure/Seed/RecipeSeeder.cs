@@ -11,7 +11,6 @@ namespace Infrastructure.Seed;
 
 public static class RecipeSeeder
 {
-    private const string BackupPath = "/var/opt/mssql/data/FoodRecipeDb-atlas-before-catalog-268c1a6578564baabc7ee9b17e52c01a.bak";
     private static readonly string[] CuisineSlugs =
         ["moroccan", "italian", "french", "japanese", "indian", "lebanese", "mexican", "turkish"];
     private static readonly HashSet<string> CategoryNames = new(StringComparer.OrdinalIgnoreCase)
@@ -85,84 +84,6 @@ public static class RecipeSeeder
                 foreach (var extra in existing.Skip(definition.Steps.Count)) context.RecipeSteps.Remove(extra);
             }
             await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-        });
-    }
-
-    // Invoked only by the explicit development command, never during regular startup.
-    public static async Task ReplaceDevelopmentCatalogAsync(AppDbContext context, bool isDevelopment,
-        CancellationToken cancellationToken = default)
-    {
-        if (!isDevelopment) throw new InvalidOperationException("Recipe replacement is allowed only in Development.");
-        if (!context.Database.IsSqlServer()) throw new InvalidOperationException("Recipe replacement requires SQL Server.");
-        var connection = new SqlConnectionStringBuilder(context.Database.GetConnectionString());
-        if (!connection.DataSource.Equals("localhost,1433", StringComparison.OrdinalIgnoreCase) ||
-            !connection.InitialCatalog.Equals("FoodRecipeDb", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Recipe replacement is restricted to FoodRecipeDb on localhost,1433.");
-
-        var definitions = LoadDefinitions();
-        _ = await PrepareRecipesAsync(context, definitions, cancellationToken);
-
-        await context.Database.OpenConnectionAsync(cancellationToken);
-        try
-        {
-            await using var command = context.Database.GetDbConnection().CreateCommand();
-            command.CommandText = "SELECT DB_NAME()";
-            if (!string.Equals(await command.ExecuteScalarAsync(cancellationToken) as string, "FoodRecipeDb", StringComparison.Ordinal))
-                throw new InvalidOperationException("The connected database is not FoodRecipeDb.");
-            command.CommandText = "RESTORE VERIFYONLY FROM DISK = @backup WITH CHECKSUM";
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = "@backup";
-            parameter.Value = BackupPath;
-            command.Parameters.Add(parameter);
-            await command.ExecuteNonQueryAsync(cancellationToken);
-            command.CommandText = "RESTORE HEADERONLY FROM DISK = @backup";
-            await using var header = await command.ExecuteReaderAsync(cancellationToken);
-            if (!await header.ReadAsync(cancellationToken) ||
-                !string.Equals(header["DatabaseName"] as string, "FoodRecipeDb", StringComparison.Ordinal))
-                throw new InvalidOperationException("The verified backup does not belong to FoodRecipeDb.");
-        }
-        finally { await context.Database.CloseConnectionAsync(); }
-
-        await ReplaceRowsAsync(context, 1010, () => PrepareRecipesAsync(context, definitions, cancellationToken), cancellationToken);
-    }
-
-    internal static async Task ReplaceRowsAsync(AppDbContext context, int expectedCount,
-        Func<Task<List<Recipie>>> prepareRecipes, CancellationToken cancellationToken)
-    {
-        var strategy = context.Database.CreateExecutionStrategy();
-        await strategy.ExecuteAsync(async () =>
-        {
-            context.ChangeTracker.Clear();
-            await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-            var oldCount = await context.Recipies.CountAsync(cancellationToken);
-            if (oldCount != expectedCount) throw new InvalidOperationException($"Expected {expectedCount} existing recipes; found {oldCount}. Replacement stopped.");
-            var recipes = await prepareRecipes();
-
-            await context.Notifications.Where(n =>
-                (n.RecipeId != null && context.Recipies.Any(r => r.Id == n.RecipeId)) ||
-                (n.CommentId != null && context.RecipeComments.Any(c => c.Id == n.CommentId)))
-                .ExecuteDeleteAsync(cancellationToken);
-            await context.RecipeLikes.ExecuteDeleteAsync(cancellationToken);
-            await context.FavoriteRecipes.ExecuteDeleteAsync(cancellationToken);
-            await context.RecipeReviews.ExecuteDeleteAsync(cancellationToken);
-            await context.RecipeComments.ExecuteDeleteAsync(cancellationToken);
-            await context.RecipeMedia.ExecuteDeleteAsync(cancellationToken);
-            await context.Ingredients.ExecuteDeleteAsync(cancellationToken);
-            await context.RecipeSteps.ExecuteDeleteAsync(cancellationToken);
-            await context.Recipies.ExecuteDeleteAsync(cancellationToken);
-            await context.Recipies.AddRangeAsync(recipes, cancellationToken);
-            await context.SaveChangesAsync(cancellationToken);
-
-            var inserted = await context.Recipies.AsNoTracking()
-                .Select(r => new { r.Status, r.CuisineId, r.User.AssignedCuisineId, r.User.IsCuisineOperatorSeed, r.User.Role, r.User.IsActive,
-                    IngredientCount = r.Ingredients.Count, StepCount = r.Steps.Count, r.ImageUrl })
-                .ToListAsync(cancellationToken);
-            if (inserted.Count != 80 || inserted.Any(r => r.Status != RecipeStatus.Published ||
-                r.CuisineId != r.AssignedCuisineId || !r.IsCuisineOperatorSeed || !r.IsActive || r.Role != AppRoles.Operator ||
-                r.IngredientCount < 6 || r.StepCount < 4 || r.ImageUrl == null) ||
-                inserted.GroupBy(r => r.CuisineId).Count() != 8 || inserted.GroupBy(r => r.CuisineId).Any(g => g.Count() != 10))
-                throw new InvalidOperationException("Replacement verification failed; transaction will be rolled back.");
             await transaction.CommitAsync(cancellationToken);
         });
     }

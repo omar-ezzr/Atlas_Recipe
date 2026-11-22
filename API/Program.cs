@@ -342,12 +342,7 @@ if (args.Any(arg => string.Equals(arg, "--refresh-recipe-content=true", StringCo
 }
 
 if (args.Any(arg => string.Equals(arg, "--replace-recipe-catalog=true", StringComparison.Ordinal)))
-{
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await RecipeSeeder.ReplaceDevelopmentCatalogAsync(db, app.Environment.IsDevelopment());
-    return;
-}
+    throw new InvalidOperationException("The legacy recipe catalog replacement command has been removed.");
 
 if (!app.Environment.IsEnvironment("Testing") && app.Environment.IsDevelopment())
 {

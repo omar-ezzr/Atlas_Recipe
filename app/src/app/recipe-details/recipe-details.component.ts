@@ -598,35 +598,6 @@ export class RecipeDetailsComponent implements OnInit {
     });
   }
 
-  private createEditModel(recipe: Recipe): CreateRecipe {
-    return {
-      title: recipe.title,
-      description: recipe.description,
-      preparationTimeMinutes: recipe.preparationTimeMinutes,
-      categoryId: recipe.categoryId,
-      cuisineId: recipe.cuisineId,
-      regionId: recipe.regionId || null,
-      difficulty: recipe.difficulty,
-      imageUrl: recipe.imageUrl || null,
-      traditionalName: recipe.traditionalName || null,
-      originDescription: recipe.originDescription || null,
-      isTraditional: recipe.isTraditional,
-      servingOccasion: recipe.servingOccasion || null,
-      ingredients: recipe.ingredients?.length
-        ? recipe.ingredients.map(ingredient => ({
-          name: ingredient.name,
-          quantity: ingredient.quantity
-        }))
-        : [{ name: '', quantity: '' }],
-      steps: recipe.steps?.length
-        ? recipe.steps.map(step => ({
-          stepNumber: step.stepNumber,
-          instruction: step.instruction
-        }))
-        : [{ stepNumber: 1, instruction: '' }]
-    };
-  }
-
   private buildUpdatePayload(): CreateRecipe | null {
     if (!this.editRecipeModel) {
       return null;

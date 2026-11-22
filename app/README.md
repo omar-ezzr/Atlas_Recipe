@@ -42,8 +42,6 @@ Notable shared components:
 - `recipe-card`
 - `recipe-card-skeleton`
 - `empty-state`
-- `loading-spinner`
-- `page-header`
 
 ## Routes
 

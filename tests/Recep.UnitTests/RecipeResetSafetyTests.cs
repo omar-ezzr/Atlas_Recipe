@@ -11,62 +11,6 @@ namespace Recep.UnitTests;
 public sealed class RecipeResetSafetyTests
 {
     [Fact]
-    public async Task Replacement_rolls_back_recipe_and_comment_deletions_if_verification_fails()
-    {
-        await using var connection = new SqliteConnection("DataSource=:memory:");
-        await connection.OpenAsync();
-        await using var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
-        await context.Database.EnsureCreatedAsync();
-        var userId = Guid.NewGuid();
-        var categoryId = Guid.NewGuid();
-        var cuisineId = Guid.NewGuid();
-        var recipeId = Guid.NewGuid();
-        context.Users.Add(new Users { Id = userId, DisplayName = "Cook", Email = "cook@example.test", PasswordHash = "hash" });
-        context.Categories.Add(new Category { Id = categoryId, Name = "Soups" });
-        context.Cuisines.Add(new Cuisine { Id = cuisineId, Name = "Moroccan", Slug = "moroccan", CountryCode = "MA" });
-        context.Recipies.Add(new Recipie { Id = recipeId, Title = "Existing", Description = "Existing recipe", UserId = userId, CategoryId = categoryId, CuisineId = cuisineId, Status = RecipeStatus.Published });
-        context.RecipeComments.Add(new RecipeComment { Id = Guid.NewGuid(), RecipeId = recipeId, UserId = userId, Content = "Keep this comment" });
-        await context.SaveChangesAsync();
-
-        var action = () => RecipeSeeder.ReplaceRowsAsync(context, 1, () => Task.FromResult(new List<Recipie>()), CancellationToken.None);
-        await action.Should().ThrowAsync<InvalidOperationException>().WithMessage("*verification failed*");
-        context.ChangeTracker.Clear();
-        (await context.Recipies.CountAsync()).Should().Be(1);
-        (await context.RecipeComments.CountAsync()).Should().Be(1);
-    }
-
-    [Fact]
-    public async Task Replacement_rejects_non_development_before_touching_the_database()
-    {
-        await using var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer("Server=localhost,1433;Database=FoodRecipeDb;User Id=unused;Password=unused;TrustServerCertificate=True")
-            .Options);
-        var action = () => RecipeSeeder.ReplaceDevelopmentCatalogAsync(context, false);
-        await action.Should().ThrowAsync<InvalidOperationException>().WithMessage("*only in Development*");
-    }
-
-    [Fact]
-    public async Task Replacement_rejects_a_different_sql_server_before_connecting()
-    {
-        await using var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer("Server=localhost,1434;Database=FoodRecipeDb;User Id=unused;Password=unused;TrustServerCertificate=True")
-            .Options);
-        var action = () => RecipeSeeder.ReplaceDevelopmentCatalogAsync(context, true);
-        await action.Should().ThrowAsync<InvalidOperationException>().WithMessage("*localhost,1433*");
-    }
-
-    [Fact]
-    public async Task Replacement_rejects_non_sql_server_without_connecting()
-    {
-        await using var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlite("DataSource=:memory:")
-            .Options);
-        var action = () => RecipeSeeder.ReplaceDevelopmentCatalogAsync(context, true);
-        await action.Should().ThrowAsync<InvalidOperationException>().WithMessage("*requires SQL Server*");
-        context.Database.GetDbConnection().State.Should().Be(System.Data.ConnectionState.Closed);
-    }
-
-    [Fact]
     public async Task Missing_operator_prevents_any_recipe_insertion()
     {
         await using var connection = new SqliteConnection("DataSource=:memory:");
