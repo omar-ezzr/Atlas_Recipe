@@ -4,5 +4,6 @@
     "search.useReplacePreview": false,
     "cSpell.words": [
         "recipie"
-    ]
+    ],
+    "dotnet.defaultSolution": "Recep.sln"
 }

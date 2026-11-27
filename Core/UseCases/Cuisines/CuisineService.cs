@@ -6,6 +6,7 @@ using Core.DTO.Regions;
 using Core.Interfaces.Repositories;
 using Core.Interfaces.Services;
 using Core.Entities;
+using Core.Interfaces.Caching;
 
 namespace Core.UseCases.Cuisines;
 
@@ -13,16 +14,27 @@ public sealed class CuisineService : ICuisineService
 {
     private readonly ICuisineRepository _cuisineRepository;
     private readonly IRegionRepository _regionRepository;
+    private readonly ICacheService _cache;
 
-    public CuisineService(ICuisineRepository cuisineRepository, IRegionRepository regionRepository)
+    public CuisineService(
+        ICuisineRepository cuisineRepository,
+        IRegionRepository regionRepository,
+        ICacheService cache)
     {
         _cuisineRepository = cuisineRepository;
         _regionRepository = regionRepository;
+        _cache = cache;
     }
 
-    public Task<List<CuisineDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    public Task<List<CuisineDto>> GetAllAsync(
+       CancellationToken cancellationToken = default)
     {
-        return _cuisineRepository.GetAllAsync(activeOnly: true, cancellationToken);
+        return _cache.GetOrCreateAsync(
+            CacheKeys.Cuisines,
+            ct => _cuisineRepository.GetAllAsync(
+                activeOnly: true, ct),
+            TimeSpan.FromMinutes(5),
+            cancellationToken);
     }
 
     public async Task<ServiceResult<CuisineDto>> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -34,9 +46,16 @@ public sealed class CuisineService : ICuisineService
             : ServiceResult<CuisineDto>.Success(await MapAsync(cuisine, cancellationToken));
     }
 
-    public async Task<List<RegionDto>> GetRegionsAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<List<RegionDto>> GetRegionsAsync(
+     Guid id,
+     CancellationToken cancellationToken = default)
     {
-        return await _regionRepository.GetAllByCuisineAsync(id, activeOnly: true, cancellationToken);
+        return _cache.GetOrCreateAsync(
+            CacheKeys.Regions(id),
+            ct => _regionRepository.GetAllByCuisineAsync(
+                id, activeOnly: true, ct),
+            TimeSpan.FromMinutes(5),
+            cancellationToken);
     }
 
     public async Task<ServiceResult<CuisineDto>> CreateAsync(CreateCuisineDto dto, CancellationToken cancellationToken = default)
@@ -76,6 +95,7 @@ public sealed class CuisineService : ICuisineService
 
         await _cuisineRepository.AddAsync(cuisine, cancellationToken);
         await _cuisineRepository.SaveChangesAsync(cancellationToken);
+        await InvalidateCacheAsync(cuisine.Id);
 
         return ServiceResult<CuisineDto>.Success(await MapAsync(cuisine, cancellationToken));
     }
@@ -118,6 +138,7 @@ public sealed class CuisineService : ICuisineService
 
         _cuisineRepository.Update(cuisine);
         await _cuisineRepository.SaveChangesAsync(cancellationToken);
+        await InvalidateCacheAsync(cuisine.Id);
 
         return ServiceResult<CuisineDto>.Success(await MapAsync(cuisine, cancellationToken));
     }
@@ -142,6 +163,7 @@ public sealed class CuisineService : ICuisineService
 
         _cuisineRepository.Delete(cuisine);
         await _cuisineRepository.SaveChangesAsync(cancellationToken);
+        await InvalidateCacheAsync(cuisine.Id);
 
         return ServiceResult.Success();
     }
@@ -230,6 +252,13 @@ public sealed class CuisineService : ICuisineService
         var normalized = value?.Trim();
         return string.IsNullOrWhiteSpace(normalized) ? null : normalized;
     }
+private async Task InvalidateCacheAsync(Guid cuisineId)
+{
+    await _cache.RemoveAsync(
+        CacheKeys.Cuisines, CancellationToken.None);
 
+    await _cache.RemoveAsync(
+        CacheKeys.Regions(cuisineId), CancellationToken.None);
+}
     private static string? Normalize(string? value) => NormalizeOptional(value);
 }

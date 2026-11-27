@@ -4,20 +4,25 @@ using Core.Interfaces.Repositories;
 using Core.Interfaces.Services;
 using Core.UseCases.Cuisines;
 using Core.Entities;
+using Core.Interfaces.Caching;
 
 namespace Core.UseCases.Regions;
 
 public sealed class RegionService : IRegionService
 {
-    private readonly ICuisineRepository _cuisineRepository;
-    private readonly IRegionRepository _regionRepository;
+private readonly ICuisineRepository _cuisineRepository;
+private readonly IRegionRepository _regionRepository;
+private readonly ICacheService _cache;
 
-    public RegionService(ICuisineRepository cuisineRepository, IRegionRepository regionRepository)
-    {
-        _cuisineRepository = cuisineRepository;
-        _regionRepository = regionRepository;
-    }
-
+public RegionService(
+    ICuisineRepository cuisineRepository,
+    IRegionRepository regionRepository,
+    ICacheService cache)
+{
+    _cuisineRepository = cuisineRepository;
+    _regionRepository = regionRepository;
+    _cache = cache;
+}
     public async Task<ServiceResult<RegionDto>> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var region = await _regionRepository.GetByIdAsync(id, cancellationToken);
@@ -71,6 +76,7 @@ public sealed class RegionService : IRegionService
 
         await _regionRepository.AddAsync(region, cancellationToken);
         await _regionRepository.SaveChangesAsync(cancellationToken);
+        await InvalidateCacheAsync(region.CuisineId);
 
         return ServiceResult<RegionDto>.Success(await MapAsync(region, cancellationToken));
     }
@@ -110,6 +116,7 @@ public sealed class RegionService : IRegionService
             return ServiceResult<RegionDto>.Failure("Region slug already exists in cuisine", ServiceErrorType.Conflict);
         }
 
+        var previousCuisineId = region.CuisineId;
         region.Name = name;
         region.Slug = slug;
         region.Description = NormalizeOptional(dto.Description);
@@ -120,7 +127,11 @@ public sealed class RegionService : IRegionService
 
         _regionRepository.Update(region);
         await _regionRepository.SaveChangesAsync(cancellationToken);
-
+        await InvalidateCacheAsync(region.CuisineId);
+        if (previousCuisineId != region.CuisineId)
+        {
+            await _cache.RemoveAsync(CacheKeys.Regions(previousCuisineId), CancellationToken.None);
+        }
         return ServiceResult<RegionDto>.Success(await MapAsync(region, cancellationToken));
     }
 
@@ -139,6 +150,7 @@ public sealed class RegionService : IRegionService
 
         _regionRepository.Delete(region);
         await _regionRepository.SaveChangesAsync(cancellationToken);
+        await InvalidateCacheAsync(region.CuisineId);
 
         return ServiceResult.Success();
     }
@@ -197,6 +209,14 @@ public sealed class RegionService : IRegionService
         var normalized = value?.Trim();
         return string.IsNullOrWhiteSpace(normalized) ? null : normalized;
     }
+    private async Task InvalidateCacheAsync(Guid cuisineId)
+{
+    await _cache.RemoveAsync(
+        CacheKeys.Regions(cuisineId), CancellationToken.None);
+
+    await _cache.RemoveAsync(
+        CacheKeys.Cuisines, CancellationToken.None);
+}
 
     private static string? Normalize(string? value) => NormalizeOptional(value);
 }

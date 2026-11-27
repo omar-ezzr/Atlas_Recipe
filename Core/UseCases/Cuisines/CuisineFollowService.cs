@@ -3,6 +3,7 @@ using Core.DTO.Cuisines;
 using Core.DTO.Social;
 using Core.Interfaces.Repositories;
 using Core.Interfaces.Services;
+
 namespace Core.UseCases.Cuisines;
 
 public sealed class CuisineFollowService(ICuisineFollowRepository repository) : ICuisineFollowService

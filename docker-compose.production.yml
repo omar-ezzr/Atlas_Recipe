@@ -1,4 +1,7 @@
 services:
+  redis:
+    profiles:
+      - redis
   sqlserver:
     container_name: recepie-prod-sqlserver
     env_file: !override
@@ -13,6 +16,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Database__AutoMigrate: "false"
+      Redis__Enabled: "false"
 
   frontend:
     container_name: recepie-prod-frontend

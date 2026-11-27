@@ -1,6 +1,8 @@
 using Core.Interfaces;
 using Core.Interfaces.Services;
 using Core.Interfaces.Repositories;
+using Core.Interfaces.Caching;
+using Infrastructure.Caching;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Infrastructure.Services;
@@ -19,15 +21,16 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(
                 configuration.GetConnectionString("DefaultConnection"),
-                sqlServerOptions => sqlServerOptions.EnableRetryOnFailure()));
+                sqlServerOptions =>
+                    sqlServerOptions.EnableRetryOnFailure()));
 
+        // Repositories
         services.AddScoped<IRecipeRepository, RecipeRepository>();
         services.AddScoped<IFavoriteRepository, FavoriteRepository>();
         services.AddScoped<IReviewRepository, ReviewRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICuisineRepository, CuisineRepository>();
-        services.AddHttpClient<IAiRecipeProvider, OpenAiRecipeProvider>(client => client.Timeout = Timeout.InfiniteTimeSpan);
         services.AddScoped<IRegionRepository, RegionRepository>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         services.AddScoped<ICuisineFollowRepository, CuisineFollowRepository>();
@@ -35,12 +38,32 @@ public static class DependencyInjection
         services.AddScoped<IRecipeCommentRepository, RecipeCommentRepository>();
         services.AddScoped<IFeedRepository, FeedRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
+
+        // Services
         services.AddScoped<IPasswordService, PasswordService>();
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IRecipeMediaStorage, LocalRecipeMediaStorage>();
         services.AddScoped<IAdminModerationService, AdminModerationService>();
 
+        services.AddHttpClient<IAiRecipeProvider, OpenAiRecipeProvider>(
+            client => client.Timeout = Timeout.InfiniteTimeSpan);
+
+        // Redis
+        if (configuration.GetValue<bool>("Redis:Enabled"))
+        {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration =
+                    configuration.GetConnectionString("Redis")
+                    ?? throw new InvalidOperationException(
+                        "Redis connection string is missing.");
+
+                options.InstanceName = "recepie:v1:";
+            });
+        }
+
+        services.AddSingleton<ICacheService, RedisCacheService>();
+
         return services;
     }
 }
-
