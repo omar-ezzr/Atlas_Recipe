@@ -1,6 +1,6 @@
-using Core.Application.DTO.Categories;
-using Core.Domain.Entities;
-using Core.Application.Interfaces.Repositories;
+using Core.DTO.Categories;
+using Core.Entities;
+using Core.Interfaces.Repositories;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 

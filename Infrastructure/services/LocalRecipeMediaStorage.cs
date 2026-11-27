@@ -1,7 +1,7 @@
-using Core.Application.Common;
-using Core.Application.DTO.Recipe;
-using Core.Application.Interfaces.Services;
-using Core.Application.Options;
+using Core.Common;
+using Core.DTO.Recipe;
+using Core.Interfaces.Services;
+using Core.Options;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

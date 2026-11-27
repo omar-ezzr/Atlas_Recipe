@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using Core.Application.Common;
-using Core.Application.DTO.Users;
-using Core.Application.DTO.Cuisines;
-using Core.Domain.Constants;
+using Core.Common;
+using Core.DTO.Users;
+using Core.DTO.Cuisines;
+using Core.Constants;
 using Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 

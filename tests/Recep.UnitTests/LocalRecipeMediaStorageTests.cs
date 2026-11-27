@@ -1,6 +1,6 @@
-using Core.Application.Common;
-using Core.Application.DTO.Recipe;
-using Core.Application.Options;
+using Core.Common;
+using Core.DTO.Recipe;
+using Core.Options;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.FileProviders;

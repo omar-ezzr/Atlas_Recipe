@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using Core.Domain.Constants;
-using Core.Domain.Enums;
-using Core.Application.Common;
-using Core.Application.DTO.Social;
-using Core.Application.DTO.Admin;
+using Core.Constants;
+using Core.Enums;
+using Core.Common;
+using Core.DTO.Social;
+using Core.DTO.Admin;
 using Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;

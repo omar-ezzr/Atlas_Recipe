@@ -1,6 +1,6 @@
-using Core.Application.Interfaces;
-using Core.Application.Interfaces.Services;
-using Core.Application.Interfaces.Repositories;
+using Core.Interfaces;
+using Core.Interfaces.Services;
+using Core.Interfaces.Repositories;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Infrastructure.Services;

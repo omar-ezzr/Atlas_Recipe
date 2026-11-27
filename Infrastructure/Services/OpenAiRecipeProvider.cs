@@ -3,9 +3,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Core.Application.DTO.Ai;
-using Core.Application.Interfaces.Services;
-using Core.Domain.Entities;
+using Core.DTO.Ai;
+using Core.Interfaces.Services;
+using Core.Entities;
 using Microsoft.Extensions.Configuration;
 
 namespace Infrastructure.Services;

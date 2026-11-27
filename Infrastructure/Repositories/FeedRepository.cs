@@ -1,8 +1,8 @@
-using Core.Domain.Enums;
-using Core.Application.Common;
-using Core.Application.DTO.Social;
-using Core.Application.DTO.Users;
-using Core.Application.Interfaces.Repositories;
+using Core.Enums;
+using Core.Common;
+using Core.DTO.Social;
+using Core.DTO.Users;
+using Core.Interfaces.Repositories;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 

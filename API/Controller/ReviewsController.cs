@@ -1,6 +1,6 @@
-using Core.Application.DTO.Reviews;
-using Core.Application.Interfaces.Services;
-using Core.Domain.Constants;
+using Core.DTO.Reviews;
+using Core.Interfaces.Services;
+using Core.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;

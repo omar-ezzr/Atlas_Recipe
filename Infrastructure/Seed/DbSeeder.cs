@@ -1,6 +1,6 @@
-using Core.Domain.Entities;
-using Core.Domain.Constants;
-using Core.Application.Interfaces.Services;
+using Core.Entities;
+using Core.Constants;
+using Core.Interfaces.Services;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

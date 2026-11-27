@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Core.Application.Common;
-using Core.Application.DTO.Admin;
-using Core.Application.DTO.Reviews;
-using Core.Domain.Constants;
-using Core.Domain.Entities;
+using Core.Common;
+using Core.DTO.Admin;
+using Core.DTO.Reviews;
+using Core.Constants;
+using Core.Entities;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

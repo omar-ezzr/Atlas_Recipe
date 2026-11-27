@@ -1,12 +1,12 @@
-using Core.Application.Common;
-using Core.Application.DTO.Admin;
-using Core.Application.Interfaces.Services;
+using Core.Common;
+using Core.DTO.Admin;
+using Core.Interfaces.Services;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 namespace Infrastructure.Services;
 public sealed class AdminModerationService(AppDbContext context) : IAdminModerationService
 {
-    public Task<PagedResult<AdminRecipeListItemDto>> GetRecipesAsync(AdminListQuery q, CancellationToken ct = default) => Page<Core.Domain.Entities.Recipie, AdminRecipeListItemDto>(context.Recipies.AsNoTracking(), q, r => string.IsNullOrWhiteSpace(q.Search) || r.Title.Contains(q.Search), r => new() { Id=r.Id, Title=r.Title, Author=r.User.DisplayName, Category=r.Category.Name, Cuisine=r.Cuisine.Name, CreatedAt=r.CreatedAt }, ct);
+    public Task<PagedResult<AdminRecipeListItemDto>> GetRecipesAsync(AdminListQuery q, CancellationToken ct = default) => Page<Core.Entities.Recipie, AdminRecipeListItemDto>(context.Recipies.AsNoTracking(), q, r => string.IsNullOrWhiteSpace(q.Search) || r.Title.Contains(q.Search), r => new() { Id=r.Id, Title=r.Title, Author=r.User.DisplayName, Category=r.Category.Name, Cuisine=r.Cuisine.Name, CreatedAt=r.CreatedAt }, ct);
     public async Task<PagedResult<AdminCommentListItemDto>> GetCommentsAsync(AdminCommentQuery input, CancellationToken ct = default)
     {
         var query = context.RecipeComments.AsNoTracking();

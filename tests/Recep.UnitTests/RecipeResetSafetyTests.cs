@@ -1,5 +1,5 @@
-using Core.Domain.Entities;
-using Core.Domain.Enums;
+using Core.Entities;
+using Core.Enums;
 using Infrastructure.Persistence;
 using Infrastructure.Seed;
 using Microsoft.Data.Sqlite;

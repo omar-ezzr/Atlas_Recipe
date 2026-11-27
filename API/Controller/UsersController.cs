@@ -1,7 +1,7 @@
 using API.Extensions;
-using Core.Application.DTO;
-using Core.Application.DTO.Users;
-using Core.Application.Interfaces.Services;
+using Core.DTO;
+using Core.DTO.Users;
+using Core.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

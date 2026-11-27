@@ -1,9 +1,9 @@
-using Core.Application.Common;
-using Core.Application.DTO.Social;
-using Core.Application.DTO.Users;
-using Core.Application.Interfaces.Repositories;
-using Core.Domain.Entities;
-using Core.Domain.Enums;
+using Core.Common;
+using Core.DTO.Social;
+using Core.DTO.Users;
+using Core.Interfaces.Repositories;
+using Core.Entities;
+using Core.Enums;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -56,7 +56,7 @@ public sealed class NotificationRepository : INotificationRepository
 
         var query = _context.Notifications
             .AsNoTracking()
-            .Where(notification => notification.RecipientUserId == userId && notification.Type != NotificationType.Follow && (notification.RecipeId == null || _context.Recipies.Any(r => r.Id == notification.RecipeId && r.Status == Core.Domain.Enums.RecipeStatus.Published)))
+            .Where(notification => notification.RecipientUserId == userId && notification.Type != NotificationType.Follow && (notification.RecipeId == null || _context.Recipies.Any(r => r.Id == notification.RecipeId && r.Status == Core.Enums.RecipeStatus.Published)))
             .OrderByDescending(notification => notification.CreatedAt)
             .ThenByDescending(notification => notification.Id);
 
@@ -103,7 +103,7 @@ public sealed class NotificationRepository : INotificationRepository
     {
         return await _context.Notifications
             .AsNoTracking()
-            .CountAsync(notification => notification.RecipientUserId == userId && notification.Type != NotificationType.Follow && !notification.IsRead && (notification.RecipeId == null || _context.Recipies.Any(r => r.Id == notification.RecipeId && r.Status == Core.Domain.Enums.RecipeStatus.Published)), cancellationToken);
+            .CountAsync(notification => notification.RecipientUserId == userId && notification.Type != NotificationType.Follow && !notification.IsRead && (notification.RecipeId == null || _context.Recipies.Any(r => r.Id == notification.RecipeId && r.Status == Core.Enums.RecipeStatus.Published)), cancellationToken);
     }
 
     public async Task<Notification?> GetOwnedAsync(Guid notificationId, Guid userId, bool track = false, CancellationToken cancellationToken = default)

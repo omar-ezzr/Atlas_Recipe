@@ -1,6 +1,6 @@
-using Core.Application.DTO;
-using Core.Application.Specifications.Recipes;
-using Core.Domain.Enums;
+using Core.DTO;
+using Core.Specifications.Recipes;
+using Core.Enums;
 
 namespace Core.Application.Tests;
 

@@ -1,11 +1,11 @@
-using Core.Domain.Enums;
-using Core.Application.Common;
-using Core.Application.DTO;
-using Core.Application.DTO.Recipe;
-using Core.Application.DTO.Users;
-using Core.Application.DTO.Cuisines;
-using Core.Application.Interfaces.Repositories;
-using Core.Domain.Entities;
+using Core.Enums;
+using Core.Common;
+using Core.DTO;
+using Core.DTO.Recipe;
+using Core.DTO.Users;
+using Core.DTO.Cuisines;
+using Core.Interfaces.Repositories;
+using Core.Entities;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 

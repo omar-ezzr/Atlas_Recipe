@@ -1,4 +1,4 @@
-using Core.Application.Interfaces.Services;
+using Core.Interfaces.Services;
 
 namespace Infrastructure.Services;
 

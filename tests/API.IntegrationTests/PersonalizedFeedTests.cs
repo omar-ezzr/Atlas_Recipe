@@ -1,6 +1,6 @@
-using Core.Domain.Constants;
-using Core.Domain.Entities;
-using Core.Domain.Enums;
+using Core.Constants;
+using Core.Entities;
+using Core.Enums;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Microsoft.Data.Sqlite;

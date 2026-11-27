@@ -1,6 +1,6 @@
 using API.Extensions;
-using Core.Application.DTO.Auth;
-using Core.Application.Interfaces.Services;
+using Core.DTO.Auth;
+using Core.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

@@ -1,5 +1,5 @@
 using API.Responses;
-using Core.Application.Common;
+using Core.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Extensions;

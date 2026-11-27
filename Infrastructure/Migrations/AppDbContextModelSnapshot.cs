@@ -22,7 +22,7 @@ namespace Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Core.Domain.Entities.Category", b =>
+            modelBuilder.Entity("Core.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -44,7 +44,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("Categories", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Cuisine", b =>
+            modelBuilder.Entity("Core.Entities.Cuisine", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -89,7 +89,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("Cuisines", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.FavoriteRecipe", b =>
+            modelBuilder.Entity("Core.Entities.FavoriteRecipe", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -116,7 +116,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("FavoriteRecipes", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Ingredient", b =>
+            modelBuilder.Entity("Core.Entities.Ingredient", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -145,7 +145,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("Ingredients", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Notification", b =>
+            modelBuilder.Entity("Core.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -187,7 +187,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("Notifications", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipeComment", b =>
+            modelBuilder.Entity("Core.Entities.RecipeComment", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -221,7 +221,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("RecipeComments", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipeLike", b =>
+            modelBuilder.Entity("Core.Entities.RecipeLike", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -250,7 +250,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("RecipeLikes", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipeMedia", b =>
+            modelBuilder.Entity("Core.Entities.RecipeMedia", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -290,7 +290,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("RecipeMedia", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipeReview", b =>
+            modelBuilder.Entity("Core.Entities.RecipeReview", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -326,7 +326,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("RecipeReviews", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Recipie", b =>
+            modelBuilder.Entity("Core.Entities.Recipie", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -414,7 +414,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("Recipes", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipieStep", b =>
+            modelBuilder.Entity("Core.Entities.RecipieStep", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -441,7 +441,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("RecipeSteps", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Region", b =>
+            modelBuilder.Entity("Core.Entities.Region", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -486,7 +486,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("Regions", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.UserCuisineFollow", b =>
+            modelBuilder.Entity("Core.Entities.UserCuisineFollow", b =>
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
@@ -504,7 +504,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("UserCuisineFollows", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Users", b =>
+            modelBuilder.Entity("Core.Entities.Users", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -573,15 +573,15 @@ namespace Infrastructure.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.FavoriteRecipe", b =>
+            modelBuilder.Entity("Core.Entities.FavoriteRecipe", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Recipie", "Recipe")
+                    b.HasOne("Core.Entities.Recipie", "Recipe")
                         .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Users", "User")
+                    b.HasOne("Core.Entities.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -592,24 +592,24 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Ingredient", b =>
+            modelBuilder.Entity("Core.Entities.Ingredient", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Recipie", null)
+                    b.HasOne("Core.Entities.Recipie", null)
                         .WithMany("Ingredients")
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Notification", b =>
+            modelBuilder.Entity("Core.Entities.Notification", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Users", "ActorUser")
+                    b.HasOne("Core.Entities.Users", "ActorUser")
                         .WithMany()
                         .HasForeignKey("ActorUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Users", "RecipientUser")
+                    b.HasOne("Core.Entities.Users", "RecipientUser")
                         .WithMany()
                         .HasForeignKey("RecipientUserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -620,15 +620,15 @@ namespace Infrastructure.Migrations
                     b.Navigation("RecipientUser");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipeComment", b =>
+            modelBuilder.Entity("Core.Entities.RecipeComment", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Recipie", "Recipe")
+                    b.HasOne("Core.Entities.Recipie", "Recipe")
                         .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Users", "User")
+                    b.HasOne("Core.Entities.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -639,15 +639,15 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipeLike", b =>
+            modelBuilder.Entity("Core.Entities.RecipeLike", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Recipie", "Recipe")
+                    b.HasOne("Core.Entities.Recipie", "Recipe")
                         .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Users", "User")
+                    b.HasOne("Core.Entities.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -658,9 +658,9 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipeMedia", b =>
+            modelBuilder.Entity("Core.Entities.RecipeMedia", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Recipie", "Recipe")
+                    b.HasOne("Core.Entities.Recipie", "Recipe")
                         .WithMany("Media")
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -669,15 +669,15 @@ namespace Infrastructure.Migrations
                     b.Navigation("Recipe");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipeReview", b =>
+            modelBuilder.Entity("Core.Entities.RecipeReview", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Recipie", "Recipe")
+                    b.HasOne("Core.Entities.Recipie", "Recipe")
                         .WithMany()
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Users", "User")
+                    b.HasOne("Core.Entities.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -688,26 +688,26 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Recipie", b =>
+            modelBuilder.Entity("Core.Entities.Recipie", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Category", "Category")
+                    b.HasOne("Core.Entities.Category", "Category")
                         .WithMany("Recipes")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Cuisine", "Cuisine")
+                    b.HasOne("Core.Entities.Cuisine", "Cuisine")
                         .WithMany("Recipes")
                         .HasForeignKey("CuisineId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Region", "Region")
+                    b.HasOne("Core.Entities.Region", "Region")
                         .WithMany("Recipes")
                         .HasForeignKey("RegionId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Core.Domain.Entities.Users", "User")
+                    b.HasOne("Core.Entities.Users", "User")
                         .WithMany("Recipes")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -722,18 +722,18 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.RecipieStep", b =>
+            modelBuilder.Entity("Core.Entities.RecipieStep", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Recipie", null)
+                    b.HasOne("Core.Entities.Recipie", null)
                         .WithMany("Steps")
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Region", b =>
+            modelBuilder.Entity("Core.Entities.Region", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Cuisine", "Cuisine")
+                    b.HasOne("Core.Entities.Cuisine", "Cuisine")
                         .WithMany("Regions")
                         .HasForeignKey("CuisineId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -742,15 +742,15 @@ namespace Infrastructure.Migrations
                     b.Navigation("Cuisine");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.UserCuisineFollow", b =>
+            modelBuilder.Entity("Core.Entities.UserCuisineFollow", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Cuisine", "Cuisine")
+                    b.HasOne("Core.Entities.Cuisine", "Cuisine")
                         .WithMany()
                         .HasForeignKey("CuisineId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Core.Domain.Entities.Users", "User")
+                    b.HasOne("Core.Entities.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -761,9 +761,9 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Users", b =>
+            modelBuilder.Entity("Core.Entities.Users", b =>
                 {
-                    b.HasOne("Core.Domain.Entities.Cuisine", "AssignedCuisine")
+                    b.HasOne("Core.Entities.Cuisine", "AssignedCuisine")
                         .WithMany()
                         .HasForeignKey("AssignedCuisineId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -771,19 +771,19 @@ namespace Infrastructure.Migrations
                     b.Navigation("AssignedCuisine");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Category", b =>
+            modelBuilder.Entity("Core.Entities.Category", b =>
                 {
                     b.Navigation("Recipes");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Cuisine", b =>
+            modelBuilder.Entity("Core.Entities.Cuisine", b =>
                 {
                     b.Navigation("Recipes");
 
                     b.Navigation("Regions");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Recipie", b =>
+            modelBuilder.Entity("Core.Entities.Recipie", b =>
                 {
                     b.Navigation("Ingredients");
 
@@ -792,12 +792,12 @@ namespace Infrastructure.Migrations
                     b.Navigation("Steps");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Region", b =>
+            modelBuilder.Entity("Core.Entities.Region", b =>
                 {
                     b.Navigation("Recipes");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Users", b =>
+            modelBuilder.Entity("Core.Entities.Users", b =>
                 {
                     b.Navigation("Recipes");
                 });

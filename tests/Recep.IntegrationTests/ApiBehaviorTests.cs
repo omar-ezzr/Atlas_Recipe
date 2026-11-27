@@ -5,16 +5,16 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
-using Core.Application.DTO.Auth;
-using Core.Application.DTO.Cuisines;
-using Core.Application.DTO.Favorites;
-using Core.Application.DTO.Recipe;
-using Core.Application.DTO.Regions;
-using Core.Application.DTO.Reviews;
-using Core.Application.Security;
-using Core.Domain.Constants;
-using Core.Domain.Entities;
-using Core.Domain.Enums;
+using Core.DTO.Auth;
+using Core.DTO.Cuisines;
+using Core.DTO.Favorites;
+using Core.DTO.Recipe;
+using Core.DTO.Regions;
+using Core.DTO.Reviews;
+using Core.Security;
+using Core.Constants;
+using Core.Entities;
+using Core.Enums;
 using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -606,9 +606,9 @@ public sealed class SocialNetworkBehaviorTests : IClassFixture<RecepApiFactory>
                 new Cuisine { Id = excluded, Name = "Excluded", Slug = $"excluded-{excluded:N}", CountryCode = "FR", IsActive = true },
                 new Cuisine { Id = inactive, Name = "Inactive", Slug = $"inactive-{inactive:N}", CountryCode = "JP", IsActive = false });
             db.Recipies.AddRange(
-                new Recipie { Status = Core.Domain.Enums.RecipeStatus.Published, Id = older, Title = "Older", Description = "A", CategoryId = _factory.CategoryId, CuisineId = followed, UserId = otherId, CreatedAt = new DateTime(2024, 1, 1) },
-                new Recipie { Status = Core.Domain.Enums.RecipeStatus.Published, Id = newer, Title = "Newer", Description = "B", CategoryId = _factory.CategoryId, CuisineId = followed, UserId = _factory.AdminId, CreatedAt = new DateTime(2025, 1, 1) },
-                new Recipie { Status = Core.Domain.Enums.RecipeStatus.Published, Id = excludedRecipe, Title = "Excluded", Description = "C", CategoryId = _factory.CategoryId, CuisineId = excluded, UserId = otherId, CreatedAt = new DateTime(2026, 1, 1) });
+                new Recipie { Status = Core.Enums.RecipeStatus.Published, Id = older, Title = "Older", Description = "A", CategoryId = _factory.CategoryId, CuisineId = followed, UserId = otherId, CreatedAt = new DateTime(2024, 1, 1) },
+                new Recipie { Status = Core.Enums.RecipeStatus.Published, Id = newer, Title = "Newer", Description = "B", CategoryId = _factory.CategoryId, CuisineId = followed, UserId = _factory.AdminId, CreatedAt = new DateTime(2025, 1, 1) },
+                new Recipie { Status = Core.Enums.RecipeStatus.Published, Id = excludedRecipe, Title = "Excluded", Description = "C", CategoryId = _factory.CategoryId, CuisineId = excluded, UserId = otherId, CreatedAt = new DateTime(2026, 1, 1) });
             await db.SaveChangesAsync();
         }
         (await anonymous.GetAsync("/api/cuisines/following")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -756,7 +756,7 @@ public sealed class RecepApiFactory : WebApplicationFactory<Program>, IAsyncLife
         var id = Guid.NewGuid();
         context.Recipies.Add(new Recipie
         {
-            Status = Core.Domain.Enums.RecipeStatus.Published,
+            Status = Core.Enums.RecipeStatus.Published,
             Id = id,
             Title = $"Existing {Guid.NewGuid():N}",
             Description = "Description",

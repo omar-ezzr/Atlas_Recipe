@@ -41,13 +41,11 @@ API
     middleware
     configuration
 
-Core.Application
+Core
     use cases/services
     DTOs
     interfaces
     validation
-
-Core.Domain
     domain entities
     enums
     constants
@@ -114,8 +112,7 @@ Persistent filesystem
 ```text
 RecipieApp_CleanArchitecture/
 ├── API/
-├── Core.Application/
-├── Core.Domain/
+├── Core/
 ├── Infrastructure/
 ├── app/
 ├── tests/

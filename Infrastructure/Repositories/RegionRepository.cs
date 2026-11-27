@@ -1,7 +1,7 @@
-using Core.Domain.Enums;
-using Core.Application.DTO.Regions;
-using Core.Application.Interfaces.Repositories;
-using Core.Domain.Entities;
+using Core.Enums;
+using Core.DTO.Regions;
+using Core.Interfaces.Repositories;
+using Core.Entities;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 

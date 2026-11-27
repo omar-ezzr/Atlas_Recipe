@@ -1,7 +1,7 @@
 using API.Extensions;
-using Core.Application.DTO.Cuisines;
-using Core.Application.Interfaces.Services;
-using Core.Domain.Constants;
+using Core.DTO.Cuisines;
+using Core.Interfaces.Services;
+using Core.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

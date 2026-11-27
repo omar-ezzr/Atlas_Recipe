@@ -1,7 +1,7 @@
-using Core.Application.DTO.Admin;
+using Core.DTO.Admin;
 using API.Extensions;
-using Core.Application.Interfaces.Services;
-using Core.Domain.Constants;
+using Core.Interfaces.Services;
+using Core.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace API.Controller;

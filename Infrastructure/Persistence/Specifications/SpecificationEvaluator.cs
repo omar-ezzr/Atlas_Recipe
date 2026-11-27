@@ -1,4 +1,4 @@
-using Core.Application.Specifications;
+using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Specifications;

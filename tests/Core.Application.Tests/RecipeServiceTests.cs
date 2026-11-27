@@ -1,12 +1,12 @@
-using Core.Application.DTO;
-using Core.Application.DTO.Recipe;
-using Core.Application.Interfaces;
-using Core.Application.Interfaces.Services;
-using Core.Application.Options;
-using Core.Application.Common;
-using Core.Application.UseCases.Recipes;
-using Core.Domain.Entities;
-using Core.Domain.Enums;
+using Core.DTO;
+using Core.DTO.Recipe;
+using Core.Interfaces;
+using Core.Interfaces.Services;
+using Core.Options;
+using Core.Common;
+using Core.UseCases.Recipes;
+using Core.Entities;
+using Core.Enums;
 
 namespace Core.Application.Tests;
 
@@ -283,7 +283,7 @@ public class RecipeServiceTests
     {
         return new Recipie
         {
-            Status = Core.Domain.Enums.RecipeStatus.Published,
+            Status = Core.Enums.RecipeStatus.Published,
             Id = Guid.NewGuid(),
             Title = "Soup",
             Description = "Warm",

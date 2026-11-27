@@ -1,4 +1,4 @@
-using Core.Domain.Entities;
+using Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Infrastructure.Persistence.Configurations;
@@ -10,7 +10,7 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipie>
         builder.ToTable("Recipes");
 
         builder.HasKey(r => r.Id);
-        builder.Property(r => r.Status).HasDefaultValue(Core.Domain.Enums.RecipeStatus.Draft);
+        builder.Property(r => r.Status).HasDefaultValue(Core.Enums.RecipeStatus.Draft);
         builder.HasIndex(r => new { r.CuisineId, r.Title });
 
         builder.Property(r => r.Title)

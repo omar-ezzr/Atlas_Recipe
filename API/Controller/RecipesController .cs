@@ -1,8 +1,8 @@
-using Core.Application.DTO.Recipe;
-using Core.Application.DTO;
-using Core.Application.Interfaces.Services;
-using Core.Domain.Constants;
-using Core.Domain.Enums;
+using Core.DTO.Recipe;
+using Core.DTO;
+using Core.Interfaces.Services;
+using Core.Constants;
+using Core.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using API.Extensions;

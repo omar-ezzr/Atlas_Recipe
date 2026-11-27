@@ -1,9 +1,9 @@
-using Core.Application.DTO;
-using Core.Application.DTO.Recipe;
-using Core.Application.Interfaces;
-using Core.Application.Specifications.Recipes;
-using Core.Domain.Entities;
-using Core.Domain.Enums;
+using Core.DTO;
+using Core.DTO.Recipe;
+using Core.Interfaces;
+using Core.Specifications.Recipes;
+using Core.Entities;
+using Core.Enums;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Specifications;
 using Microsoft.EntityFrameworkCore;

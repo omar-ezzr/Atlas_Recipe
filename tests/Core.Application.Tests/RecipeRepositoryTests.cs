@@ -1,10 +1,10 @@
-using Core.Application.DTO;
-using Core.Application.DTO.Recipe;
-using Core.Application.Interfaces.Services;
-using Core.Application.Options;
-using Core.Application.UseCases.Recipes;
-using Core.Domain.Entities;
-using Core.Domain.Enums;
+using Core.DTO;
+using Core.DTO.Recipe;
+using Core.Interfaces.Services;
+using Core.Options;
+using Core.UseCases.Recipes;
+using Core.Entities;
+using Core.Enums;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Microsoft.Data.Sqlite;
@@ -265,7 +265,7 @@ public sealed class RecipeRepositoryTests
         {
             context.Recipies.Add(new Recipie
             {
-                Status = Core.Domain.Enums.RecipeStatus.Published,
+                Status = Core.Enums.RecipeStatus.Published,
                 Id = Guid.NewGuid(),
                 Title = $"Recipe {i}",
                 Description = "Description",

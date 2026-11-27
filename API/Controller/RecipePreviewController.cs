@@ -1,6 +1,6 @@
 using System.Text.Encodings.Web;
-using Core.Application.Interfaces.Services;
-using Core.Domain.Enums;
+using Core.Interfaces.Services;
+using Core.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

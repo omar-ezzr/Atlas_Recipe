@@ -1,7 +1,7 @@
-using Core.Application.Interfaces.Services;
-using Core.Application.DTO.Categories;
-using Core.Application.Common;
-using Core.Domain.Constants;
+using Core.Interfaces.Services;
+using Core.DTO.Categories;
+using Core.Common;
+using Core.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

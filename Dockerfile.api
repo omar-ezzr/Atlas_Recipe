@@ -13,15 +13,13 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src
 
-COPY Core.Domain/Core.Domain.csproj Core.Domain/
-COPY Core.Application/Core.Application.csproj Core.Application/
+COPY Core/Core.csproj Core/
 COPY Infrastructure/Infrastructure.csproj Infrastructure/
 COPY API/API.csproj API/
 
 RUN dotnet restore API/API.csproj
 
-COPY Core.Domain/ Core.Domain/
-COPY Core.Application/ Core.Application/
+COPY Core/ Core/
 COPY Infrastructure/ Infrastructure/
 COPY API/ API/
 

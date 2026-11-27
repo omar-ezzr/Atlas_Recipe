@@ -4,13 +4,13 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
-using Core.Application.DTO.Auth;
-using Core.Application.DTO.Recipe;
-using Core.Application.DTO.Users;
-using Core.Application.Security;
-using Core.Domain.Constants;
-using Core.Domain.Entities;
-using Core.Domain.Enums;
+using Core.DTO.Auth;
+using Core.DTO.Recipe;
+using Core.DTO.Users;
+using Core.Security;
+using Core.Constants;
+using Core.Entities;
+using Core.Enums;
 using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -425,12 +425,12 @@ public sealed class AccountManagementTests : IClassFixture<RecipeApiFactory>
             using var client = _factory.CreateClient();
             var login = await client.PostAsJsonAsync("/api/auth/login", new LoginDto { Email = email, Password = RecipeApiFactory.KnownPassword });
             Assert.Equal(HttpStatusCode.OK, login.StatusCode);
-            var tokens = (await login.Content.ReadFromJsonAsync<Core.Application.DTO.Auth.TokenResponseDto>())!;
+            var tokens = (await login.Content.ReadFromJsonAsync<Core.DTO.Auth.TokenResponseDto>())!;
             client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", tokens.AccessToken);
             Assert.Equal(role == AppRoles.User ? HttpStatusCode.Forbidden : HttpStatusCode.OK, (await client.GetAsync("/api/admin/comments")).StatusCode);
             var refresh = await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = tokens.RefreshToken });
             Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
-            var refreshed = (await refresh.Content.ReadFromJsonAsync<Core.Application.DTO.Auth.TokenResponseDto>())!;
+            var refreshed = (await refresh.Content.ReadFromJsonAsync<Core.DTO.Auth.TokenResponseDto>())!;
             client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", refreshed.AccessToken);
             Assert.Equal(role == AppRoles.User ? HttpStatusCode.Forbidden : HttpStatusCode.OK, (await client.GetAsync("/api/admin/reviews")).StatusCode);
             if (role == AppRoles.Operator)
@@ -552,7 +552,7 @@ public sealed class RecipeApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
         context.Recipies.Add(new Recipie
         {
-            Status = Core.Domain.Enums.RecipeStatus.Published,
+            Status = Core.Enums.RecipeStatus.Published,
             Id = id,
             Title = $"Existing Soup {Guid.NewGuid():N}",
             Description = "Warm",

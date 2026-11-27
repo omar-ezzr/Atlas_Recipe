@@ -1,7 +1,7 @@
-using Core.Application.DTO.Users;
-using Core.Application.Interfaces.Repositories;
-using Core.Domain.Constants;
-using Core.Domain.Entities;
+using Core.DTO.Users;
+using Core.Interfaces.Repositories;
+using Core.Constants;
+using Core.Entities;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
