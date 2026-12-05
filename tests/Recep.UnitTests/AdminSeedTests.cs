@@ -127,6 +127,18 @@ public sealed class AdminSeedTests
         (await context.Users.CountAsync(u => u.IsCuisineOperatorSeed)).Should().Be(0);
     }
 
+    [Fact]
+    public async Task Cuisine_operator_seed_is_development_only()
+    {
+        await using var context = await CreateContextAsync();
+        var config = OperatorConfiguration();
+
+        await DbSeeder.SeedAsync(context, config, new FakePasswordService(), isDevelopment: false);
+        await DbSeeder.SeedCuisineOperatorsAsync(context, config, new FakePasswordService(), isDevelopment: false);
+
+        (await context.Users.CountAsync(u => u.IsCuisineOperatorSeed)).Should().Be(0);
+    }
+
     private static IConfiguration OperatorConfiguration(string password = "StrongPass123")
     {
         var values = new Dictionary<string, string?> { ["CuisineOperatorSeed:Enabled"] = "true" };

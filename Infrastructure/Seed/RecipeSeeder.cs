@@ -25,6 +25,8 @@ public static class RecipeSeeder
             throw new InvalidOperationException("Recipe reset is disabled until the replacement catalog, images, target database, and backup have been validated.");
         }
 
+        if (!isDevelopment) return;
+
         if (bool.TryParse(configuration["RecipeSeed:SeedRealRecipes"], out var enabled) && !enabled) return;
 
         // Never alter an existing catalog or recreate legacy system-owned recipes on startup.

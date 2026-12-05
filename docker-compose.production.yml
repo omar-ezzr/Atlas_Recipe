@@ -1,7 +1,9 @@
 services:
   redis:
+    container_name: recepie-prod-redis
     profiles:
       - redis
+    ports: !reset []
   sqlserver:
     container_name: recepie-prod-sqlserver
     env_file: !override
@@ -16,8 +18,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Database__AutoMigrate: "false"
-      Redis__Enabled: "false"
-      Redis__InstanceName: "recepie:production:foodrecipedb:v1:"
+      CuisineOperatorSeed__Enabled: "false"
+      Redis__Enabled: ${Redis__Enabled:-false}
+      Redis__InstanceName: ${Redis__InstanceName:-recepie:production:foodrecipedb:v1:}
+      ConnectionStrings__Redis: ${ConnectionStrings__Redis:-redis:6379,abortConnect=false,connectTimeout=1000,asyncTimeout=1000,syncTimeout=1000,connectRetry=0}
 
   frontend:
     container_name: recepie-prod-frontend

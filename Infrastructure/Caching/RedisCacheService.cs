@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Text.Json;
 using Core.Interfaces.Caching;
 using Microsoft.Extensions.Caching.Distributed;
@@ -54,7 +55,7 @@ public sealed class RedisCacheService : ICacheService
                 return value;
             }
         }
-        catch (Exception ex) when (ex is RedisConnectionException or RedisTimeoutException or TimeoutException)
+        catch (Exception ex) when (ex is RedisConnectionException or RedisTimeoutException or TimeoutException or SocketException)
         {
             cancellationToken.ThrowIfCancellationRequested();
             Open(generation, ex);
@@ -101,7 +102,7 @@ public sealed class RedisCacheService : ICacheService
                 },
                 cancellationToken);
         }
-        catch (Exception ex) when (ex is RedisConnectionException or RedisTimeoutException or TimeoutException)
+        catch (Exception ex) when (ex is RedisConnectionException or RedisTimeoutException or TimeoutException or SocketException)
         {
             cancellationToken.ThrowIfCancellationRequested();
             Open(generation, ex);
@@ -184,10 +185,10 @@ public sealed class RedisCacheService : ICacheService
             _logger.LogDebug("Cache removed: {Key}", key);
         }
         catch (Exception ex) when (
-            ex is RedisException or TimeoutException)
+            ex is RedisException or TimeoutException or SocketException)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (ex is RedisConnectionException or RedisTimeoutException or TimeoutException)
+            if (ex is RedisConnectionException or RedisTimeoutException or TimeoutException or SocketException)
                 Open(generation, ex);
             _logger.LogWarning(ex, "Cache invalidation failed for {Key}", key);
         }

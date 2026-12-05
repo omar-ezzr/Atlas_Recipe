@@ -20,7 +20,7 @@ namespace Infrastructure.Seed
             await SeedSystemUserAsync(context, cancellationToken);
             await SeedCategoriesAsync(context, cancellationToken);
             await SeedCuisinesAsync(context, cancellationToken);
-            await SeedCuisineOperatorsAsync(context, configuration, passwordService, cancellationToken);
+            await SeedCuisineOperatorsAsync(context, configuration, passwordService, isDevelopment, cancellationToken);
             await SeedRegionsAsync(context, cancellationToken);
             await BackfillRecipeCuisineAsync(context, cancellationToken);
             await RecipeSeeder.SeedAsync(context, configuration, isDevelopment, SystemUserId, cancellationToken);
@@ -82,8 +82,9 @@ namespace Infrastructure.Seed
             }
         }
 
-        public static async Task SeedCuisineOperatorsAsync(AppDbContext context, IConfiguration configuration, IPasswordService passwords, CancellationToken cancellationToken = default)
+        public static async Task SeedCuisineOperatorsAsync(AppDbContext context, IConfiguration configuration, IPasswordService passwords, bool isDevelopment = false, CancellationToken cancellationToken = default)
         {
+            if (!isDevelopment) return;
             var options = configuration.GetSection("CuisineOperatorSeed").Get<CuisineOperatorSeedOptions>();
             if (options?.Enabled != true) return;
             string[] slugs = ["moroccan", "italian", "french", "japanese", "indian", "lebanese", "mexican", "turkish"];

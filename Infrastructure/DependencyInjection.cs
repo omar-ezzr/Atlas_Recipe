@@ -51,15 +51,19 @@ public static class DependencyInjection
         // Redis
         if (configuration.GetValue<bool>("Redis:Enabled"))
         {
+            var redisConnection = configuration.GetConnectionString("Redis")
+                ?? throw new InvalidOperationException(
+                    "Redis connection string is missing.");
+            var redisInstanceName = configuration["Redis:InstanceName"]
+                ?? throw new InvalidOperationException("Redis instance name is missing.");
+            var redisOptions = StackExchange.Redis.ConfigurationOptions.Parse(redisConnection);
+            redisOptions.AbortOnConnectFail = false;
+
             services.AddStackExchangeRedisCache(options =>
             {
-                options.Configuration =
-                    configuration.GetConnectionString("Redis")
-                    ?? throw new InvalidOperationException(
-                        "Redis connection string is missing.");
-
-                options.InstanceName = configuration["Redis:InstanceName"]
-                    ?? throw new InvalidOperationException("Redis instance name is missing.");
+                options.Configuration = redisConnection;
+                options.ConfigurationOptions = redisOptions;
+                options.InstanceName = redisInstanceName;
             });
         }
 

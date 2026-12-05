@@ -5,6 +5,7 @@ using Core.DTO.Users;
 using Core.DTO.Cuisines;
 using Core.Constants;
 using Infrastructure.Persistence;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace API.IntegrationTests;
@@ -91,5 +92,42 @@ public sealed class PublicDiscoveryTests(RecipeApiFactory factory) : IClassFixtu
         Assert.Contains("property=\"og:image\"", firstHtml);
         Assert.Contains("name=\"description\"", firstHtml);
         Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync($"/api/recipe-preview/{Guid.NewGuid()}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Preview_html_encodes_xss_payloads_rejects_image_traversal_and_requires_https_origin_in_production()
+    {
+        var id = await factory.CreateRecipeAsync(factory.AdminId);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var recipe = await db.Recipies.FindAsync(id);
+            recipe!.Title = "\"><script>alert(1)</script>";
+            recipe.Description = "' onload='alert(2)' <img src=x onerror=alert(3)>";
+            recipe.ImageUrl = "/images/../admin/secret.png";
+            await db.SaveChangesAsync();
+        }
+
+        using var guest = factory.CreateClient();
+        var response = await guest.GetAsync($"/api/recipe-preview/{id}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("default-src 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("<script>", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<img", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html);
+        Assert.Contains("https://recepie.example/assets/recipe-placeholder.webp", html);
+        Assert.DoesNotContain("secret.png", html);
+
+        using var insecureOriginApp = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureAppConfiguration((_, config) =>
+                config.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["PublicAppOrigin"] = "http://recepie.example"
+                })));
+        using var insecureGuest = insecureOriginApp.CreateClient();
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await insecureGuest.GetAsync($"/api/recipe-preview/{id}")).StatusCode);
     }
 }

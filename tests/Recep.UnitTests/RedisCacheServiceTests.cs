@@ -77,6 +77,31 @@ public class RedisCacheServiceTests
         Assert.Equal("recepie:testing:second:v1:categories:all", PhysicalKey("recepie:testing:second:v1:"));
     }
 
+    [Fact]
+    public async Task Redis_registration_disables_abort_on_connect_fail_and_socket_errors_open_circuit()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Redis:Enabled"] = "true",
+                ["Redis:InstanceName"] = "recepie:production:v1:",
+                ["ConnectionStrings:Redis"] = "redis:6379"
+            }).Build();
+        using var provider = new ServiceCollection().AddInfrastructure(configuration).BuildServiceProvider();
+        var options = provider.GetRequiredService<IOptions<RedisCacheOptions>>().Value;
+        Assert.NotNull(options.ConfigurationOptions);
+        Assert.False(options.ConfigurationOptions!.AbortOnConnectFail);
+
+        var storage = new Mock<IDistributedCache>();
+        storage.Setup(x => x.GetAsync("key", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.HostNotFound));
+        var cache = new RedisCacheService(NullLogger<RedisCacheService>.Instance, storage.Object, new ManualClock());
+
+        Assert.Equal("db", (await cache.GetOrCreateAsync("key", _ => Task.FromResult(new List<string> { "db" }), TimeSpan.FromMinutes(1)))[0]);
+        Assert.Equal("db", (await cache.GetOrCreateAsync("key", _ => Task.FromResult(new List<string> { "db" }), TimeSpan.FromMinutes(1)))[0]);
+        storage.Verify(x => x.GetAsync("key", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private sealed class ManualClock : TimeProvider
     {
         private long _timestamp;

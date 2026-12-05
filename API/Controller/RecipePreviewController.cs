@@ -18,17 +18,26 @@ public sealed class RecipePreviewController(IRecipeService recipes, IConfigurati
         if (recipe is null || recipe.Status != RecipeStatus.Published) return NotFound();
 
         // Never derive public links from the request Host header.
-        var configuredOrigin = configuration["PublicAppOrigin"];
+        var configuredOrigin = configuration["PublicAppOrigin"]?.Trim();
         if (!Uri.TryCreate(configuredOrigin, UriKind.Absolute, out var origin) ||
             (origin.Scheme != Uri.UriSchemeHttps && !(environment.IsDevelopment() && origin.Scheme == Uri.UriSchemeHttp)) ||
             origin.AbsolutePath != "/" || !string.IsNullOrEmpty(origin.Query) || !string.IsNullOrEmpty(origin.Fragment) || !string.IsNullOrEmpty(origin.UserInfo))
             return StatusCode(503);
 
         var canonical = new Uri(origin, $"/recipes/{id}").AbsoluteUri;
-        var imagePath = recipe.Media?.FirstOrDefault(m => m.IsMain)?.Url ?? recipe.ImageUrl;
-        // Only link to publicly served local assets; never fetch remote URLs.
-        var image = !string.IsNullOrWhiteSpace(imagePath) && imagePath.StartsWith("/images/", StringComparison.Ordinal) && !imagePath.StartsWith("//", StringComparison.Ordinal)
-            ? new Uri(origin, imagePath).AbsoluteUri
+        var imagePath = recipe.Media?.FirstOrDefault(m => m.IsMain)?.Url?.Trim() ?? recipe.ImageUrl?.Trim();
+        // Only link to publicly served local assets; never fetch remote URLs or allow path traversal outside /images/.
+        var image = !string.IsNullOrWhiteSpace(imagePath) &&
+            imagePath.StartsWith("/images/", StringComparison.Ordinal) &&
+            !imagePath.StartsWith("//", StringComparison.Ordinal) &&
+            Uri.TryCreate(origin, imagePath, out var resolvedImage) &&
+            resolvedImage.Scheme == origin.Scheme &&
+            resolvedImage.Host == origin.Host &&
+            resolvedImage.Port == origin.Port &&
+            resolvedImage.AbsolutePath.StartsWith("/images/", StringComparison.Ordinal) &&
+            string.IsNullOrEmpty(resolvedImage.Query) &&
+            string.IsNullOrEmpty(resolvedImage.Fragment)
+            ? resolvedImage.AbsoluteUri
             : new Uri(origin, "/assets/recipe-placeholder.webp").AbsoluteUri;
         var encoder = HtmlEncoder.Default;
         var title = encoder.Encode(recipe.Title);
@@ -36,6 +45,8 @@ public sealed class RecipePreviewController(IRecipeService recipes, IConfigurati
         var url = encoder.Encode(canonical);
         var imageUrl = encoder.Encode(image);
         Response.Headers.CacheControl = "no-store";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        Response.Headers.ContentSecurityPolicy = "default-src 'none'";
         return Content($"""
             <!doctype html><html lang="en"><head><meta charset="utf-8">
             <title>{title} | Recepie</title><meta name="description" content="{description}">

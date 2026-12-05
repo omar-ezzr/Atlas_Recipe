@@ -75,6 +75,14 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
             options.KnownProxies.Add(proxyAddress);
         }
     }
+
+    foreach (var network in builder.Configuration.GetSection("ReverseProxy:KnownNetworks").Get<string[]>() ?? [])
+    {
+        if (System.Net.IPNetwork.TryParse(network, out var proxyNetwork))
+        {
+            options.KnownIPNetworks.Add(proxyNetwork);
+        }
+    }
 });
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
@@ -356,14 +364,6 @@ if (!app.Environment.IsEnvironment("Testing") && app.Environment.IsDevelopment()
 
     var passwordService = scope.ServiceProvider.GetRequiredService<IPasswordService>();
     await DbSeeder.SeedAsync(db, builder.Configuration, passwordService, app.Environment.IsDevelopment());
-}
-
-else if (!app.Environment.IsEnvironment("Testing") && builder.Configuration.GetValue<bool>("CuisineOperatorSeed:Enabled"))
-{
-    using var scope = app.Services.CreateScope();
-    await DbSeeder.SeedCuisineOperatorsAsync(
-        scope.ServiceProvider.GetRequiredService<AppDbContext>(), builder.Configuration,
-        scope.ServiceProvider.GetRequiredService<IPasswordService>());
 }
 
 app.Run();
