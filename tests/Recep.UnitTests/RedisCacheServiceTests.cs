@@ -1,3 +1,7 @@
+using Infrastructure;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Core.DTO.Categories;
 using Infrastructure.Caching;
 using Microsoft.Extensions.Caching.Distributed;
@@ -11,6 +15,76 @@ namespace Recep.UnitTests;
 
 public class RedisCacheServiceTests
 {
+    [Fact]
+    public async Task Outage_bypasses_reads_and_allows_only_one_recovery_probe()
+    {
+        var storage = new Mock<IDistributedCache>();
+        var clock = new ManualClock();
+        var probe = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        storage.SetupSequence(x => x.GetAsync("key", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new StackExchange.Redis.RedisConnectionException(
+                StackExchange.Redis.ConnectionFailureType.UnableToConnect, "Disconnected"))
+            .Returns(probe.Task)
+            .ReturnsAsync(System.Text.Encoding.UTF8.GetBytes("[\"cached\"]"));
+        var cache = new RedisCacheService(NullLogger<RedisCacheService>.Instance, storage.Object, clock);
+        Task<List<string>> Load(CancellationToken _) => Task.FromResult(new List<string> { "database" });
+
+        Assert.Equal("database", (await cache.GetOrCreateAsync("key", Load, TimeSpan.FromMinutes(1)))[0]);
+        Assert.Equal("database", (await cache.GetOrCreateAsync("key", Load, TimeSpan.FromMinutes(1)))[0]);
+        clock.Advance();
+        var recovery = cache.GetOrCreateAsync("key", Load, TimeSpan.FromMinutes(1));
+        Assert.False(recovery.IsCompleted);
+        Assert.Equal("database", (await cache.GetOrCreateAsync("key", Load, TimeSpan.FromMinutes(1)))[0]);
+        probe.SetResult(System.Text.Encoding.UTF8.GetBytes("[\"recovered\"]"));
+        Assert.Equal("recovered", (await recovery)[0]);
+        Assert.Equal("cached", (await cache.GetOrCreateAsync("key", Load, TimeSpan.FromMinutes(1)))[0]);
+        storage.Verify(x => x.GetAsync("key", It.IsAny<CancellationToken>()), Times.Exactly(3));
+    }
+
+    [Fact]
+    public async Task Failed_probe_reopens_circuit_and_database_errors_propagate()
+    {
+        var storage = new Mock<IDistributedCache>();
+        storage.Setup(x => x.GetAsync("key", It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException());
+        var clock = new ManualClock();
+        var cache = new RedisCacheService(NullLogger<RedisCacheService>.Instance, storage.Object, clock);
+        Task<List<string>> Fail(CancellationToken _) => throw new InvalidOperationException("Database failure");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cache.GetOrCreateAsync("key", Fail, TimeSpan.FromMinutes(1)));
+        clock.Advance();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cache.GetOrCreateAsync("key", Fail, TimeSpan.FromMinutes(1)));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cache.GetOrCreateAsync("key", Fail, TimeSpan.FromMinutes(1)));
+        storage.Verify(x => x.GetAsync("key", It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    public void Redis_registrations_use_distinct_configured_prefixes_for_the_same_catalog_key()
+    {
+        string PhysicalKey(string prefix)
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["Redis:Enabled"] = "true",
+                    ["Redis:InstanceName"] = prefix,
+                    ["ConnectionStrings:Redis"] = "localhost:6379"
+                }).Build();
+            using var provider = new ServiceCollection().AddInfrastructure(configuration).BuildServiceProvider();
+            return provider.GetRequiredService<IOptions<RedisCacheOptions>>().Value.InstanceName + "categories:all";
+        }
+
+        Assert.Equal("recepie:testing:first:v1:categories:all", PhysicalKey("recepie:testing:first:v1:"));
+        Assert.Equal("recepie:testing:second:v1:categories:all", PhysicalKey("recepie:testing:second:v1:"));
+    }
+
+    private sealed class ManualClock : TimeProvider
+    {
+        private long _timestamp;
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+        public override long GetTimestamp() => _timestamp;
+        public void Advance() => _timestamp += TimeSpan.FromSeconds(10).Ticks;
+    }
+
     [Fact]
     public async Task Miss_serializes_and_hit_deserializes_without_calling_factory_again()
     {

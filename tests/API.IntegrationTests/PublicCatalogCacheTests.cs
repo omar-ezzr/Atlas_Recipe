@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Core.Common;
+using Core.DTO.Categories;
+using Core.Interfaces.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +17,35 @@ namespace API.IntegrationTests;
 
 public sealed class PublicCatalogCacheTests(RecipeApiFactory factory, ITestOutputHelper output) : IClassFixture<RecipeApiFactory>
 {
+    [Fact]
+    public async Task Category_writes_refresh_the_cached_public_list()
+    {
+        using var app = factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<IDistributedCache>();
+            services.AddDistributedMemoryCache();
+        }));
+        using var client = app.CreateClient();
+        using var scope = app.Services.CreateScope();
+        var categories = scope.ServiceProvider.GetRequiredService<ICategoryService>();
+
+        var initial = await client.GetStringAsync("/api/categories");
+        var created = await categories.CreateAsync(new CreateCategoryDto { Name = "Cache test category" });
+        Assert.True(created.IsSuccess);
+        var id = created.Value!.Id;
+        Assert.DoesNotContain("Cache test category", initial);
+        Assert.Contains("Cache test category", await client.GetStringAsync("/api/categories"));
+
+        var updated = await categories.UpdateAsync(id, new UpdateCategoryDto { Name = "Cache test updated" });
+        Assert.True(updated.IsSuccess);
+        var afterUpdate = await client.GetStringAsync("/api/categories");
+        Assert.Contains("Cache test updated", afterUpdate);
+        Assert.DoesNotContain("Cache test category", afterUpdate);
+
+        Assert.True((await categories.DeleteAsync(id)).IsSuccess);
+        Assert.DoesNotContain("Cache test updated", await client.GetStringAsync("/api/categories"));
+    }
+
     [Fact]
     public async Task Unavailable_redis_allows_public_catalog_to_fall_back_to_database()
     {

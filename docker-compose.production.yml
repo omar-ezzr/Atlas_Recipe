@@ -17,6 +17,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       Database__AutoMigrate: "false"
       Redis__Enabled: "false"
+      Redis__InstanceName: "recepie:production:foodrecipedb:v1:"
 
   frontend:
     container_name: recepie-prod-frontend

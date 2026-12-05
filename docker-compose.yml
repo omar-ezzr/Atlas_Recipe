@@ -65,6 +65,7 @@ services:
       RecipeMedia__StoragePath: /var/lib/recepie/media/recipes
       DataProtection__KeyPath: /var/lib/recepie/dataprotection
       Redis__Enabled: "true"
+      Redis__InstanceName: "recepie:docker-dev:foodrecipedb:v1:"
       ConnectionStrings__Redis: "redis:6379,abortConnect=false,connectTimeout=1000,asyncTimeout=1000,syncTimeout=1000,connectRetry=0"
 
     volumes:

@@ -38,3 +38,16 @@ SQL Server and Nginx are pinned to verified image digests. Review and update
 those digests as part of routine security patching.
 
 Set `PublicAppOrigin=https://your-public-domain.example` in `API/.env.production` to the public HTTPS origin (without a path). Recipe link previews require this setting. Nginx routes recognized social crawlers to the API preview endpoint while serving Angular to browsers.
+
+Redis uses distinct key prefixes for local development, Docker development,
+testing, and production. When deploying another database against a shared
+Redis instance, assign it a unique `Redis__InstanceName`. Old prefixes expire
+naturally. Production Redis remains disabled by default.
+
+Catalog reads fall back to SQL Server while the Redis circuit is open. The
+default cooldown is 10 seconds and the next eligible request probes Redis.
+Invalidation still attempts to delete the entry after a successful database
+write. If deletion fails, the old value can be served after recovery until
+its original expiration (30 minutes for categories, 5 minutes for cuisines
+and regions). A write during an outage may still wait for an invalidation
+timeout.

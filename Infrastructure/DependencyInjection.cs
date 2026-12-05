@@ -58,11 +58,18 @@ public static class DependencyInjection
                     ?? throw new InvalidOperationException(
                         "Redis connection string is missing.");
 
-                options.InstanceName = "recepie:v1:";
+                options.InstanceName = configuration["Redis:InstanceName"]
+                    ?? throw new InvalidOperationException("Redis instance name is missing.");
             });
         }
 
-        services.AddSingleton<ICacheService, RedisCacheService>();
+        services.AddSingleton<ICacheService>(provider => new RedisCacheService(
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<RedisCacheService>>(),
+            provider.GetService<Microsoft.Extensions.Caching.Distributed.IDistributedCache>(),
+            provider.GetService<TimeProvider>(),
+            configuration.GetValue("Redis:CircuitBreaker:Enabled", true)
+                ? TimeSpan.FromSeconds(Math.Max(1, configuration.GetValue("Redis:CircuitBreaker:BreakDurationSeconds", 10)))
+                : TimeSpan.Zero));
 
         return services;
     }

@@ -1,0 +1,9 @@
+**
+!nginx.conf
+!app/angular.json
+!app/package.json
+!app/package-lock.json
+!app/proxy.conf.json
+!app/tsconfig*.json
+!app/public/**
+!app/src/**

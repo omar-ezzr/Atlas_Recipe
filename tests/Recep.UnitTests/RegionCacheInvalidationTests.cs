@@ -74,5 +74,20 @@ public class RegionCacheInvalidationTests
         _cache.Verify(x => x.RemoveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Fact]
+    public async Task Failed_region_update_and_delete_do_not_invalidate_cache()
+    {
+        var cuisine = NewCuisine();
+        var region = new Region { Id = Guid.NewGuid(), Name = "Test", Slug = "test", Cuisine = cuisine, CuisineId = cuisine.Id };
+        _regions.Setup(x => x.GetByIdAsync(region.Id, It.IsAny<CancellationToken>())).ReturnsAsync(region);
+        _cuisines.Setup(x => x.GetByIdAsync(cuisine.Id, It.IsAny<CancellationToken>())).ReturnsAsync(cuisine);
+        _regions.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var service = new RegionService(_cuisines.Object, _regions.Object, _cache.Object);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateAsync(region.Id, new UpdateRegionDto { Name = "Updated", Slug = "updated", CuisineId = cuisine.Id }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.DeleteAsync(region.Id));
+        _cache.Verify(x => x.RemoveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private static Cuisine NewCuisine() => new() { Id = Guid.NewGuid(), Name = "Cuisine", Slug = "cuisine", CountryCode = "MA" };
 }
