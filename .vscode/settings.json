@@ -1,6 +1,6 @@
 {
     "editor.rename.enablePreview": false,
-    "workbench.editor.enablePreview": false,
+    "workbench.editor.enablePreview": true,
     "search.useReplacePreview": false,
     "cSpell.words": [
         "recipie"
